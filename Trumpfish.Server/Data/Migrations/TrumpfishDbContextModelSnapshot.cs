@@ -78,6 +78,9 @@ namespace Trumpfish.Server.Data.Migrations
                     b.Property<string>("Explanation")
                         .HasColumnType("text");
 
+                    b.Property<string>("FiguresJson")
+                        .HasColumnType("text");
+
                     b.Property<bool>("GameForcing")
                         .HasColumnType("boolean");
 
