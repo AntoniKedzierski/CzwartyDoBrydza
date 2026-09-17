@@ -35,6 +35,9 @@ namespace Trumpfish.Server.Data.Migrations
                         .HasMaxLength(400)
                         .HasColumnType("character varying(400)");
 
+                    b.Property<bool>("Alert")
+                        .HasColumnType("boolean");
+
                     b.Property<bool>("AutomaticResponse")
                         .HasColumnType("boolean");
 
@@ -58,6 +61,9 @@ namespace Trumpfish.Server.Data.Migrations
 
                     b.Property<string>("Condition")
                         .HasColumnType("text");
+
+                    b.Property<Guid?>("ContinuationNodeId")
+                        .HasColumnType("uuid");
 
                     b.Property<string>("Convention")
                         .HasMaxLength(400)
