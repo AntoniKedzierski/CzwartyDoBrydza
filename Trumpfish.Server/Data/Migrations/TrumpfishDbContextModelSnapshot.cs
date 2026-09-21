@@ -102,6 +102,9 @@ namespace Trumpfish.Server.Data.Migrations
                     b.Property<int?>("HeartsUpper")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("InputBidColor")
+                        .HasColumnType("integer");
+
                     b.Property<string>("InterjectionColor")
                         .HasMaxLength(16)
                         .HasColumnType("character varying(16)");
@@ -140,6 +143,9 @@ namespace Trumpfish.Server.Data.Migrations
                     b.Property<bool>("OpenerBid")
                         .HasColumnType("boolean");
 
+                    b.Property<int?>("OutputGameColor")
+                        .HasColumnType("integer");
+
                     b.Property<Guid?>("ParentId")
                         .HasColumnType("uuid");
 
@@ -160,6 +166,9 @@ namespace Trumpfish.Server.Data.Migrations
                     b.Property<bool>("SignOff")
                         .HasColumnType("boolean");
 
+                    b.Property<int?>("SlamConventionIndex")
+                        .HasColumnType("integer");
+
                     b.Property<int>("SortOrder")
                         .HasColumnType("integer");
 
@@ -171,6 +180,9 @@ namespace Trumpfish.Server.Data.Migrations
 
                     b.Property<int?>("SpadesUpper")
                         .HasColumnType("integer");
+
+                    b.Property<bool>("TryPremiumContract")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("Type")
                         .IsRequired()
