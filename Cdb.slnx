@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="Model/Model.csproj" />
+  <Project Path="Cdb.Server/Cdb.Server.csproj" />
+  <Project Path="Cdb.WebClient/Cdb.WebClient.esproj">
+    <Build />
+    <Deploy />
+  </Project>
+</Solution>

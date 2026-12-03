@@ -1,7 +1,7 @@
 # The host name comes from the environment so this file needs no editing when the machine is rebuilt under another name.
 # Caddy obtains and renews the certificate itself over ACME; port 80 has to stay open for the challenge even though every
 # request that arrives on it is redirected to 443.
-{$TRUMPFISH_HOSTNAME} {
+{$CDB_HOSTNAME} {
 	encode zstd gzip
 
 	header {

@@ -21,8 +21,8 @@ permissions:
 
 env:
   REGISTRY: ghcr.io
-  AZURE_RESOURCE_GROUP: rg-trumpfish-prod
-  AZURE_VM_NAME: vm-trumpfish
+  AZURE_RESOURCE_GROUP: rg-cdb-prod
+  AZURE_VM_NAME: vm-cdb
 
 concurrency:
   # Two deployments onto one machine would race over the same containers. A pull request build is disposable, so a newer
@@ -102,7 +102,7 @@ jobs:
 
     environment:
       name: production
-      url: https://trumpfish.polandcentral.cloudapp.azure.com
+      url: https://czwartydobrydza.polandcentral.cloudapp.azure.com
 
     permissions:
       contents: read
@@ -155,5 +155,5 @@ jobs:
               echo
               echo "Obraz: \`${{ needs.build.outputs.image }}\`"
               echo
-              echo "Adres: <https://trumpfish.polandcentral.cloudapp.azure.com>"
+              echo "Adres: <https://czwartydobrydza.polandcentral.cloudapp.azure.com>"
           } >> "$GITHUB_STEP_SUMMARY"

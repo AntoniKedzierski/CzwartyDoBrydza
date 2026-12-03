@@ -5,7 +5,7 @@
 # two compose commands documented at the top of compose.prod.yaml.
 #
 # Arguments, in this order, because run-command hands named parameters to the script positionally:
-#   $1  full reference of the image to run, for instance ghcr.io/antonikedzierski/trumpfish:sha-<commit>
+#   $1  full reference of the image to run, for instance ghcr.io/antonikedzierski/czwartydobrydza:sha-<commit>
 #   $2  registry user
 #   $3  registry token, valid only for as long as the pipeline job that issued it
 #
@@ -24,7 +24,7 @@ IMAGE=${1:?brak referencji obrazu}
 REGISTRY_USER=${2:?brak użytkownika rejestru}
 REGISTRY_TOKEN=${3:?brak tokenu rejestru}
 
-DIR=/opt/trumpfish
+DIR=/opt/cdb
 COMPOSE_FILE="$DIR/compose.prod.yaml"
 ENV_FILE="$DIR/.env"
 
@@ -52,9 +52,9 @@ echo "$REGISTRY_TOKEN" | docker login "${IMAGE%%/*}" --username "$REGISTRY_USER"
 trap 'docker logout "${IMAGE%%/*}" > /dev/null 2>&1 || true' EXIT
 
 echo "==> Pobranie obrazu $IMAGE"
-# Compose reads TRUMPFISH_IMAGE from .env, where it is the moving `latest` tag; a variable exported here takes precedence
+# Compose reads CDB_IMAGE from .env, where it is the moving `latest` tag; a variable exported here takes precedence
 # over the file, which is how this deployment pins the exact commit without editing anything on the machine.
-export TRUMPFISH_IMAGE="$IMAGE"
+export CDB_IMAGE="$IMAGE"
 compose pull app
 
 echo "==> Uruchomienie"
@@ -95,7 +95,7 @@ done
 
 echo "==> Porządki"
 # A 32 GB disk fills up on its own otherwise, one image per deployment. The week that is kept is what a rollback by hand
-# reaches for: `TRUMPFISH_IMAGE=<starszy tag> docker compose -f compose.prod.yaml --env-file .env up -d`.
+# reaches for: `CDB_IMAGE=<starszy tag> docker compose -f compose.prod.yaml --env-file .env up -d`.
 docker image prune --all --force --filter "until=168h" || true
 
 # The pipeline greps for exactly this. Nothing may be printed after it.

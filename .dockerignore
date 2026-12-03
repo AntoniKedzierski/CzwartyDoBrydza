@@ -9,9 +9,9 @@
 **/node_modules/
 
 # Local SQLite database, superseded by PostgreSQL and never wanted in an image
-**/trumpfish.db
-**/trumpfish.db-shm
-**/trumpfish.db-wal
+**/cdb.db
+**/cdb.db-shm
+**/cdb.db-wal
 
 # Local developer settings and secrets
 **/appsettings.Development.json
