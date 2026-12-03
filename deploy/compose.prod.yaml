@@ -15,7 +15,7 @@ services:
       - "443:443"
     environment:
       # Substituted into the Caddyfile, so the same file serves whatever name the host ends up with.
-      TRUMPFISH_HOSTNAME: ${TRUMPFISH_HOSTNAME}
+      CDB_HOSTNAME: ${CDB_HOSTNAME}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       # The issued certificates live here. Without a volume every restart asks Let's Encrypt for a new one and runs into its
@@ -27,15 +27,15 @@ services:
       - app
 
   app:
-    image: ${TRUMPFISH_IMAGE}
+    image: ${CDB_IMAGE}
     restart: unless-stopped
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       # Rejects a request whose Host header is anything else, which is what stops the server from answering to whoever points
       # a name of their own at this address. localhost is listed alongside it because the container's own health probe
       # addresses itself that way, and host filtering runs before anything this application maps.
-      AllowedHosts: ${TRUMPFISH_HOSTNAME};localhost
-      ConnectionStrings__Trumpfish: "Host=db;Port=5432;Database=trumpfish;Username=trumpfish;Password=${POSTGRES_PASSWORD}"
+      AllowedHosts: ${CDB_HOSTNAME};localhost
+      ConnectionStrings__Cdb: "Host=db;Port=5432;Database=cdb;Username=cdb;Password=${POSTGRES_PASSWORD}"
       Seed__AdminUsername: ${ADMIN_USERNAME}
       Seed__AdminPassword: ${ADMIN_PASSWORD}
       # Keeps the cookie signing keys across deployments; without it every restart signs everybody out.
@@ -52,8 +52,8 @@ services:
     image: postgres:17-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_DB: trumpfish
-      POSTGRES_USER: trumpfish
+      POSTGRES_DB: cdb
+      POSTGRES_USER: cdb
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     # Sized against the container limit below rather than the host, which Postgres cannot see.
     command: postgres -c shared_buffers=256MB -c max_connections=50 -c effective_cache_size=768MB
@@ -61,7 +61,7 @@ services:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
       # The server applies EF Core migrations on startup, so it must not start before Postgres accepts connections.
-      test: ["CMD-SHELL", "pg_isready -U trumpfish -d trumpfish"]
+      test: ["CMD-SHELL", "pg_isready -U cdb -d cdb"]
       interval: 5s
       timeout: 5s
       retries: 10

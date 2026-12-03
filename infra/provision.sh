@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Creates everything Trumpfish runs on in Azure. Safe to read before it is safe to run: every resource it creates is listed
+# Creates everything Czwarty do brydża runs on in Azure. Safe to read before it is safe to run: every resource it creates is listed
 # in the summary it prints at the end, and all of them live in one resource group that can be deleted in a single command.
 #
 #   az login
@@ -10,18 +10,18 @@
 
 set -euo pipefail
 
-RG=rg-trumpfish-prod
+RG=rg-cdb-prod
 LOCATION=polandcentral
-DNS_LABEL=trumpfish
-VM_NAME=vm-trumpfish
+DNS_LABEL=czwartydobrydza
+VM_NAME=vm-cdb
 #VM_SIZE=Standard_B2als_v2      # docelowy rozmiar, zablokowany kwota
 # Temporary. The intended size is Standard_B2als_v2 (2 vCPU / 4 GiB, 27 EUR/month), but every burstable family sits at a
 # quota of 0 while the billing account is under review, and the quota request itself is refused until then. This is the
 # cheapest size whose family has quota today; it costs 61 EUR/month for the same 2 vCPU and 4 GiB.
 # Once the review clears and standardBasv2Family is raised, swap the size back and run:
-#     az vm deallocate -g rg-trumpfish-prod -n vm-trumpfish
-#     az vm resize -g rg-trumpfish-prod -n vm-trumpfish --size Standard_B2als_v2
-#     az vm start -g rg-trumpfish-prod -n vm-trumpfish
+#     az vm deallocate -g rg-cdb-prod -n vm-cdb
+#     az vm resize -g rg-cdb-prod -n vm-cdb --size Standard_B2als_v2
+#     az vm start -g rg-cdb-prod -n vm-cdb
 # The disk, the address, the DNS name and the data all survive that; it costs about a minute of downtime.
 VM_SIZE=Standard_D2als_v6
 OS_DISK_GB=32
@@ -32,7 +32,7 @@ ADMIN_USER=azureuser
 ADMIN_IP=$(curl -fsS https://api.ipify.org)
 
 # Storage account names are global and allow no punctuation, hence the suffix.
-STORAGE_ACCOUNT="sttrumpfish$(head -c 4 /dev/urandom | od -An -tx1 | tr -d ' \n')"
+STORAGE_ACCOUNT="stcdb$(head -c 4 /dev/urandom | od -An -tx1 | tr -d ' \n')"
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 SUBSCRIPTION=$(az account show --query id -o tsv)
@@ -49,24 +49,24 @@ echo "==> Grupa zasobów"
 az group create -n "$RG" -l "$LOCATION" -o none
 
 echo "==> Sieć wirtualna i podsieć"
-az network vnet create -g "$RG" -n vnet-trumpfish \
+az network vnet create -g "$RG" -n vnet-cdb \
     --address-prefix 10.20.0.0/16 \
     --subnet-name snet-app --subnet-prefix 10.20.1.0/24 -o none
 
 echo "==> Sieciowa grupa zabezpieczeń"
-az network nsg create -g "$RG" -n nsg-trumpfish -o none
+az network nsg create -g "$RG" -n nsg-cdb -o none
 
 # 80 has to stay open even though every request on it is redirected: it is where the certificate authority answers the
 # ACME challenge, and a closed port 80 means a certificate that cannot be renewed.
-az network nsg rule create -g "$RG" --nsg-name nsg-trumpfish -n allow-http \
+az network nsg rule create -g "$RG" --nsg-name nsg-cdb -n allow-http \
     --priority 100 --protocol Tcp --access Allow --direction Inbound \
     --source-address-prefixes Internet --destination-port-ranges 80 -o none
 
-az network nsg rule create -g "$RG" --nsg-name nsg-trumpfish -n allow-https \
+az network nsg rule create -g "$RG" --nsg-name nsg-cdb -n allow-https \
     --priority 110 --protocol Tcp --access Allow --direction Inbound \
     --source-address-prefixes Internet --destination-port-ranges 443 -o none
 
-az network nsg rule create -g "$RG" --nsg-name nsg-trumpfish -n allow-ssh-admin \
+az network nsg rule create -g "$RG" --nsg-name nsg-cdb -n allow-ssh-admin \
     --priority 120 --protocol Tcp --access Allow --direction Inbound \
     --source-address-prefixes "$ADMIN_IP/32" --destination-port-ranges 22 -o none
 
@@ -75,7 +75,7 @@ az network nsg rule create -g "$RG" --nsg-name nsg-trumpfish -n allow-ssh-admin 
 
 echo "==> Publiczny adres IP i nazwa DNS"
 # Static, because a released address takes the certificate with it. Standard is the only SKU left; Basic was retired.
-az network public-ip create -g "$RG" -n pip-trumpfish \
+az network public-ip create -g "$RG" -n pip-cdb \
     --sku Standard --allocation-method Static --version IPv4 \
     --dns-name "$DNS_LABEL" -o none
 
@@ -85,9 +85,9 @@ az vm create -g "$RG" -n "$VM_NAME" \
     --size "$VM_SIZE" \
     --admin-username "$ADMIN_USER" \
     --authentication-type ssh --generate-ssh-keys \
-    --vnet-name vnet-trumpfish --subnet snet-app \
-    --nsg nsg-trumpfish \
-    --public-ip-address pip-trumpfish \
+    --vnet-name vnet-cdb --subnet snet-app \
+    --nsg nsg-cdb \
+    --public-ip-address pip-cdb \
     --storage-sku StandardSSD_LRS --os-disk-size-gb "$OS_DISK_GB" \
     --assign-identity \
     --custom-data "$SCRIPT_DIR/cloud-init.yaml" \
@@ -136,8 +136,8 @@ for attempt in 1 2 3 4 5 6; do
     sleep 10
 done
 
-FQDN=$(az network public-ip show -g "$RG" -n pip-trumpfish --query dnsSettings.fqdn -o tsv)
-IP=$(az network public-ip show -g "$RG" -n pip-trumpfish --query ipAddress -o tsv)
+FQDN=$(az network public-ip show -g "$RG" -n pip-cdb --query dnsSettings.fqdn -o tsv)
+IP=$(az network public-ip show -g "$RG" -n pip-cdb --query ipAddress -o tsv)
 
 cat <<SUMMARY
 

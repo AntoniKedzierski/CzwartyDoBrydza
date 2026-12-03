@@ -15,10 +15,10 @@
 
 set -euo pipefail
 
-RG=rg-trumpfish-prod
-VM_NAME=vm-trumpfish
-APP_NAME=github-trumpfish-deploy
-REPO=AntoniKedzierski/Trumpfish
+RG=rg-cdb-prod
+VM_NAME=vm-cdb
+APP_NAME=github-cdb-deploy
+REPO=AntoniKedzierski/CzwartyDoBrydza
 BRANCH=master
 # Matches `environment: production` in .github/workflows/deploy.yml. The token GitHub issues for a job that names an
 # environment says so, and a credential that does not mention the environment will not match it.

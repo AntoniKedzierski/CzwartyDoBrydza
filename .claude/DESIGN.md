@@ -1,4 +1,4 @@
-# Zasady UI w Trumpfish
+# Zasady UI — Czwarty do brydża
 
 Obowiązują przy **każdej** zmianie widocznej dla użytkownika, w każdej sesji. Czytaj je **zanim** napiszesz styl albo
 komponent, i **sprawdź je drugi raz po skończeniu pracy** (rozdział 11).

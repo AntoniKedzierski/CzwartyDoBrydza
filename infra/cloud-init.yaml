@@ -12,7 +12,7 @@ packages:
 write_files:
   # A reserve rather than working memory: with 4 GiB there is room to spare, and the low swappiness keeps the kernel from
   # reaching for the swap file until something genuinely goes wrong.
-  - path: /etc/sysctl.d/99-trumpfish.conf
+  - path: /etc/sysctl.d/99-cdb.conf
     content: |
       vm.swappiness=10
 
@@ -46,11 +46,11 @@ runcmd:
   - curl -sL https://aka.ms/InstallAzureCLIDeb | bash
 
   # Where the deployment files land. Owned by the login account so deploying never needs root.
-  - mkdir -p /opt/trumpfish
-  - chown azureuser:azureuser /opt/trumpfish
+  - mkdir -p /opt/cdb
+  - chown azureuser:azureuser /opt/cdb
 
   # Security updates apply themselves. A reboot is never automatic: the containers come back on their own, but a reboot in
   # the middle of a game is worse than a patch applied a day late.
   - dpkg-reconfigure -f noninteractive unattended-upgrades
 
-final_message: "Trumpfish host ready after $UPTIME seconds"
+final_message: "Cdb host ready after $UPTIME seconds"

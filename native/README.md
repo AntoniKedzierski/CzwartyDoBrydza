@@ -8,11 +8,11 @@ native/win-x64/dds.dll        <- development na Windowsie
 native/linux-x64/libdds.so    <- obraz kontenera i Azure
 ```
 
-`Trumpfish.Server.csproj` kopiuje oba pliki do katalogu wyjściowego, jeżeli istnieją. **Nie są wymagane** — bez nich
+`Cdb.Server.csproj` kopiuje oba pliki do katalogu wyjściowego, jeżeli istnieją. **Nie są wymagane** — bez nich
 aplikacja buduje się i działa jak dotąd, a `POST /api/analysis/dds` odpowiada `503` z informacją, że solver jest
 niedostępny. Nikt, kto nie tyka analizy rozdań, nie musi niczego budować.
 
-Wersja, przeciw której pisany jest interop: **v3.1.0**. Warstwa `Trumpfish.Server/Services/Dds` używa nowego API
+Wersja, przeciw której pisany jest interop: **v3.1.0**. Warstwa `Cdb.Server/Services/Dds` używa nowego API
 kontekstów (`dds_c_*`) oraz płaskiej funkcji `DealerParBin`; obie są eksportowane przez `//jni:dds_shared` na Windowsie
 i na Linuksie.
 
