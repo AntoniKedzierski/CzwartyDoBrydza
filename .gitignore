@@ -373,3 +373,9 @@ FodyWeavers.xsd
 .env
 .env.*
 !.env.example
+# Tool directories. Kept: .claude and the GitHub workflows.
+/.*/
+!/.claude/
+!/.github/
+/.github/*
+!/.github/workflows/
