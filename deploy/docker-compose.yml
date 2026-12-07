@@ -1,0 +1,16 @@
+# On the VM, from /software/app-pools/mercury/apps/czwartydobrydza:
+#   docker compose --env-file ../../.env pull
+#   docker compose --env-file ../../.env up -d --wait
+# The database connection comes from Key Vault; Caddy reaches the app as czwartydobrydza:8080.
+services:
+  czwartydobrydza:
+    image: ghcr.io/antonikedzierski/czwartydobrydza:latest
+    container_name: czwartydobrydza
+    restart: unless-stopped
+    networks:
+      - dockervnet
+
+networks:
+  dockervnet:
+    external: true
+    name: ${DOCKER_VNETNAME}

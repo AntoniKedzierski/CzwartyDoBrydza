@@ -1,0 +1,26 @@
+# Shared by the whole app pool. On the VM, from /software/app-pools/mercury/caddy:
+#   docker compose --env-file ../.env up -d
+# Each application adds its own sites/<app>.caddy; reload after a change:
+#   docker exec caddy caddy reload --config /etc/caddy/Caddyfile
+services:
+  caddy:
+    image: caddy:2-alpine
+    container_name: caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    networks:
+      - dockervnet
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./sites:/etc/caddy/sites:ro
+      # Certificates. Without them every restart asks Let's Encrypt again and hits its rate limit.
+      - ./data:/data
+      - ./config:/config
+
+networks:
+  dockervnet:
+    external: true
+    name: ${DOCKER_VNETNAME}

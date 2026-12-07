@@ -1,8 +1,0 @@
-<Solution>
-  <Project Path="Model/Model.csproj" />
-  <Project Path="Trumpfish.Server/Trumpfish.Server.csproj" />
-  <Project Path="Trumpfish.WebClient/Trumpsfish.WebClient.esproj">
-    <Build />
-    <Deploy />
-  </Project>
-</Solution>

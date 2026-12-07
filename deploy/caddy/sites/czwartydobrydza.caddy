@@ -1,0 +1,8 @@
+www.czwartydobrydza.pl {
+	encode zstd gzip
+	reverse_proxy czwartydobrydza:8080
+}
+
+czwartydobrydza.pl {
+	redir https://www.czwartydobrydza.pl{uri} permanent
+}
