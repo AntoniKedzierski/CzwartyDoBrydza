@@ -1,18 +1,27 @@
 namespace Cdb.Server.Configuration;
 
+/// <summary>The database engines the server can run on.</summary>
+public enum DatabaseProvider {
+
+    /// <summary>A throwaway SQLite database held in memory. It starts empty on every run and is gone when the server stops.</summary>
+    Sqlite,
+
+    /// <summary>PostgreSQL, at the address in the <c>Cdb</c> connection string. Schema changes arrive as EF Core migrations.</summary>
+    Postgres,
+}
+
 /// <summary>
-/// Chooses where the data lives. A Debug build defaults to a throwaway in-memory database so the application runs with nothing
-/// installed; a Release build always talks to PostgreSQL, and cannot be configured out of it.
+/// Chooses where the data lives. Set in <c>appsettings.Debug.json</c> and <c>appsettings.Release.json</c>, so the build
+/// configuration decides it: Debug runs on in-memory SQLite, Release on PostgreSQL.
 /// </summary>
 public class DatabaseOptions {
 
     public const string SectionName = "Database";
 
     /// <summary>
-    /// Set to false in <c>appsettings.Development.json</c> to develop against a real PostgreSQL instead - useful for checking
-    /// migrations, which the in-memory database never runs. Ignored by a Release build.
+    /// Defaults to PostgreSQL, so a configuration file that forgets to say never ends up on a database that loses its data.
     /// </summary>
-    public bool UseInMemory { get; set; } = BuildInfo.IsDebug;
+    public DatabaseProvider Provider { get; set; } = DatabaseProvider.Postgres;
 
     /// <summary>
     /// A named shared-cache database rather than a plain <c>:memory:</c> one, so every connection the pool opens sees the same

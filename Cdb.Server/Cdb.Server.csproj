@@ -15,12 +15,6 @@
     <OpenApiGenerateDocuments>true</OpenApiGenerateDocuments>
     <OpenApiGenerateDocumentsOnBuild>false</OpenApiGenerateDocumentsOnBuild>
     <OpenApiDocumentsDirectory>$(MSBuildProjectDirectory)\..\Cdb.WebClient\src\api</OpenApiDocumentsDirectory>
-
-    <!-- Visual Studio Container Tools. The Dockerfile lives at the repository root because it copies both Model and the web client,
-         so the build context has to be the solution folder rather than the project folder. -->
-    <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
-    <DockerfileFile>..\Dockerfile</DockerfileFile>
-    <DockerfileContext>..</DockerfileContext>
   </PropertyGroup>
 
   <ItemGroup>
@@ -33,13 +27,23 @@
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.10" />
+    <!-- Lifts the native SQLite that Microsoft.EntityFrameworkCore.Sqlite pulls in. Its own dependency, 2.1.11, bundles a SQLite
+         affected by CVE-2025-6965 (GHSA-2m69-gcr7-jv3q). From 3.x the package is versioned after the SQLite it carries and
+         still loads under the 2.1.x provider. Drop this once EF Core depends on a fixed version itself. -->
+    <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="3.53.3" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
     <PackageReference Include="Microsoft.Extensions.ApiDescription.Server" Version="10.0.10">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
     <PackageReference Include="Microsoft.OpenApi" Version="2.11.0" />
-    <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.22.4" />
+  </ItemGroup>
+
+  <!-- The server loads appsettings.{Configuration}.json, so only the file of the configuration being built goes into the output.
+       A Release publish never carries the Debug settings, and the other way round. -->
+  <ItemGroup>
+    <Content Update="appsettings.Debug.json" CopyToOutputDirectory="Never" CopyToPublishDirectory="Never" Condition="'$(Configuration)' != 'Debug'" />
+    <Content Update="appsettings.Release.json" CopyToOutputDirectory="Never" CopyToPublishDirectory="Never" Condition="'$(Configuration)' != 'Release'" />
   </ItemGroup>
 
   <!-- The curated systems ship with the server: a deployed instance applies them over its database on every start. -->
@@ -60,12 +64,12 @@
   <ItemGroup>
     <ProjectReference Include="..\Model\Model.csproj" />
 
-    <!-- The JavaScript SDK is not available inside the .NET SDK container image, and the container build supplies its own SPA output. -->
+    <!-- Left out with SkipSpaBuild=true, for builds that bring their own SPA output and have no JavaScript SDK. -->
     <ProjectReference Include="..\Cdb.WebClient\Cdb.WebClient.esproj" Condition="'$(SkipSpaBuild)' != 'true'" />
   </ItemGroup>
 
   <!-- Folds the production SPA bundle into wwwroot of the published output, so a single site serves both the API and the client from the same origin.
-       Set SkipSpaBuild=true to reuse an existing dist folder instead of invoking npm; the container build uses this to keep Node out of the SDK image. -->
+       Set SkipSpaBuild=true to reuse an existing dist folder instead of invoking npm. -->
   <Target Name="PublishSpa" BeforeTargets="ComputeFilesToPublish">
     <Exec WorkingDirectory="$(SpaRoot)" Command="npm ci" Condition="'$(SkipSpaBuild)' != 'true' and !Exists('$(SpaRoot)\node_modules')" />
     <Exec WorkingDirectory="$(SpaRoot)" Command="npm run build" Condition="'$(SkipSpaBuild)' != 'true'" />

@@ -8,7 +8,7 @@ namespace Cdb.Server.Services;
 /// </summary>
 public interface ISeedExporter {
 
-    /// <summary>False on a Release build, where writing into the source tree is compiled out entirely.</summary>
+    /// <summary>False unless <c>Seed:ExportOnChange</c> is on in the build configuration's appsettings.</summary>
     bool IsAvailable { get; }
 
     /// <summary>Replaces the contents of the seed folder with the seeds currently in the database.</summary>

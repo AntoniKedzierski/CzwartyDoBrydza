@@ -1,4 +1,3 @@
-#if DEBUG
 using Microsoft.EntityFrameworkCore;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
@@ -8,8 +7,8 @@ using Cdb.Server.Data;
 namespace Cdb.Server.Services;
 
 /// <summary>
-/// The Debug-only implementation. The whole file is compiled out of a Release build, so a deployed server carries no code
-/// that reads or writes deals on disk - see <see cref="DisabledSavedDealArchive"/> for what stands in its place.
+/// The working implementation, registered only when <see cref="Configuration.SeedOptions.ArchiveSavedDeals"/> is on - see
+/// <see cref="DisabledSavedDealArchive"/> for what stands in its place otherwise.
 /// </summary>
 public sealed class SavedDealArchive : ISavedDealArchive {
 
@@ -143,4 +142,3 @@ public sealed class SavedDealArchive : ISavedDealArchive {
         DateTimeOffset SavedUtc,
         JsonElement Deal);
 }
-#endif

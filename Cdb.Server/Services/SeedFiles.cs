@@ -3,27 +3,26 @@ using System.Runtime.CompilerServices;
 namespace Cdb.Server.Services;
 
 /// <summary>
-/// Locates the <c>Seed</c> folder. The seed files are the source of truth for the curated systems: production applies them over
-/// its database on every start, and a developer regenerates them from the in-memory database and commits the result.
+/// Locates the <c>Seed</c> folder. The seed files are the source of truth for the curated systems: the server applies them over
+/// its database on start, and a developer's server writes them back after every change, ready to commit.
 /// </summary>
 public static class SeedFiles {
 
     /// <summary>
-    /// Where seeds are read from and, in a Debug build, written back to.
+    /// Where seeds are read from and, when <see cref="Configuration.SeedOptions.ExportOnChange"/> is on, written back to.
     /// </summary>
     /// <remarks>
-    /// A Debug build works against the folder git actually tracks, so exporting and restarting round trips without a rebuild.
-    /// A deployed build only ever has the copy placed next to the assembly by the <c>Seed</c> content item group.
+    /// With export on, the server works against the folder git actually tracks, so exporting and restarting round trips without
+    /// a rebuild. Otherwise - and wherever the working copy is not there, as on a deployed server - it reads the copy placed
+    /// next to the assembly by the <c>Seed</c> content item group.
     /// </remarks>
-    public static string Directory {
-        get {
-            var projectDirectory = SourceProjectDirectory();
-            if (Configuration.BuildInfo.IsDebug && projectDirectory != null && System.IO.Directory.Exists(projectDirectory)) {
-                return Path.Combine(projectDirectory, "Seed");
-            }
-
-            return Path.Combine(AppContext.BaseDirectory, "Seed");
+    public static string DirectoryFor(Configuration.SeedOptions options) {
+        var projectDirectory = SourceProjectDirectory();
+        if (options.ExportOnChange && projectDirectory != null && System.IO.Directory.Exists(projectDirectory)) {
+            return Path.Combine(projectDirectory, "Seed");
         }
+
+        return Path.Combine(AppContext.BaseDirectory, "Seed");
     }
 
 

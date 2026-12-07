@@ -1,3 +1,5 @@
+using System.Reflection;
+
 namespace Cdb.Server.Configuration;
 
 /// <summary>
@@ -11,4 +13,13 @@ public static class BuildInfo {
 #else
     public const bool IsDebug = false;
 #endif
+
+    /// <summary>
+    /// The MSBuild configuration this assembly was compiled in (<c>Debug</c>, <c>Release</c>), as the SDK stamps it into
+    /// <see cref="AssemblyConfigurationAttribute"/>. It names the <c>appsettings.{Configuration}.json</c> file the server loads.
+    /// </summary>
+    public static string Configuration { get; } =
+        typeof(BuildInfo).Assembly.GetCustomAttribute<AssemblyConfigurationAttribute>()?.Configuration is { Length: > 0 } configuration
+            ? configuration
+            : IsDebug ? "Debug" : "Release";
 }

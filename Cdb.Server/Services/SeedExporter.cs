@@ -1,21 +1,24 @@
-#if DEBUG
+using Microsoft.Extensions.Options;
+using Cdb.Server.Configuration;
 using Cdb.Server.Contracts;
 
 namespace Cdb.Server.Services;
 
 /// <summary>
-/// The Debug-only implementation. The whole file is compiled out of a Release build, so a deployed server carries no code that
-/// writes into a source tree - see <see cref="DisabledSeedExporter"/> for what stands in its place.
+/// The working implementation, registered only when <see cref="SeedOptions.ExportOnChange"/> is on - see
+/// <see cref="DisabledSeedExporter"/> for what stands in its place otherwise.
 /// </summary>
 public sealed class SeedExporter : ISeedExporter {
 
     private readonly IBiddingSystemStore _store;
     private readonly ILogger<SeedExporter> _logger;
+    private readonly SeedOptions _options;
 
 
-    public SeedExporter(IBiddingSystemStore store, ILogger<SeedExporter> logger) {
+    public SeedExporter(IBiddingSystemStore store, ILogger<SeedExporter> logger, IOptions<SeedOptions> options) {
         _store = store;
         _logger = logger;
+        _options = options.Value;
     }
 
 
@@ -23,7 +26,7 @@ public sealed class SeedExporter : ISeedExporter {
 
 
     public async Task<SeedExportResult> ExportAllAsync(CancellationToken cancellationToken = default) {
-        var directory = SeedFiles.Directory;
+        var directory = SeedFiles.DirectoryFor(_options);
         Directory.CreateDirectory(directory);
 
         var seeds = await _store.LoadAllSeedsAsync(cancellationToken);
@@ -52,4 +55,3 @@ public sealed class SeedExporter : ISeedExporter {
         return new SeedExportResult(directory, written, removed);
     }
 }
-#endif

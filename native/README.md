@@ -5,7 +5,7 @@ Apache 2.0. Nie ma jej na NuGet ani w Releases, więc binaria budujemy sami i tr
 
 ```
 native/win-x64/dds.dll        <- development na Windowsie
-native/linux-x64/libdds.so    <- obraz kontenera i Azure
+native/linux-x64/libdds.so    <- serwer na Linuksie
 ```
 
 `Cdb.Server.csproj` kopiuje oba pliki do katalogu wyjściowego, jeżeli istnieją. **Nie są wymagane** — bez nich
@@ -16,44 +16,14 @@ Wersja, przeciw której pisany jest interop: **v3.1.0**. Warstwa `Cdb.Server/Ser
 kontekstów (`dds_c_*`) oraz płaskiej funkcji `DealerParBin`; obie są eksportowane przez `//jni:dds_shared` na Windowsie
 i na Linuksie.
 
-## Windows — przez GitHub Actions
+## Budowanie
 
-Bazel na Windowsie **wymaga toolsetu MSVC** (Windows SDK, UCRT, STL), nawet jeżeli kompiluje własnym hermetycznym
-clangiem. Visual Studio bez workloadu „Programowanie aplikacji klasycznych w C++" nie wystarczy — build kończy się
-`vc_installation_error_x64.bat failed`.
+Workflow GitHub Actions (`Build DDS`) i skrypt `build-linux.sh` zostały usunięte razem z konfiguracją dockerową.
+Ostatnia wersja obu jest w historii gita (commit `bfa81b6`: `.github/workflows/build-dds.yml`, `native/build-linux.sh`).
 
-Żeby nie trzymać toolchainu C++ na maszynach deweloperskich, `dds.dll` buduje się na runnerach GitHuba, które mają MSVC
-w obrazie:
-
-1. Actions → **Build DDS** → Run workflow, podaj tag (domyślnie `v3.1.0`).
-2. Pobierz artefakt `dds-win-x64`.
-3. Rozpakuj `dds.dll` do `native/win-x64/dds.dll` i zacommituj.
-
-Ten sam workflow buduje przy okazji `libdds.so` (artefakt `dds-linux-x64`), więc jest alternatywą dla skryptu poniżej.
-
-Gdybyś jednak chciał budować lokalnie: doinstaluj workload C++ do Visual Studio, a potem
-`bazelisk build //jni:dds_shared` w klonie repozytorium DDS. Wynik jest w `bazel-bin/jni/dds.dll`. Pierwszy build ściąga
-hermetyczny LLVM i trwa kilka minut; cache ląduje poza repozytorium (`C:\_bazel_<user>`) i potrafi urosnąć do kilku GB —
-`bazelisk clean --expunge` go czyści.
-
-## Linux — lokalnie w Dockerze
-
-Linux nie ma problemu Windowsa: Bazel buduje tam hermetycznym LLVM-em i nie potrzebuje niczego z systemu. `libdds.so`
-musi jedynie być zbudowany pod glibc zgodny z obrazem runtime (`mcr.microsoft.com/dotnet/aspnet:10.0`, Debian 13), więc
-buduje się go w kontenerze, a nie na maszynie dewelopera:
-
-```bash
-bash native/build-linux.sh
-```
-
-Skrypt uruchamia Debiana 13, instaluje bazeliska, buduje `//jni:dds_shared` i zostawia wynik w
-`native/linux-x64/libdds.so`. Trwa to kilka minut, ale robi się raz na wersję DDS.
-
-## Dlaczego binaria są w repozytorium
-
-Alternatywą jest osobny stage w `Dockerfile`, który buduje DDS przy każdym budowaniu obrazu. Działa, ale dokłada
-bazeliska i toolchain LLVM do każdego builda CI. Skoro binarium zmienia się raz na wydanie DDS, prościej trzymać je
-obok kodu — obraz buduje się wtedy dokładnie tak jak dotąd.
+W skrócie: w klonie `dds-bridge/dds` na tagu `v3.1.0` uruchamia się `bazelisk build //jni:dds_shared`; wynik jest w
+`bazel-bin/jni/` (`dds.dll` albo `libdds.so`). Na Windowsie Bazel wymaga workloadu C++ z Visual Studio (MSVC), nawet przy
+hermetycznym clangu. Na Linuksie `libdds.so` trzeba zbudować pod glibc nie nowszy niż na maszynie, na której działa serwer.
 
 ## Licencja
 

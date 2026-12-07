@@ -11,13 +11,14 @@ namespace Cdb.Server.Services;
 /// behaviour for everything except the one thing the user asked to keep, so the deals - and only the deals - are mirrored
 /// into a folder the working copy owns and read back on the next start.
 ///
-/// None of this exists in a Release build: the implementation is compiled out and <see cref="DisabledSavedDealArchive"/>
-/// stands in its place, so a deployed server neither writes into a source tree nor loads deals from one. Saved deals are
+/// None of this runs unless <c>Seed:ArchiveSavedDeals</c> is on, which only <c>appsettings.Debug.json</c> does:
+/// <see cref="DisabledSavedDealArchive"/> stands in its place, so a deployed server neither writes into a source tree nor
+/// loads deals from one. Saved deals are
 /// not seeds and never become part of what a deployment ships.
 /// </remarks>
 public interface ISavedDealArchive {
 
-    /// <summary>False on a Release build, and on a developer's machine running against a real database.</summary>
+    /// <summary>False when <c>Seed:ArchiveSavedDeals</c> is off, and on a server running against PostgreSQL.</summary>
     bool IsAvailable { get; }
 
     /// <summary>Writes one deal out. Failure is logged and swallowed: a file that cannot be written must not fail the save.</summary>

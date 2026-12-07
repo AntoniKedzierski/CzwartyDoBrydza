@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Cdb.Server.Configuration;
@@ -29,24 +30,29 @@ public partial class Program {
             options.JsonSerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
         });
 
-        var database = builder.Configuration.GetSection(DatabaseOptions.SectionName).Get<DatabaseOptions>() ?? new DatabaseOptions();
+        AddBuildConfigurationSettings(builder);
 
-        // A Release build has no in-memory branch compiled into it at all, so production cannot be talked into running on a
-        // throwaway database by configuration alone.
-        if (BuildInfo.IsDebug && database.UseInMemory) {
+        var database = builder.Configuration.GetSection(DatabaseOptions.SectionName).Get<DatabaseOptions>() ?? new DatabaseOptions();
+        var seed = builder.Configuration.GetSection(SeedOptions.SectionName).Get<SeedOptions>() ?? new SeedOptions();
+
+        if (database.Provider == DatabaseProvider.Sqlite) {
             // The shared-cache database is discarded once the last connection to it closes, so one is held open for the
             // lifetime of the host. Registering it in the container is what ties that lifetime to the application's.
             var keepAlive = new SqliteConnection(DatabaseOptions.InMemoryConnectionString);
             keepAlive.Open();
             builder.Services.AddSingleton(keepAlive);
-
             builder.Services.AddDbContext<DatabaseContext>(options => options.UseSqlite(DatabaseOptions.InMemoryConnectionString));
         }
         else {
             // Resolved lazily inside the options lambda: build-time OpenAPI document generation builds the host
             // without ever resolving the context, and must not require a configured database.
-            // Supplied by the ConnectionStrings__Cdb environment variable in Azure App Service.
-            builder.Services.AddDbContext<DatabaseContext>(options => options.UseNpgsql(builder.Configuration.GetConnectionString("Cdb") ?? throw new InvalidOperationException("Connection string 'Cdb' is not configured. Set ConnectionStrings__Cdb in the environment or appsettings.Development.json.")));
+            // Comes from appsettings.Release.json, or from the ConnectionStrings__Cdb environment variable, which overrides it.
+            builder.Services.AddDbContext<DatabaseContext>(options => options
+                .UseNpgsql(
+                    builder.Configuration.GetConnectionString("Cdb") ?? throw new InvalidOperationException($"Connection string 'Cdb' is not configured. Set ConnectionStrings__Cdb in the environment or appsettings.{BuildInfo.Configuration}.json."),
+                    npgsql => npgsql.EnableRetryOnFailure()
+                )
+            );
         }
 
         builder.Services.Configure<SeedOptions>(builder.Configuration.GetSection(SeedOptions.SectionName));
@@ -57,14 +63,20 @@ public partial class Program {
         builder.Services.AddScoped<IBiddingSystemStore, BiddingSystemStore>();
         builder.Services.AddScoped<LegacyDatabaseUpgrader>();
 
-        // Writing seed files back into the working copy is a developer command, so the real implementation only exists in a Debug build.
-#if DEBUG
-        builder.Services.AddScoped<ISeedExporter, SeedExporter>();
-        builder.Services.AddScoped<ISavedDealArchive, SavedDealArchive>();
-#else
-        builder.Services.AddScoped<ISeedExporter, DisabledSeedExporter>();
-        builder.Services.AddScoped<ISavedDealArchive, DisabledSavedDealArchive>();
-#endif
+        // Both write into the working copy, so the build configuration's settings switch them on for a developer's server only.
+        if (seed.ExportOnChange) {
+            builder.Services.AddScoped<ISeedExporter, SeedExporter>();
+        }
+        else {
+            builder.Services.AddScoped<ISeedExporter, DisabledSeedExporter>();
+        }
+
+        if (seed.ArchiveSavedDeals) {
+            builder.Services.AddScoped<ISavedDealArchive, SavedDealArchive>();
+        }
+        else {
+            builder.Services.AddScoped<ISavedDealArchive, DisabledSavedDealArchive>();
+        }
 
         builder.Services.AddScoped<ISavedDealStore, SavedDealStore>();
         builder.Services.AddSingleton<IBiddingSimulator, BiddingSimulator>();
@@ -183,5 +195,31 @@ public partial class Program {
         app.MapFallbackToFile("/index.html");
 
         await app.RunAsync();
+    }
+
+
+    /// <summary>
+    /// Loads <c>appsettings.{Debug|Release}.json</c>, named after the MSBuild configuration the server was compiled in, so the
+    /// build rather than the hosting environment decides the database and the seeding. It sits right after the other
+    /// appsettings files, so user secrets, environment variables and the command line still override it.
+    /// </summary>
+    private static void AddBuildConfigurationSettings(WebApplicationBuilder builder) {
+        var sources = builder.Configuration.Sources;
+
+        var lastFile = -1;
+        for (var index = 0; index < sources.Count; index++) {
+            if (sources[index] is JsonConfigurationSource { Path: { } path } && path.StartsWith("appsettings", StringComparison.OrdinalIgnoreCase)) {
+                lastFile = index;
+            }
+        }
+
+        var source = new JsonConfigurationSource {
+            Path = $"appsettings.{BuildInfo.Configuration}.json",
+            Optional = true,
+            ReloadOnChange = true,
+            FileProvider = builder.Environment.ContentRootFileProvider,
+        };
+
+        sources.Insert(lastFile + 1, source);
     }
 }
