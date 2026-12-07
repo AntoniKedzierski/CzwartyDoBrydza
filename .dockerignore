@@ -1,0 +1,13 @@
+# Only what the image is built from.
+*
+!Cdb.Server/
+!Cdb.WebClient/
+!Model/
+!native/
+
+**/bin/
+**/obj/
+**/node_modules/
+**/dist/
+**/*.user
+Cdb.Server/LocalDeals/

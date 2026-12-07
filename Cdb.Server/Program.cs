@@ -137,25 +137,20 @@ public partial class Program {
             options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
         });
 
-        // Left unset, the key ring lives inside the container and is thrown away with it, which signs everybody out on every
-        // deployment and invalidates every antiforgery token along with it. Pointed at a mounted directory, the keys outlive
-        // the container. A developer's machine already persists them under the user profile and needs no path.
-        var keyRingPath = builder.Configuration["DataProtection:KeyRingPath"];
-        if (!string.IsNullOrWhiteSpace(keyRingPath)) {
+        // Cookie signing keys live in the database, so a new container does not sign everybody out.
+        if (database.Provider == DatabaseProvider.Postgres) {
             builder.Services.AddDataProtection()
-                .PersistKeysToFileSystem(new DirectoryInfo(keyRingPath))
-                // Fixed rather than derived from the content root, so keys stay readable when the path inside the image changes.
+                .PersistKeysToDbContext<DatabaseContext>()
                 .SetApplicationName("Cdb");
         }
 
         builder.Services.AddOpenApi();
 
-        // Azure App Service terminates TLS at its front end and forwards plain HTTP to the container.
-        // Without honouring X-Forwarded-Proto, UseHttpsRedirection would see HTTP and redirect forever.
+        // Caddy terminates TLS and forwards plain HTTP; without X-Forwarded-Proto UseHttpsRedirection would loop.
         builder.Services.Configure<ForwardedHeadersOptions>(options => {
             options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
 
-            // The front end addresses are not known ahead of time, so the default proxy allow-list cannot be used.
+            // Caddy's container address is not fixed. The app is reachable only through the Docker network.
             options.KnownIPNetworks.Clear();
             options.KnownProxies.Clear();
         });

@@ -1,9 +1,10 @@
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace Cdb.Server.Data;
 
-public class DatabaseContext : DbContext {
+public class DatabaseContext : DbContext, IDataProtectionKeyContext {
 
     public DatabaseContext(DbContextOptions<DatabaseContext> options) : base(options) {
     }
@@ -22,6 +23,8 @@ public class DatabaseContext : DbContext {
     public DbSet<SavedDealRecord> SavedDeals => Set<SavedDealRecord>();
 
     public DbSet<SavedDealShareRecord> SavedDealShares => Set<SavedDealShareRecord>();
+
+    public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
 
     protected override void OnModelCreating(ModelBuilder modelBuilder) {
