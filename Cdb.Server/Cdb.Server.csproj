@@ -18,6 +18,8 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Azure.Extensions.AspNetCore.Configuration.Secrets" Version="1.5.2" />
+    <PackageReference Include="Azure.Identity" Version="1.21.0" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.10" />
     <PackageReference Include="Microsoft.AspNetCore.SpaProxy">
       <Version>10.*-*</Version>
@@ -27,9 +29,7 @@
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.10" />
-    <!-- Lifts the native SQLite that Microsoft.EntityFrameworkCore.Sqlite pulls in. Its own dependency, 2.1.11, bundles a SQLite
-         affected by CVE-2025-6965 (GHSA-2m69-gcr7-jv3q). From 3.x the package is versioned after the SQLite it carries and
-         still loads under the 2.1.x provider. Drop this once EF Core depends on a fixed version itself. -->
+    <!-- CVE-2025-6965: EF Core still pulls in 2.1.11. Remove once it depends on a fixed version. -->
     <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="3.53.3" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
     <PackageReference Include="Microsoft.Extensions.ApiDescription.Server" Version="10.0.10">
@@ -39,8 +39,7 @@
     <PackageReference Include="Microsoft.OpenApi" Version="2.11.0" />
   </ItemGroup>
 
-  <!-- The server loads appsettings.{Configuration}.json, so only the file of the configuration being built goes into the output.
-       A Release publish never carries the Debug settings, and the other way round. -->
+  <!-- Only the current configuration's appsettings file goes into the output. -->
   <ItemGroup>
     <Content Update="appsettings.Debug.json" CopyToOutputDirectory="Never" CopyToPublishDirectory="Never" Condition="'$(Configuration)' != 'Debug'" />
     <Content Update="appsettings.Release.json" CopyToOutputDirectory="Never" CopyToPublishDirectory="Never" Condition="'$(Configuration)' != 'Release'" />

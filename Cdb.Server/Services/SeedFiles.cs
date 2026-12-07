@@ -8,14 +8,7 @@ namespace Cdb.Server.Services;
 /// </summary>
 public static class SeedFiles {
 
-    /// <summary>
-    /// Where seeds are read from and, when <see cref="Configuration.SeedOptions.ExportOnChange"/> is on, written back to.
-    /// </summary>
-    /// <remarks>
-    /// With export on, the server works against the folder git actually tracks, so exporting and restarting round trips without
-    /// a rebuild. Otherwise - and wherever the working copy is not there, as on a deployed server - it reads the copy placed
-    /// next to the assembly by the <c>Seed</c> content item group.
-    /// </remarks>
+    // With export on, the project's own Seed folder, so exported changes survive a restart; otherwise the copy in the output.
     public static string DirectoryFor(Configuration.SeedOptions options) {
         var projectDirectory = SourceProjectDirectory();
         if (options.ExportOnChange && projectDirectory != null && System.IO.Directory.Exists(projectDirectory)) {

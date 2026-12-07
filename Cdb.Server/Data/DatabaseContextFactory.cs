@@ -10,7 +10,7 @@ namespace Cdb.Server.Data;
 public class DatabaseContextFactory : IDesignTimeDbContextFactory<DatabaseContext> {
 
     public DatabaseContext CreateDbContext(string[] args) {
-        var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__Cdb") ?? "Host=localhost;Port=5432;Database=cdb;Username=postgres;Password=postgres";
+        var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__Default") ?? "Host=localhost;Port=5432;Database=cdb;Username=postgres;Password=postgres";
         var options = new DbContextOptionsBuilder<DatabaseContext>().UseNpgsql(connectionString).Options;
 
         return new DatabaseContext(options);

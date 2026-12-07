@@ -1,3 +1,4 @@
+using Azure.Identity;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
@@ -31,25 +32,23 @@ public partial class Program {
         });
 
         AddBuildConfigurationSettings(builder);
+        AddKeyVaultSecrets(builder);
 
         var database = builder.Configuration.GetSection(DatabaseOptions.SectionName).Get<DatabaseOptions>() ?? new DatabaseOptions();
         var seed = builder.Configuration.GetSection(SeedOptions.SectionName).Get<SeedOptions>() ?? new SeedOptions();
 
         if (database.Provider == DatabaseProvider.Sqlite) {
-            // The shared-cache database is discarded once the last connection to it closes, so one is held open for the
-            // lifetime of the host. Registering it in the container is what ties that lifetime to the application's.
+            // The in-memory database lives only while a connection to it is open.
             var keepAlive = new SqliteConnection(DatabaseOptions.InMemoryConnectionString);
             keepAlive.Open();
             builder.Services.AddSingleton(keepAlive);
             builder.Services.AddDbContext<DatabaseContext>(options => options.UseSqlite(DatabaseOptions.InMemoryConnectionString));
         }
         else {
-            // Resolved lazily inside the options lambda: build-time OpenAPI document generation builds the host
-            // without ever resolving the context, and must not require a configured database.
-            // Comes from appsettings.Release.json, or from the ConnectionStrings__Cdb environment variable, which overrides it.
+            // Resolved lazily: build-time OpenAPI generation builds the host without a database.
             builder.Services.AddDbContext<DatabaseContext>(options => options
                 .UseNpgsql(
-                    builder.Configuration.GetConnectionString("Cdb") ?? throw new InvalidOperationException($"Connection string 'Cdb' is not configured. Set ConnectionStrings__Cdb in the environment or appsettings.{BuildInfo.Configuration}.json."),
+                    builder.Configuration.GetConnectionString("Default") ?? throw new InvalidOperationException("Connection string 'Default' is not configured."),
                     npgsql => npgsql.EnableRetryOnFailure()
                 )
             );
@@ -63,7 +62,6 @@ public partial class Program {
         builder.Services.AddScoped<IBiddingSystemStore, BiddingSystemStore>();
         builder.Services.AddScoped<LegacyDatabaseUpgrader>();
 
-        // Both write into the working copy, so the build configuration's settings switch them on for a developer's server only.
         if (seed.ExportOnChange) {
             builder.Services.AddScoped<ISeedExporter, SeedExporter>();
         }
@@ -198,28 +196,29 @@ public partial class Program {
     }
 
 
-    /// <summary>
-    /// Loads <c>appsettings.{Debug|Release}.json</c>, named after the MSBuild configuration the server was compiled in, so the
-    /// build rather than the hosting environment decides the database and the seeding. It sits right after the other
-    /// appsettings files, so user secrets, environment variables and the command line still override it.
-    /// </summary>
+    // appsettings.{Debug|Release}.json, placed right after the other appsettings files so the environment still overrides it.
     private static void AddBuildConfigurationSettings(WebApplicationBuilder builder) {
         var sources = builder.Configuration.Sources;
+        var index = sources.ToList().FindLastIndex(source => source is JsonConfigurationSource { Path: { } path } && path.StartsWith("appsettings"));
+        sources.Insert(index + 1, new JsonConfigurationSource { Path = $"appsettings.{BuildInfo.Configuration}.json", Optional = true, ReloadOnChange = true });
+    }
 
-        var lastFile = -1;
-        for (var index = 0; index < sources.Count; index++) {
-            if (sources[index] is JsonConfigurationSource { Path: { } path } && path.StartsWith("appsettings", StringComparison.OrdinalIgnoreCase)) {
-                lastFile = index;
-            }
+
+    // Signs in with the VM's managed identity and reads only the secrets named {KeyVault:AppName}--...
+    private static void AddKeyVaultSecrets(WebApplicationBuilder builder) {
+        var vault = builder.Configuration["KeyVault:Name"];
+        if (string.IsNullOrWhiteSpace(vault)) {
+            return;
         }
 
-        var source = new JsonConfigurationSource {
-            Path = $"appsettings.{BuildInfo.Configuration}.json",
-            Optional = true,
-            ReloadOnChange = true,
-            FileProvider = builder.Environment.ContentRootFileProvider,
-        };
+        var app = builder.Configuration["KeyVault:AppName"];
+        if (string.IsNullOrWhiteSpace(app)) {
+            throw new InvalidOperationException("KeyVault:AppName is not configured.");
+        }
 
-        sources.Insert(lastFile + 1, source);
+        builder.Configuration.AddAzureKeyVault(
+            new Uri($"https://{vault}.vault.azure.net/"),
+            new ManagedIdentityCredential(ManagedIdentityId.SystemAssigned),
+            new AppPrefixKeyVaultSecretManager(app));
     }
 }

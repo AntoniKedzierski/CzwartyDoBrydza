@@ -12,9 +12,7 @@ namespace Cdb.Server.Services;
 /// Runs as a hosted service so schema work is tied to the host lifetime rather than the entry point.
 /// </summary>
 /// <remarks>
-/// The seed files are the source of truth for seeds. With <see cref="SeedOptions.ApplyOnStartup"/> on they are applied on every
-/// start, unprompted, so a deployment picks up whatever the repository now says; a developer's in-memory database is empty
-/// each run and is filled from the same files.
+/// The seed files are the source of truth for seeds; with Seed:ApplyOnStartup they are applied on every start.
 /// </remarks>
 public sealed class DatabaseInitializer : IHostedService {
 
@@ -66,8 +64,7 @@ public sealed class DatabaseInitializer : IHostedService {
 
 
     /// <summary>
-    /// Puts back the deals kept on disk while working against the throwaway database. Does nothing at all unless
-    /// <see cref="SeedOptions.ArchiveSavedDeals"/> is on: otherwise the archive reports itself unavailable.
+    /// Puts back the deals kept on disk while working against the throwaway database (Seed:ArchiveSavedDeals).
     /// </summary>
     private static async Task RestoreSavedDealsAsync(IServiceProvider provider, DatabaseContext db, ILogger logger, CancellationToken cancellationToken) {
         var archive = provider.GetRequiredService<ISavedDealArchive>();
@@ -118,7 +115,6 @@ public sealed class DatabaseInitializer : IHostedService {
     private static async Task ApplySeedFilesAsync(IServiceProvider provider, ILogger logger, CancellationToken cancellationToken) {
         var options = provider.GetRequiredService<IOptions<SeedOptions>>().Value;
         if (!options.ApplyOnStartup) {
-            logger.LogInformation("Seed files are not applied on startup (Seed:ApplyOnStartup is off).");
             return;
         }
 

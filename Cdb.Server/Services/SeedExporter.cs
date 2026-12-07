@@ -4,10 +4,7 @@ using Cdb.Server.Contracts;
 
 namespace Cdb.Server.Services;
 
-/// <summary>
-/// The working implementation, registered only when <see cref="SeedOptions.ExportOnChange"/> is on - see
-/// <see cref="DisabledSeedExporter"/> for what stands in its place otherwise.
-/// </summary>
+// Registered when Seed:ExportOnChange is on.
 public sealed class SeedExporter : ISeedExporter {
 
     private readonly IBiddingSystemStore _store;

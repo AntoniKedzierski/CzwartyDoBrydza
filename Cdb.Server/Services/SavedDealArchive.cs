@@ -6,10 +6,7 @@ using Cdb.Server.Data;
 
 namespace Cdb.Server.Services;
 
-/// <summary>
-/// The working implementation, registered only when <see cref="Configuration.SeedOptions.ArchiveSavedDeals"/> is on - see
-/// <see cref="DisabledSavedDealArchive"/> for what stands in its place otherwise.
-/// </summary>
+// Registered when Seed:ArchiveSavedDeals is on.
 public sealed class SavedDealArchive : ISavedDealArchive {
 
     /// <summary>One file per deal, named by its id: nothing to merge, and a file can be deleted by hand without consequence.</summary>

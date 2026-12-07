@@ -11,9 +11,7 @@ namespace Cdb.Server.Services;
 /// behaviour for everything except the one thing the user asked to keep, so the deals - and only the deals - are mirrored
 /// into a folder the working copy owns and read back on the next start.
 ///
-/// None of this runs unless <c>Seed:ArchiveSavedDeals</c> is on, which only <c>appsettings.Debug.json</c> does:
-/// <see cref="DisabledSavedDealArchive"/> stands in its place, so a deployed server neither writes into a source tree nor
-/// loads deals from one. Saved deals are
+/// Only active with Seed:ArchiveSavedDeals. Saved deals are
 /// not seeds and never become part of what a deployment ships.
 /// </remarks>
 public interface ISavedDealArchive {
