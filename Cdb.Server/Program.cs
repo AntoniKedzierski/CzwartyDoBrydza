@@ -46,12 +46,9 @@ public partial class Program {
         }
         else {
             // Resolved lazily: build-time OpenAPI generation builds the host without a database.
+            // No EnableRetryOnFailure: BiddingSystemStore opens its own transactions, which a retrying strategy refuses.
             builder.Services.AddDbContext<DatabaseContext>(options => options
-                .UseNpgsql(
-                    builder.Configuration.GetConnectionString("Default") ?? throw new InvalidOperationException("Connection string 'Default' is not configured."),
-                    npgsql => npgsql.EnableRetryOnFailure()
-                )
-            );
+                .UseNpgsql(builder.Configuration.GetConnectionString("Default") ?? throw new InvalidOperationException("Connection string 'Default' is not configured.")));
         }
 
         builder.Services.Configure<SeedOptions>(builder.Configuration.GetSection(SeedOptions.SectionName));
