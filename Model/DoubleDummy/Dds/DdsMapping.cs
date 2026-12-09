@@ -1,10 +1,9 @@
 using Model;
-using Model.DoubleDummy;
 using Model.Enums;
 using Model.Helpers;
 using System.Text;
 
-namespace Cdb.Server.Services.Dds;
+namespace Model.DoubleDummy.Dds;
 
 /// <summary>
 /// Translates between the application's model and the numbering DDS works in. Worth reading before touching: three of the
@@ -61,6 +60,20 @@ internal static class DdsMapping {
         }
 
         return new DoubleDummyTable(tricks);
+    }
+
+
+    /// <summary>The model's table back in the solver's layout, which is what par is computed from.</summary>
+    public static DdsTableResults ToResults(DoubleDummyTable table) {
+        var results = new DdsTableResults();
+
+        foreach (var seat in Enum.GetValues<PlayerPosition>()) {
+            foreach (var denomination in DoubleDummyTable.Denominations) {
+                results[ToDdsDenomination(denomination), (int)seat] = table.Tricks(seat, denomination);
+            }
+        }
+
+        return results;
     }
 
 

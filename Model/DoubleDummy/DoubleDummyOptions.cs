@@ -1,4 +1,4 @@
-namespace Cdb.Server.Configuration;
+namespace Model.DoubleDummy;
 
 /// <summary>
 /// How much of the machine the double dummy solver may take. It is asked for one deal at a time, on demand, so the

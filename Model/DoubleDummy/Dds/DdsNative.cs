@@ -2,7 +2,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace Cdb.Server.Services.Dds;
+namespace Model.DoubleDummy.Dds;
 
 /// <summary>
 /// The slice of the DDS C ABI this application uses, and nothing else. DDS is a native C++ library (Apache-2.0,
@@ -108,7 +108,10 @@ internal struct DdsTableResults {
     public DdsTricks Tricks;
 
     /// <summary>Tricks for one denomination and one hand, both indexed the DDS way.</summary>
-    internal int this[int denomination, int hand] => Tricks[denomination * DdsLayout.Hands + hand];
+    internal int this[int denomination, int hand] {
+        get => Tricks[denomination * DdsLayout.Hands + hand];
+        set => Tricks[denomination * DdsLayout.Hands + hand] = value;
+    }
 }
 
 

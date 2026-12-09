@@ -1,4 +1,4 @@
-namespace Cdb.Server.Services.Dds;
+namespace Model.DoubleDummy.Dds;
 
 /// <summary>A DDS call that came back with something other than success, carrying the library's own words for it.</summary>
 public class DdsException : Exception {

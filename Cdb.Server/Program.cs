@@ -8,11 +8,11 @@ using Microsoft.Extensions.Configuration.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Cdb.Server.Configuration;
+using Model.DoubleDummy;
 using Cdb.Server.Data;
 using Cdb.Server.Filters;
 using Cdb.Server.Hubs;
 using Cdb.Server.Services;
-using Cdb.Server.Services.Dds;
 
 namespace Cdb.Server;
 
@@ -80,7 +80,7 @@ public partial class Program {
 
         // Holds the pool of native solvers and the cache of tables it has already worked out, so it has to outlive a request.
         // It loads nothing until the first deal is actually sent to it.
-        builder.Services.AddSingleton<IDoubleDummySolver, DoubleDummySolver>();
+        builder.Services.AddSingleton<IDoubleDummySolver, DoubleDummyService>();
 
         builder.Services.AddScoped<IFriendService, FriendService>();
 
