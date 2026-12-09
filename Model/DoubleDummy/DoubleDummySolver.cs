@@ -24,6 +24,8 @@ public sealed class DoubleDummySolver : IDisposable {
     /// </summary>
     private readonly object _parLock = new();
 
+    private readonly object _batchLock = new();
+
     /// <summary>Null once the library has answered for itself, otherwise why it cannot be used. Evaluated once, on the first question asked.</summary>
     private readonly Lazy<string?> _probe;
 
@@ -72,6 +74,29 @@ public sealed class DoubleDummySolver : IDisposable {
         finally {
             _idle.Add(solver);
         }
+    }
+
+
+    /// <summary>
+    /// Tables of many deals at once, solved on the library's own worker threads - faster than solving them one by one, because
+    /// the library spreads the work and keeps its transposition tables warm between deals. Batches run one at a time.
+    /// </summary>
+    public DoubleDummyTable[] SolveAll(IReadOnlyList<IReadOnlyDictionary<PlayerPosition, Hand>> deals, int threads) {
+        ThrowIfUnavailable();
+
+        var packed = deals.Select(DdsMapping.ToTableDeal).ToArray();
+        var results = new DdsTableResults[packed.Length];
+        int code;
+
+        lock (_batchLock) {
+            code = DdsNative.CalcAllTables(packed.Length, packed, -1, new int[DdsLayout.Denominations], results, IntPtr.Zero, threads);
+        }
+
+        if (code != DdsNative.NoFault) {
+            throw new DdsException(code);
+        }
+
+        return results.Select(DdsMapping.ToTable).ToArray();
     }
 
 

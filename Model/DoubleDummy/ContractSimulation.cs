@@ -33,7 +33,7 @@ public static class ContractSimulation {
     /// <param name="side">Para, której kontrakty są liczone.</param>
     /// <param name="vulnerability">Stan założeń - decyduje o karze za wpadkę.</param>
     /// <param name="deals">Ile rozdań wylosować.</param>
-    /// <param name="threads">Ile rozdań liczyć jednocześnie. Każdy wątek trzyma własny solver DDS i jego tablicę transpozycji.</param>
+    /// <param name="threads">Ile wątków roboczych biblioteki DDS liczy rozdania. Każdy trzyma własną tablicę transpozycji.</param>
     /// <param name="penaltyLimit">
     /// Wpadka z kontrą kosztująca najwyżej tyle punktów też liczy się jako ugrana. Brak - liczy się tylko realizacja kontraktu.
     /// </param>
@@ -41,8 +41,7 @@ public static class ContractSimulation {
     /// <returns>Dla każdego kontraktu od 1 do 7, w każdym mianie i z każdej ręki pary - w ilu rozdaniach jest ugrany.</returns>
     public static Dictionary<SimulatedContract, int> Run(DoubleDummySolver solver, HandEvaluation pair, Pair side, Vulnerability vulnerability, int deals, int threads, int? penaltyLimit = null, int seed = 0) {
         var sampled = Deal(pair, side, deals, new Random(seed));
-        var tables = new DoubleDummyTable[sampled.Count];
-        Parallel.For(0, sampled.Count, new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, threads) }, i => tables[i] = solver.Solve(sampled[i]));
+        var tables = solver.SolveAll(sampled, Math.Max(1, threads));
 
         var vulnerable = vulnerability == Vulnerability.Both || vulnerability == (side == Pair.NorthSouth ? Vulnerability.NorthSouth : Vulnerability.EastWest);
         var result = new Dictionary<SimulatedContract, int>();

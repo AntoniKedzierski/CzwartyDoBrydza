@@ -44,6 +44,14 @@ internal static class DdsNative {
 
 
     /// <summary>
+    /// Full tables of many deals in one call, solved on the library's own worker threads. <paramref name="mode"/> -1 skips par,
+    /// <paramref name="trumpFilter"/> holds 0 for every denomination to solve. The number of deals is not capped.
+    /// </summary>
+    [DllImport(Library, EntryPoint = "CalcAllTablesX", CallingConvention = CallingConvention.Cdecl)]
+    internal static extern int CalcAllTables(int numDeals, [In] DdsTableDeal[] deals, int mode, [In] int[] trumpFilter, [Out] DdsTableResults[] results, IntPtr par, int maxThreads);
+
+
+    /// <summary>
     /// Par for a finished table. The binary form is the one to use: the other two write the contracts out as text, which
     /// would then have to be parsed back. <paramref name="dealer"/> is a seat, <paramref name="vulnerable"/> is 0 none,
     /// 1 both, 2 north-south, 3 east-west.
