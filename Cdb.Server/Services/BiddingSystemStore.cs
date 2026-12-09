@@ -287,6 +287,7 @@ public class BiddingSystemStore : IBiddingSystemStore {
         await using var transaction = await _db.Database.BeginTransactionAsync(cancellationToken);
 
         system.SystemName = record.Name;
+        record.GeneratorJson = BiddingSystemMapper.SerializeGenerator(system.Generator);
 
         if (replaceExisting) {
             await ClearTreeAsync(record.Id, cancellationToken);

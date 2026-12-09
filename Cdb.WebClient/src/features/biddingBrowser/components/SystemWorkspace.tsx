@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { useBlocker, useSearchParams } from 'react-router-dom';
+import { useBlocker, useNavigate, useSearchParams } from 'react-router-dom';
 import { createBiddingSystem, getBiddingSystem, listBiddingSystems, reforkSystem, saveBiddingSystem, validateBiddingSystem } from '@/api/biddingSystems';
 import { toNumber, type BiddingSystem, type BiddingSystemSummary, type NumberRange, type ValidationIssue } from '@/api/models';
 import { CheckIcon, DownloadIcon } from '@/components/icons';
@@ -52,6 +52,7 @@ export function SystemWorkspace({ systemId: imposedId, withinPath, onDirtyChange
   // Both are bumped to fire a one-off effect: focus the meaning field, and bring the selected bid into view in the tree.
   const [conditionFocus, setConditionFocus] = useState(0);
   const [revealKey, setRevealKey] = useState(0);
+  const navigate = useNavigate();
 
   const isAdmin = user?.isAdmin ?? false;
   const current = savedSystems.find((system) => system.id === state.systemId) ?? null;
@@ -549,6 +550,7 @@ export function SystemWorkspace({ systemId: imposedId, withinPath, onDirtyChange
         onSortByInterjection={() => dispatch({ kind: 'sort', byInterjection: true })}
         onRemoveUnreachable={handleRemoveUnreachable}
         onValidate={handleValidate}
+        onGenerator={() => navigate(`/tools/bidding-browser/generator?system=${state.systemId}`)}
         onSave={handleSave}
         onLoad={handleLoad}
         onCreate={handleCreate}

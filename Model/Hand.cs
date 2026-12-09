@@ -97,7 +97,7 @@ public class Hand : IPoints {
     }
 
 
-    // TODO: Zatrzymania, układ kart, itp.
+    // TODO: Układ kart, itp.
     public bool Matches(NumberRange? points, NumberRange? spades, NumberRange? hearts, NumberRange? diamonds, NumberRange? clubs, int? aces, int? kings, Dictionary<Card, bool>? figures) {
         return InRange(Points, points)
             && InRange(OfColor(CardColor.Spades).Count(), spades)

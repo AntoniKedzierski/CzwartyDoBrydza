@@ -1,0 +1,5478 @@
+{
+  "systemName": "Naturalny",
+  "roots": [
+    {
+      "name": "Otwarcia",
+      "bids": [
+        {
+          "nodeId": "347877f0-e5ac-3836-50d1-23d4b9510d33",
+          "condition": "12-21 PC, 5\u002B trefli.",
+          "pointsRange": {
+            "lower": 12,
+            "upper": 21
+          },
+          "clubsCardRange": {
+            "lower": 5
+          },
+          "openerBid": true,
+          "signOff": false,
+          "oneRoundForcing": false,
+          "gameForcing": false,
+          "automaticResponse": false,
+          "goToOpenings": false,
+          "isPreferred": false,
+          "priority": 33,
+          "alert": false,
+          "isDisabled": false,
+          "nextBids": [
+            {
+              "nodeId": "63c53e9f-ddf5-83b3-58cb-1a4f776e9c0f",
+              "condition": "10\u002B PC, 4\u002B kar.",
+              "pointsRange": {
+                "lower": 10
+              },
+              "diamondsCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 0,
+              "alert": false,
+              "isDisabled": false,
+              "interjections": [
+                {
+                  "type": "Submit",
+                  "color": "Diamonds",
+                  "value": 1,
+                  "isFromSystem": false
+                },
+                {
+                  "type": "Submit",
+                  "color": "Diamonds",
+                  "value": 2,
+                  "isFromSystem": false
+                },
+                {
+                  "type": "Submit",
+                  "color": "Diamonds",
+                  "value": 3,
+                  "isFromSystem": false
+                }
+              ],
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Double",
+              "color": "NoColor",
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "d116641e-b743-0e75-45bf-cb3c61056600",
+              "condition": "10\u002B PC, 4\u002B kier\u00F3w.",
+              "pointsRange": {
+                "lower": 10
+              },
+              "heartsCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 0,
+              "alert": false,
+              "isDisabled": false,
+              "interjections": [
+                {
+                  "type": "Submit",
+                  "color": "Hearts",
+                  "value": 1,
+                  "isFromSystem": false
+                },
+                {
+                  "type": "Submit",
+                  "color": "Hearts",
+                  "value": 2,
+                  "isFromSystem": false
+                },
+                {
+                  "type": "Submit",
+                  "color": "Hearts",
+                  "value": 3,
+                  "isFromSystem": false
+                }
+              ],
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Double",
+              "color": "NoColor",
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "dc0484df-5fc7-efbc-77ea-34f265e99760",
+              "condition": "10\u002B PC, 4\u002B pik\u00F3w.",
+              "pointsRange": {
+                "lower": 10
+              },
+              "spadesCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 0,
+              "alert": false,
+              "isDisabled": false,
+              "interjections": [
+                {
+                  "type": "Submit",
+                  "color": "Spades",
+                  "value": 1,
+                  "isFromSystem": false
+                },
+                {
+                  "type": "Submit",
+                  "color": "Spades",
+                  "value": 2,
+                  "isFromSystem": false
+                },
+                {
+                  "type": "Submit",
+                  "color": "Spades",
+                  "value": 3,
+                  "isFromSystem": false
+                }
+              ],
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Double",
+              "color": "NoColor",
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "55a2f5c2-60d0-28af-c437-a1f6f0988857",
+              "condition": "10\u002B PC, 4\u002B trefli.",
+              "pointsRange": {
+                "lower": 10
+              },
+              "clubsCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 0,
+              "alert": false,
+              "isDisabled": false,
+              "interjections": [
+                {
+                  "type": "Submit",
+                  "color": "Clubs",
+                  "value": 2,
+                  "isFromSystem": false
+                },
+                {
+                  "type": "Submit",
+                  "color": "Clubs",
+                  "value": 3,
+                  "isFromSystem": false
+                }
+              ],
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Double",
+              "color": "NoColor",
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "ee5e640a-070e-f9d8-3a3f-4f13f625da4f",
+              "condition": "10\u002B PC.",
+              "pointsRange": {
+                "lower": 10
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 0,
+              "alert": false,
+              "isDisabled": false,
+              "interjections": [
+                {
+                  "type": "Double",
+                  "color": "NoColor",
+                  "isFromSystem": false
+                }
+              ],
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Redouble",
+              "color": "NoColor",
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "027f3602-0ccc-f361-6ca5-6c2706639aed",
+              "condition": "6\u002B PC, 4\u002B kar, forsuj\u0105ce.",
+              "pointsRange": {
+                "lower": 6
+              },
+              "diamondsCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": true,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 30,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Diamonds",
+              "value": 1,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "69ea9629-8aae-9a1b-3ff8-fa059e137dc9",
+              "condition": "6\u002B PC, 4\u002B kier\u00F3w, forsuj\u0105ce.",
+              "pointsRange": {
+                "lower": 6
+              },
+              "heartsCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": true,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 30,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Hearts",
+              "value": 1,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "f6c4447c-4fa6-84df-2590-5a21b1e665cf",
+              "condition": "6\u002B PC, 4\u002B pik\u00F3w, forsuj\u0105ce.",
+              "pointsRange": {
+                "lower": 6
+              },
+              "spadesCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": true,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 30,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Spades",
+              "value": 1,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "49d8f7e4-5cce-eeb2-a3b1-a169c779cbec",
+              "condition": "6-9 PC.",
+              "pointsRange": {
+                "lower": 6,
+                "upper": 9
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 80,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "NoTrump",
+              "value": 1,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "2b67d8e2-51a6-201d-5cb2-2112aac4c4ef",
+              "condition": "6-8 PC, 5\u002B trefli.",
+              "pointsRange": {
+                "lower": 6,
+                "upper": 8
+              },
+              "clubsCardRange": {
+                "lower": 5
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 50,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "outputGameColor": "Clubs",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Clubs",
+              "value": 2,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "ea75622e-72f5-bced-78ee-35bbc1df994c",
+              "condition": "9-11 PC, 5\u002B trefli.",
+              "pointsRange": {
+                "lower": 9,
+                "upper": 11
+              },
+              "clubsCardRange": {
+                "lower": 5
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 40,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "outputGameColor": "Clubs",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Clubs",
+              "value": 3,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "8d820dd6-6425-3cca-d702-b715fa42732f",
+              "condition": "12-15 PC, brak pi\u0105tki.",
+              "pointsRange": {
+                "lower": 12,
+                "upper": 15
+              },
+              "spadesCardRange": {
+                "lower": 0,
+                "upper": 4
+              },
+              "heartsCardRange": {
+                "lower": 0,
+                "upper": 4
+              },
+              "diamondsCardRange": {
+                "lower": 0,
+                "upper": 4
+              },
+              "clubsCardRange": {
+                "lower": 0,
+                "upper": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 70,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "NoTrump",
+              "value": 3,
+              "isFromSystem": false
+            }
+          ],
+          "realizedGoal": "None",
+          "tryPremiumContract": false,
+          "type": "Submit",
+          "color": "Clubs",
+          "value": 1,
+          "isFromSystem": false
+        },
+        {
+          "nodeId": "42609c96-1826-805b-9725-c071d7366f3c",
+          "condition": "12-14 PC, brak pi\u0105tki.",
+          "pointsRange": {
+            "lower": 12,
+            "upper": 14
+          },
+          "spadesCardRange": {
+            "lower": 0,
+            "upper": 4
+          },
+          "heartsCardRange": {
+            "lower": 0,
+            "upper": 4
+          },
+          "diamondsCardRange": {
+            "lower": 0,
+            "upper": 4
+          },
+          "clubsCardRange": {
+            "lower": 0,
+            "upper": 4
+          },
+          "openerBid": true,
+          "signOff": false,
+          "oneRoundForcing": false,
+          "gameForcing": false,
+          "automaticResponse": false,
+          "goToOpenings": false,
+          "isPreferred": false,
+          "priority": 40,
+          "alert": false,
+          "isDisabled": false,
+          "nextBids": [
+            {
+              "nodeId": "0deff737-63ab-fd30-6bde-1aa7c4ca6a0b",
+              "condition": "10\u002B PC, 4\u002B kar.",
+              "pointsRange": {
+                "lower": 10
+              },
+              "diamondsCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 0,
+              "alert": false,
+              "isDisabled": false,
+              "interjections": [
+                {
+                  "type": "Submit",
+                  "color": "Diamonds",
+                  "value": 1,
+                  "isFromSystem": false
+                },
+                {
+                  "type": "Submit",
+                  "color": "Diamonds",
+                  "value": 2,
+                  "isFromSystem": false
+                },
+                {
+                  "type": "Submit",
+                  "color": "Diamonds",
+                  "value": 3,
+                  "isFromSystem": false
+                }
+              ],
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Double",
+              "color": "NoColor",
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "772f2408-7795-2ad6-d1dc-cdb5164d59ed",
+              "condition": "10\u002B PC, 4\u002B kier\u00F3w.",
+              "pointsRange": {
+                "lower": 10
+              },
+              "heartsCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 0,
+              "alert": false,
+              "isDisabled": false,
+              "interjections": [
+                {
+                  "type": "Submit",
+                  "color": "Hearts",
+                  "value": 1,
+                  "isFromSystem": false
+                },
+                {
+                  "type": "Submit",
+                  "color": "Hearts",
+                  "value": 2,
+                  "isFromSystem": false
+                },
+                {
+                  "type": "Submit",
+                  "color": "Hearts",
+                  "value": 3,
+                  "isFromSystem": false
+                }
+              ],
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Double",
+              "color": "NoColor",
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "f098cbe0-e818-8071-21d4-e2f55e24fc71",
+              "condition": "10\u002B PC, 4\u002B pik\u00F3w.",
+              "pointsRange": {
+                "lower": 10
+              },
+              "spadesCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 0,
+              "alert": false,
+              "isDisabled": false,
+              "interjections": [
+                {
+                  "type": "Submit",
+                  "color": "Spades",
+                  "value": 1,
+                  "isFromSystem": false
+                },
+                {
+                  "type": "Submit",
+                  "color": "Spades",
+                  "value": 2,
+                  "isFromSystem": false
+                },
+                {
+                  "type": "Submit",
+                  "color": "Spades",
+                  "value": 3,
+                  "isFromSystem": false
+                }
+              ],
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Double",
+              "color": "NoColor",
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "b8436f18-8598-4a84-440c-2c79ebe6ed9b",
+              "condition": "10\u002B PC, 4\u002B trefli.",
+              "pointsRange": {
+                "lower": 10
+              },
+              "clubsCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 0,
+              "alert": false,
+              "isDisabled": false,
+              "interjections": [
+                {
+                  "type": "Submit",
+                  "color": "Clubs",
+                  "value": 2,
+                  "isFromSystem": false
+                },
+                {
+                  "type": "Submit",
+                  "color": "Clubs",
+                  "value": 3,
+                  "isFromSystem": false
+                }
+              ],
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Double",
+              "color": "NoColor",
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "7ef7c945-8b0e-7b41-ac53-84fc3aaff947",
+              "condition": "10\u002B PC.",
+              "pointsRange": {
+                "lower": 10
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 0,
+              "alert": false,
+              "isDisabled": false,
+              "interjections": [
+                {
+                  "type": "Double",
+                  "color": "NoColor",
+                  "isFromSystem": false
+                }
+              ],
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Redouble",
+              "color": "NoColor",
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "825391a5-55a2-74da-3db9-968d4fe3877d",
+              "condition": "6\u002B PC, 4\u002B kar, forsuj\u0105ce.",
+              "pointsRange": {
+                "lower": 6
+              },
+              "diamondsCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": true,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 30,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Diamonds",
+              "value": 1,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "2e6b7908-4164-f69d-393d-127bced14693",
+              "condition": "6\u002B PC, 4\u002B kier\u00F3w, forsuj\u0105ce.",
+              "pointsRange": {
+                "lower": 6
+              },
+              "heartsCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": true,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 30,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Hearts",
+              "value": 1,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "c1904488-6921-1809-aa82-3a900b0ca871",
+              "condition": "6\u002B PC, 4\u002B pik\u00F3w, forsuj\u0105ce.",
+              "pointsRange": {
+                "lower": 6
+              },
+              "spadesCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": true,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 30,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Spades",
+              "value": 1,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "96735e7e-8804-cf64-9a15-d0fc9cf1550c",
+              "condition": "6-9 PC.",
+              "pointsRange": {
+                "lower": 6,
+                "upper": 9
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 80,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "NoTrump",
+              "value": 1,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "296c452f-5bc2-623a-39fd-508cf2b4baa3",
+              "condition": "6-8 PC, 5\u002B trefli.",
+              "pointsRange": {
+                "lower": 6,
+                "upper": 8
+              },
+              "clubsCardRange": {
+                "lower": 5
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 50,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "outputGameColor": "Clubs",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Clubs",
+              "value": 2,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "d529d1b2-126b-94a4-922a-399e9a52dd51",
+              "condition": "9-11 PC, 5\u002B trefli.",
+              "pointsRange": {
+                "lower": 9,
+                "upper": 11
+              },
+              "clubsCardRange": {
+                "lower": 5
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 40,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "outputGameColor": "Clubs",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Clubs",
+              "value": 3,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "f02891d3-7bb3-16c7-a55f-120d84561bbd",
+              "condition": "12-15 PC, brak pi\u0105tki.",
+              "pointsRange": {
+                "lower": 12,
+                "upper": 15
+              },
+              "spadesCardRange": {
+                "lower": 0,
+                "upper": 4
+              },
+              "heartsCardRange": {
+                "lower": 0,
+                "upper": 4
+              },
+              "diamondsCardRange": {
+                "lower": 0,
+                "upper": 4
+              },
+              "clubsCardRange": {
+                "lower": 0,
+                "upper": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 70,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "NoTrump",
+              "value": 3,
+              "isFromSystem": false
+            }
+          ],
+          "realizedGoal": "None",
+          "tryPremiumContract": false,
+          "type": "Submit",
+          "color": "Clubs",
+          "value": 1,
+          "isFromSystem": false
+        },
+        {
+          "nodeId": "79034205-8c26-126e-27e8-2b8799415ed4",
+          "condition": "12-21 PC, 5\u002B kar.",
+          "pointsRange": {
+            "lower": 12,
+            "upper": 21
+          },
+          "diamondsCardRange": {
+            "lower": 5
+          },
+          "openerBid": true,
+          "signOff": false,
+          "oneRoundForcing": false,
+          "gameForcing": false,
+          "automaticResponse": false,
+          "goToOpenings": false,
+          "isPreferred": false,
+          "priority": 32,
+          "alert": false,
+          "isDisabled": false,
+          "nextBids": [
+            {
+              "nodeId": "7f74be66-874e-61c8-d5e9-187445ffdae7",
+              "condition": "10\u002B PC, 4\u002B kier\u00F3w.",
+              "pointsRange": {
+                "lower": 10
+              },
+              "heartsCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 0,
+              "alert": false,
+              "isDisabled": false,
+              "interjections": [
+                {
+                  "type": "Submit",
+                  "color": "Hearts",
+                  "value": 1,
+                  "isFromSystem": false
+                },
+                {
+                  "type": "Submit",
+                  "color": "Hearts",
+                  "value": 2,
+                  "isFromSystem": false
+                },
+                {
+                  "type": "Submit",
+                  "color": "Hearts",
+                  "value": 3,
+                  "isFromSystem": false
+                }
+              ],
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Double",
+              "color": "NoColor",
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "2f9b5938-2d1b-e8c5-2799-4c2e3a7ad4a5",
+              "condition": "10\u002B PC, 4\u002B pik\u00F3w.",
+              "pointsRange": {
+                "lower": 10
+              },
+              "spadesCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 0,
+              "alert": false,
+              "isDisabled": false,
+              "interjections": [
+                {
+                  "type": "Submit",
+                  "color": "Spades",
+                  "value": 1,
+                  "isFromSystem": false
+                },
+                {
+                  "type": "Submit",
+                  "color": "Spades",
+                  "value": 2,
+                  "isFromSystem": false
+                },
+                {
+                  "type": "Submit",
+                  "color": "Spades",
+                  "value": 3,
+                  "isFromSystem": false
+                }
+              ],
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Double",
+              "color": "NoColor",
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "ac24957e-4e3b-f6f1-242d-4c3dbbbe4d19",
+              "condition": "10\u002B PC, 4\u002B trefli.",
+              "pointsRange": {
+                "lower": 10
+              },
+              "clubsCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 0,
+              "alert": false,
+              "isDisabled": false,
+              "interjections": [
+                {
+                  "type": "Submit",
+                  "color": "Clubs",
+                  "value": 2,
+                  "isFromSystem": false
+                },
+                {
+                  "type": "Submit",
+                  "color": "Clubs",
+                  "value": 3,
+                  "isFromSystem": false
+                }
+              ],
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Double",
+              "color": "NoColor",
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "005d1887-2c11-9833-db36-7f4f6100df30",
+              "condition": "10\u002B PC, 4\u002B kar.",
+              "pointsRange": {
+                "lower": 10
+              },
+              "diamondsCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 0,
+              "alert": false,
+              "isDisabled": false,
+              "interjections": [
+                {
+                  "type": "Submit",
+                  "color": "Diamonds",
+                  "value": 2,
+                  "isFromSystem": false
+                },
+                {
+                  "type": "Submit",
+                  "color": "Diamonds",
+                  "value": 3,
+                  "isFromSystem": false
+                }
+              ],
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Double",
+              "color": "NoColor",
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "b73728e2-c339-a2a5-7ef5-2d469a89adb9",
+              "condition": "10\u002B PC.",
+              "pointsRange": {
+                "lower": 10
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 0,
+              "alert": false,
+              "isDisabled": false,
+              "interjections": [
+                {
+                  "type": "Double",
+                  "color": "NoColor",
+                  "isFromSystem": false
+                }
+              ],
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Redouble",
+              "color": "NoColor",
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "9862331d-24b5-fb14-c0fa-fc56ca28d735",
+              "condition": "6\u002B PC, 4\u002B kier\u00F3w, forsuj\u0105ce.",
+              "pointsRange": {
+                "lower": 6
+              },
+              "heartsCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": true,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 30,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Hearts",
+              "value": 1,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "945ba342-ac29-4dfd-1437-fb5d84ceaa61",
+              "condition": "6\u002B PC, 4\u002B pik\u00F3w, forsuj\u0105ce.",
+              "pointsRange": {
+                "lower": 6
+              },
+              "spadesCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": true,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 30,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Spades",
+              "value": 1,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "d9e787f8-8cff-8063-81ab-42167865bbe5",
+              "condition": "6-9 PC.",
+              "pointsRange": {
+                "lower": 6,
+                "upper": 9
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 80,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "NoTrump",
+              "value": 1,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "8d8d1914-d068-1b13-e309-fd03e7250590",
+              "condition": "10\u002B PC, 4\u002B trefli, forsuj\u0105ce.",
+              "pointsRange": {
+                "lower": 10
+              },
+              "clubsCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": true,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 60,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Clubs",
+              "value": 2,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "4c345a76-ded8-c880-9b98-18765a4c2fb7",
+              "condition": "6-8 PC, 3\u002B kar.",
+              "pointsRange": {
+                "lower": 6,
+                "upper": 8
+              },
+              "diamondsCardRange": {
+                "lower": 3
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 50,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "outputGameColor": "Diamonds",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Diamonds",
+              "value": 2,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "c93cd337-a8a7-ccd7-31ca-bc09dc3deb85",
+              "condition": "9-11 PC, 3\u002B kar.",
+              "pointsRange": {
+                "lower": 9,
+                "upper": 11
+              },
+              "diamondsCardRange": {
+                "lower": 3
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 40,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "outputGameColor": "Diamonds",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Diamonds",
+              "value": 3,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "30822137-a63b-1210-ea42-b41a79471878",
+              "condition": "12-15 PC, brak pi\u0105tki.",
+              "pointsRange": {
+                "lower": 12,
+                "upper": 15
+              },
+              "spadesCardRange": {
+                "lower": 0,
+                "upper": 4
+              },
+              "heartsCardRange": {
+                "lower": 0,
+                "upper": 4
+              },
+              "diamondsCardRange": {
+                "lower": 0,
+                "upper": 4
+              },
+              "clubsCardRange": {
+                "lower": 0,
+                "upper": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 70,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "NoTrump",
+              "value": 3,
+              "isFromSystem": false
+            }
+          ],
+          "realizedGoal": "None",
+          "tryPremiumContract": false,
+          "type": "Submit",
+          "color": "Diamonds",
+          "value": 1,
+          "isFromSystem": false
+        },
+        {
+          "nodeId": "b4a60dd2-71a1-a239-b210-e580376ebb65",
+          "condition": "12-21 PC, 5\u002B kier\u00F3w.",
+          "pointsRange": {
+            "lower": 12,
+            "upper": 21
+          },
+          "heartsCardRange": {
+            "lower": 5
+          },
+          "openerBid": true,
+          "signOff": false,
+          "oneRoundForcing": false,
+          "gameForcing": false,
+          "automaticResponse": false,
+          "goToOpenings": false,
+          "isPreferred": false,
+          "priority": 31,
+          "alert": false,
+          "isDisabled": false,
+          "nextBids": [
+            {
+              "nodeId": "7df8f838-2122-e062-34d3-7538a51b9fb4",
+              "condition": "10\u002B PC, 4\u002B pik\u00F3w.",
+              "pointsRange": {
+                "lower": 10
+              },
+              "spadesCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 0,
+              "alert": false,
+              "isDisabled": false,
+              "interjections": [
+                {
+                  "type": "Submit",
+                  "color": "Spades",
+                  "value": 1,
+                  "isFromSystem": false
+                },
+                {
+                  "type": "Submit",
+                  "color": "Spades",
+                  "value": 2,
+                  "isFromSystem": false
+                },
+                {
+                  "type": "Submit",
+                  "color": "Spades",
+                  "value": 3,
+                  "isFromSystem": false
+                }
+              ],
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Double",
+              "color": "NoColor",
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "9493e66f-a3f9-3ba7-045b-2fb5fc35ab96",
+              "condition": "10\u002B PC, 4\u002B trefli.",
+              "pointsRange": {
+                "lower": 10
+              },
+              "clubsCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 0,
+              "alert": false,
+              "isDisabled": false,
+              "interjections": [
+                {
+                  "type": "Submit",
+                  "color": "Clubs",
+                  "value": 2,
+                  "isFromSystem": false
+                },
+                {
+                  "type": "Submit",
+                  "color": "Clubs",
+                  "value": 3,
+                  "isFromSystem": false
+                }
+              ],
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Double",
+              "color": "NoColor",
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "ece7d85d-ecd0-8662-568f-21e61e4ce264",
+              "condition": "10\u002B PC, 4\u002B kar.",
+              "pointsRange": {
+                "lower": 10
+              },
+              "diamondsCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 0,
+              "alert": false,
+              "isDisabled": false,
+              "interjections": [
+                {
+                  "type": "Submit",
+                  "color": "Diamonds",
+                  "value": 2,
+                  "isFromSystem": false
+                },
+                {
+                  "type": "Submit",
+                  "color": "Diamonds",
+                  "value": 3,
+                  "isFromSystem": false
+                }
+              ],
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Double",
+              "color": "NoColor",
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "7935e2db-08bb-a104-9535-d98104175dfc",
+              "condition": "10\u002B PC, 4\u002B kier\u00F3w.",
+              "pointsRange": {
+                "lower": 10
+              },
+              "heartsCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 0,
+              "alert": false,
+              "isDisabled": false,
+              "interjections": [
+                {
+                  "type": "Submit",
+                  "color": "Hearts",
+                  "value": 2,
+                  "isFromSystem": false
+                },
+                {
+                  "type": "Submit",
+                  "color": "Hearts",
+                  "value": 3,
+                  "isFromSystem": false
+                }
+              ],
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Double",
+              "color": "NoColor",
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "65b8a001-5c5a-1f11-5f26-f491b862d90c",
+              "condition": "10\u002B PC.",
+              "pointsRange": {
+                "lower": 10
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 0,
+              "alert": false,
+              "isDisabled": false,
+              "interjections": [
+                {
+                  "type": "Double",
+                  "color": "NoColor",
+                  "isFromSystem": false
+                }
+              ],
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Redouble",
+              "color": "NoColor",
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "6c94fcfd-ec2d-c5db-03a9-6e55c8ad7fa9",
+              "condition": "6\u002B PC, 4\u002B pik\u00F3w, forsuj\u0105ce.",
+              "pointsRange": {
+                "lower": 6
+              },
+              "spadesCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": true,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 30,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Spades",
+              "value": 1,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "2c4c64e3-c4de-79d9-2439-6b468a573ead",
+              "condition": "6-9 PC.",
+              "pointsRange": {
+                "lower": 6,
+                "upper": 9
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 80,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "NoTrump",
+              "value": 1,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "cbf78b46-c50b-75d5-84fb-a5b3ac95285e",
+              "condition": "10\u002B PC, 4\u002B trefli, forsuj\u0105ce.",
+              "pointsRange": {
+                "lower": 10
+              },
+              "clubsCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": true,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 60,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Clubs",
+              "value": 2,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "979d0883-ee2b-6b75-0815-1044555c25cd",
+              "condition": "10\u002B PC, 4\u002B kar, forsuj\u0105ce.",
+              "pointsRange": {
+                "lower": 10
+              },
+              "diamondsCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": true,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 60,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Diamonds",
+              "value": 2,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "9ea3927c-9bbf-080d-9af0-a42f29e47c1f",
+              "condition": "6-8 PC, 3\u002B kier\u00F3w.",
+              "pointsRange": {
+                "lower": 6,
+                "upper": 8
+              },
+              "heartsCardRange": {
+                "lower": 3
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 20,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "outputGameColor": "Hearts",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Hearts",
+              "value": 2,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "b8845d5a-4827-2645-9450-5173ee1ee9e4",
+              "condition": "9-11 PC, 3\u002B kier\u00F3w.",
+              "pointsRange": {
+                "lower": 9,
+                "upper": 11
+              },
+              "heartsCardRange": {
+                "lower": 3
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 10,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "outputGameColor": "Hearts",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Hearts",
+              "value": 3,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "8bfd279a-0f8b-2352-a359-0d821223bda4",
+              "condition": "12-15 PC, brak pi\u0105tki.",
+              "pointsRange": {
+                "lower": 12,
+                "upper": 15
+              },
+              "spadesCardRange": {
+                "lower": 0,
+                "upper": 4
+              },
+              "heartsCardRange": {
+                "lower": 0,
+                "upper": 4
+              },
+              "diamondsCardRange": {
+                "lower": 0,
+                "upper": 4
+              },
+              "clubsCardRange": {
+                "lower": 0,
+                "upper": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 70,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "NoTrump",
+              "value": 3,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "0396f0ae-20f6-42b5-30d2-1ef104a4e0d4",
+              "condition": "12\u002B PC, 3\u002B kier\u00F3w.",
+              "pointsRange": {
+                "lower": 12
+              },
+              "heartsCardRange": {
+                "lower": 3
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 0,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "outputGameColor": "Hearts",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Hearts",
+              "value": 4,
+              "isFromSystem": false
+            }
+          ],
+          "realizedGoal": "None",
+          "tryPremiumContract": false,
+          "type": "Submit",
+          "color": "Hearts",
+          "value": 1,
+          "isFromSystem": false
+        },
+        {
+          "nodeId": "775b245b-d513-4a43-35d3-6efddd52a78f",
+          "condition": "12-21 PC, 5\u002B pik\u00F3w.",
+          "pointsRange": {
+            "lower": 12,
+            "upper": 21
+          },
+          "spadesCardRange": {
+            "lower": 5
+          },
+          "openerBid": true,
+          "signOff": false,
+          "oneRoundForcing": false,
+          "gameForcing": false,
+          "automaticResponse": false,
+          "goToOpenings": false,
+          "isPreferred": false,
+          "priority": 30,
+          "alert": false,
+          "isDisabled": false,
+          "nextBids": [
+            {
+              "nodeId": "8c257043-bfe1-e76f-8b11-2f51716fd4e8",
+              "condition": "10\u002B PC, 4\u002B trefli.",
+              "pointsRange": {
+                "lower": 10
+              },
+              "clubsCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 0,
+              "alert": false,
+              "isDisabled": false,
+              "interjections": [
+                {
+                  "type": "Submit",
+                  "color": "Clubs",
+                  "value": 2,
+                  "isFromSystem": false
+                },
+                {
+                  "type": "Submit",
+                  "color": "Clubs",
+                  "value": 3,
+                  "isFromSystem": false
+                }
+              ],
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Double",
+              "color": "NoColor",
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "195c9634-44ca-d7fe-5ead-c80e94b955e9",
+              "condition": "10\u002B PC, 4\u002B kar.",
+              "pointsRange": {
+                "lower": 10
+              },
+              "diamondsCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 0,
+              "alert": false,
+              "isDisabled": false,
+              "interjections": [
+                {
+                  "type": "Submit",
+                  "color": "Diamonds",
+                  "value": 2,
+                  "isFromSystem": false
+                },
+                {
+                  "type": "Submit",
+                  "color": "Diamonds",
+                  "value": 3,
+                  "isFromSystem": false
+                }
+              ],
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Double",
+              "color": "NoColor",
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "4ad46354-e0f6-d35e-9c74-1ae3dd30b8ad",
+              "condition": "10\u002B PC, 4\u002B kier\u00F3w.",
+              "pointsRange": {
+                "lower": 10
+              },
+              "heartsCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 0,
+              "alert": false,
+              "isDisabled": false,
+              "interjections": [
+                {
+                  "type": "Submit",
+                  "color": "Hearts",
+                  "value": 2,
+                  "isFromSystem": false
+                },
+                {
+                  "type": "Submit",
+                  "color": "Hearts",
+                  "value": 3,
+                  "isFromSystem": false
+                }
+              ],
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Double",
+              "color": "NoColor",
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "70194f32-4b2f-906f-00f3-0cdf86aeb9e9",
+              "condition": "10\u002B PC, 4\u002B pik\u00F3w.",
+              "pointsRange": {
+                "lower": 10
+              },
+              "spadesCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 0,
+              "alert": false,
+              "isDisabled": false,
+              "interjections": [
+                {
+                  "type": "Submit",
+                  "color": "Spades",
+                  "value": 2,
+                  "isFromSystem": false
+                },
+                {
+                  "type": "Submit",
+                  "color": "Spades",
+                  "value": 3,
+                  "isFromSystem": false
+                }
+              ],
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Double",
+              "color": "NoColor",
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "af82133f-eece-8945-ce6b-d9e89e5b40aa",
+              "condition": "10\u002B PC.",
+              "pointsRange": {
+                "lower": 10
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 0,
+              "alert": false,
+              "isDisabled": false,
+              "interjections": [
+                {
+                  "type": "Double",
+                  "color": "NoColor",
+                  "isFromSystem": false
+                }
+              ],
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Redouble",
+              "color": "NoColor",
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "5b799f58-f37b-c420-bd68-9b840026031f",
+              "condition": "6-9 PC.",
+              "pointsRange": {
+                "lower": 6,
+                "upper": 9
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 80,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "NoTrump",
+              "value": 1,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "1322da31-e718-60b9-122d-3b324b3d8236",
+              "condition": "10\u002B PC, 4\u002B trefli, forsuj\u0105ce.",
+              "pointsRange": {
+                "lower": 10
+              },
+              "clubsCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": true,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 60,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Clubs",
+              "value": 2,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "5d749668-475b-3a7c-fc64-38e33cef9155",
+              "condition": "10\u002B PC, 4\u002B kar, forsuj\u0105ce.",
+              "pointsRange": {
+                "lower": 10
+              },
+              "diamondsCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": true,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 60,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Diamonds",
+              "value": 2,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "6c5fa516-b981-7567-79a7-5085465a03ff",
+              "condition": "10\u002B PC, 4\u002B kier\u00F3w, forsuj\u0105ce.",
+              "pointsRange": {
+                "lower": 10
+              },
+              "heartsCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": true,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 60,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Hearts",
+              "value": 2,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "bf7b34e2-a229-0072-597f-7ef1b413cce9",
+              "condition": "6-8 PC, 3\u002B pik\u00F3w.",
+              "pointsRange": {
+                "lower": 6,
+                "upper": 8
+              },
+              "spadesCardRange": {
+                "lower": 3
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 20,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "outputGameColor": "Spades",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Spades",
+              "value": 2,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "41b6daf0-bfc6-fae9-8c82-460120fcd306",
+              "condition": "9-11 PC, 3\u002B pik\u00F3w.",
+              "pointsRange": {
+                "lower": 9,
+                "upper": 11
+              },
+              "spadesCardRange": {
+                "lower": 3
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 10,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "outputGameColor": "Spades",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Spades",
+              "value": 3,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "bbf1a272-d1ae-7e6f-e2a0-7b39c949e327",
+              "condition": "12-15 PC, brak pi\u0105tki.",
+              "pointsRange": {
+                "lower": 12,
+                "upper": 15
+              },
+              "spadesCardRange": {
+                "lower": 0,
+                "upper": 4
+              },
+              "heartsCardRange": {
+                "lower": 0,
+                "upper": 4
+              },
+              "diamondsCardRange": {
+                "lower": 0,
+                "upper": 4
+              },
+              "clubsCardRange": {
+                "lower": 0,
+                "upper": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 70,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "NoTrump",
+              "value": 3,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "ada00caf-86dc-49e0-ef9d-253406523483",
+              "condition": "12\u002B PC, 3\u002B pik\u00F3w.",
+              "pointsRange": {
+                "lower": 12
+              },
+              "spadesCardRange": {
+                "lower": 3
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 0,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "outputGameColor": "Spades",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Spades",
+              "value": 4,
+              "isFromSystem": false
+            }
+          ],
+          "realizedGoal": "None",
+          "tryPremiumContract": false,
+          "type": "Submit",
+          "color": "Spades",
+          "value": 1,
+          "isFromSystem": false
+        },
+        {
+          "nodeId": "54bfb12d-1822-660d-f5ae-750a7c26bd8f",
+          "condition": "15-17 PC, brak pi\u0105tki.",
+          "pointsRange": {
+            "lower": 15,
+            "upper": 17
+          },
+          "spadesCardRange": {
+            "lower": 0,
+            "upper": 4
+          },
+          "heartsCardRange": {
+            "lower": 0,
+            "upper": 4
+          },
+          "diamondsCardRange": {
+            "lower": 0,
+            "upper": 4
+          },
+          "clubsCardRange": {
+            "lower": 0,
+            "upper": 4
+          },
+          "openerBid": true,
+          "signOff": false,
+          "oneRoundForcing": false,
+          "gameForcing": false,
+          "automaticResponse": false,
+          "goToOpenings": false,
+          "isPreferred": false,
+          "priority": 20,
+          "alert": false,
+          "isDisabled": false,
+          "nextBids": [
+            {
+              "nodeId": "35f66c1e-c480-329e-69f2-530a5ac23edf",
+              "condition": "0-7 PC, 5\u002B trefli, do gry.",
+              "pointsRange": {
+                "lower": 0,
+                "upper": 7
+              },
+              "clubsCardRange": {
+                "lower": 5
+              },
+              "openerBid": false,
+              "signOff": true,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 30,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Clubs",
+              "value": 2,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "b08111ee-bb55-bf23-0828-4f16937bc727",
+              "condition": "0-7 PC, 5\u002B kar, do gry.",
+              "pointsRange": {
+                "lower": 0,
+                "upper": 7
+              },
+              "diamondsCardRange": {
+                "lower": 5
+              },
+              "openerBid": false,
+              "signOff": true,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 30,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Diamonds",
+              "value": 2,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "fcd34c01-4db8-81a4-c8be-5e52d7a552a5",
+              "condition": "0-7 PC, 5\u002B kier\u00F3w, do gry.",
+              "pointsRange": {
+                "lower": 0,
+                "upper": 7
+              },
+              "heartsCardRange": {
+                "lower": 5
+              },
+              "openerBid": false,
+              "signOff": true,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 30,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Hearts",
+              "value": 2,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "76e9ef25-37e2-26b0-1a82-e83d6432d9be",
+              "condition": "0-7 PC, 5\u002B pik\u00F3w, do gry.",
+              "pointsRange": {
+                "lower": 0,
+                "upper": 7
+              },
+              "spadesCardRange": {
+                "lower": 5
+              },
+              "openerBid": false,
+              "signOff": true,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 30,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Spades",
+              "value": 2,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "3cf21065-f53e-d8b9-f750-63fd958f0c14",
+              "condition": "8-9 PC.",
+              "pointsRange": {
+                "lower": 8,
+                "upper": 9
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 20,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "NoTrump",
+              "value": 2,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "eb0953e0-2b21-4950-9993-18a79092e066",
+              "condition": "10-15 PC.",
+              "pointsRange": {
+                "lower": 10,
+                "upper": 15
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 10,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "NoTrump",
+              "value": 3,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "78ecebcb-6d78-fd2e-601e-24a6ef4f92a0",
+              "condition": "10-15 PC, 6\u002B kier\u00F3w.",
+              "pointsRange": {
+                "lower": 10,
+                "upper": 15
+              },
+              "heartsCardRange": {
+                "lower": 6
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 0,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Hearts",
+              "value": 4,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "08b9d935-d456-63cd-1b2b-c9f5074b82e0",
+              "condition": "10-15 PC, 6\u002B pik\u00F3w.",
+              "pointsRange": {
+                "lower": 10,
+                "upper": 15
+              },
+              "spadesCardRange": {
+                "lower": 6
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 0,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Spades",
+              "value": 4,
+              "isFromSystem": false
+            }
+          ],
+          "realizedGoal": "None",
+          "tryPremiumContract": false,
+          "type": "Submit",
+          "color": "NoTrump",
+          "value": 1,
+          "isFromSystem": false
+        },
+        {
+          "nodeId": "f83f383a-803b-9e03-1005-23a01b131aa8",
+          "condition": "18-21 PC, brak pi\u0105tki.",
+          "pointsRange": {
+            "lower": 18,
+            "upper": 21
+          },
+          "spadesCardRange": {
+            "lower": 0,
+            "upper": 4
+          },
+          "heartsCardRange": {
+            "lower": 0,
+            "upper": 4
+          },
+          "diamondsCardRange": {
+            "lower": 0,
+            "upper": 4
+          },
+          "clubsCardRange": {
+            "lower": 0,
+            "upper": 4
+          },
+          "openerBid": true,
+          "signOff": false,
+          "oneRoundForcing": false,
+          "gameForcing": false,
+          "automaticResponse": false,
+          "goToOpenings": false,
+          "isPreferred": false,
+          "priority": 10,
+          "alert": false,
+          "isDisabled": false,
+          "nextBids": [
+            {
+              "nodeId": "1b06f7df-54c4-24f3-30ab-6da7fffa6627",
+              "condition": "4\u002B PC.",
+              "pointsRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 10,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "NoTrump",
+              "value": 3,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "3713e7d6-890c-5328-8008-8846422d1021",
+              "condition": "4\u002B PC, 6\u002B kier\u00F3w.",
+              "pointsRange": {
+                "lower": 4
+              },
+              "heartsCardRange": {
+                "lower": 6
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 0,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Hearts",
+              "value": 4,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "53bc7407-b6ad-abc2-9c09-5ab62e6401a9",
+              "condition": "4\u002B PC, 6\u002B pik\u00F3w.",
+              "pointsRange": {
+                "lower": 4
+              },
+              "spadesCardRange": {
+                "lower": 6
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 0,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Spades",
+              "value": 4,
+              "isFromSystem": false
+            }
+          ],
+          "realizedGoal": "None",
+          "tryPremiumContract": false,
+          "type": "Submit",
+          "color": "NoTrump",
+          "value": 2,
+          "isFromSystem": false
+        },
+        {
+          "nodeId": "c8c1c1fe-bc37-b09c-351c-d819a9a94347",
+          "condition": "22\u002B PC.",
+          "pointsRange": {
+            "lower": 22
+          },
+          "openerBid": true,
+          "signOff": false,
+          "oneRoundForcing": false,
+          "gameForcing": false,
+          "automaticResponse": false,
+          "goToOpenings": false,
+          "isPreferred": false,
+          "priority": 0,
+          "alert": false,
+          "isDisabled": false,
+          "nextBids": [
+            {
+              "nodeId": "ebea3bd8-a683-54bf-3ac0-ec4d0e618dd6",
+              "condition": "6\u002B kier\u00F3w, do gry.",
+              "heartsCardRange": {
+                "lower": 6
+              },
+              "openerBid": false,
+              "signOff": true,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 0,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Hearts",
+              "value": 4,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "3ea01ff4-1873-437d-c5fa-f2e031884278",
+              "condition": "6\u002B pik\u00F3w, do gry.",
+              "spadesCardRange": {
+                "lower": 6
+              },
+              "openerBid": false,
+              "signOff": true,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 0,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Spades",
+              "value": 4,
+              "isFromSystem": false
+            }
+          ],
+          "realizedGoal": "None",
+          "tryPremiumContract": false,
+          "type": "Submit",
+          "color": "NoTrump",
+          "value": 3,
+          "isFromSystem": false
+        }
+      ]
+    },
+    {
+      "name": "Obrona",
+      "bids": [
+        {
+          "nodeId": "34af4ebb-7cfa-3626-5ab3-62e1382bb20d",
+          "condition": "12\u002B PC, 3\u002B pik\u00F3w, 3\u002B kier\u00F3w, 3\u002B kar, 0-2 trefli.",
+          "pointsRange": {
+            "lower": 12
+          },
+          "spadesCardRange": {
+            "lower": 3
+          },
+          "heartsCardRange": {
+            "lower": 3
+          },
+          "diamondsCardRange": {
+            "lower": 3
+          },
+          "clubsCardRange": {
+            "lower": 0,
+            "upper": 2
+          },
+          "openerBid": true,
+          "signOff": false,
+          "oneRoundForcing": false,
+          "gameForcing": false,
+          "automaticResponse": false,
+          "goToOpenings": false,
+          "isPreferred": false,
+          "priority": 30,
+          "alert": false,
+          "isDisabled": false,
+          "interjections": [
+            {
+              "type": "Submit",
+              "color": "Clubs",
+              "value": 1,
+              "isFromSystem": false
+            }
+          ],
+          "nextBids": [
+            {
+              "nodeId": "c2389d02-6470-62fd-031c-2f61f6994f86",
+              "condition": "0-8 PC, 4\u002B kar.",
+              "pointsRange": {
+                "lower": 0,
+                "upper": 8
+              },
+              "diamondsCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 12,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Diamonds",
+              "value": 1,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "b8f3757f-4ce1-0092-77b8-2d4019134ba3",
+              "condition": "0-8 PC, 4\u002B kier\u00F3w.",
+              "pointsRange": {
+                "lower": 0,
+                "upper": 8
+              },
+              "heartsCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 11,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Hearts",
+              "value": 1,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "34cca0da-87ce-d887-8121-73fe681ec129",
+              "condition": "0-8 PC, 4\u002B pik\u00F3w.",
+              "pointsRange": {
+                "lower": 0,
+                "upper": 8
+              },
+              "spadesCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 10,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Spades",
+              "value": 1,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "c6cee274-8db0-77b2-9e1d-c589652e2e14",
+              "condition": "6-10 PC, zatrzymanie w treflach.",
+              "pointsRange": {
+                "lower": 6,
+                "upper": 10
+              },
+              "clubsStops": 1.0,
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 20,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "NoTrump",
+              "value": 1,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "91a84e64-5c74-9cb0-66a8-92621bb73234",
+              "condition": "9-11 PC, 4\u002B kar.",
+              "pointsRange": {
+                "lower": 9,
+                "upper": 11
+              },
+              "diamondsCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 2,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Diamonds",
+              "value": 2,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "4adb17a4-0da6-2592-2cfe-22c8ab82ef04",
+              "condition": "9-11 PC, 4\u002B kier\u00F3w.",
+              "pointsRange": {
+                "lower": 9,
+                "upper": 11
+              },
+              "heartsCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 1,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Hearts",
+              "value": 2,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "01b464b6-9587-db94-ea24-6dc6925f3924",
+              "condition": "9-11 PC, 4\u002B pik\u00F3w.",
+              "pointsRange": {
+                "lower": 9,
+                "upper": 11
+              },
+              "spadesCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 0,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Spades",
+              "value": 2,
+              "isFromSystem": false
+            }
+          ],
+          "realizedGoal": "None",
+          "tryPremiumContract": false,
+          "type": "Double",
+          "color": "NoColor",
+          "isFromSystem": false
+        },
+        {
+          "nodeId": "6bfa19df-ec96-a226-a29d-0ac016a65f0e",
+          "condition": "12\u002B PC, 3\u002B pik\u00F3w, 3\u002B kier\u00F3w, 0-2 kar, 3\u002B trefli.",
+          "pointsRange": {
+            "lower": 12
+          },
+          "spadesCardRange": {
+            "lower": 3
+          },
+          "heartsCardRange": {
+            "lower": 3
+          },
+          "diamondsCardRange": {
+            "lower": 0,
+            "upper": 2
+          },
+          "clubsCardRange": {
+            "lower": 3
+          },
+          "openerBid": true,
+          "signOff": false,
+          "oneRoundForcing": false,
+          "gameForcing": false,
+          "automaticResponse": false,
+          "goToOpenings": false,
+          "isPreferred": false,
+          "priority": 30,
+          "alert": false,
+          "isDisabled": false,
+          "interjections": [
+            {
+              "type": "Submit",
+              "color": "Diamonds",
+              "value": 1,
+              "isFromSystem": false
+            }
+          ],
+          "nextBids": [
+            {
+              "nodeId": "352a2aa1-7f8e-096b-40eb-e26fdc4ed0c5",
+              "condition": "0-8 PC, 4\u002B kier\u00F3w.",
+              "pointsRange": {
+                "lower": 0,
+                "upper": 8
+              },
+              "heartsCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 11,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Hearts",
+              "value": 1,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "7e539595-c149-263f-108e-39b576a39e59",
+              "condition": "0-8 PC, 4\u002B pik\u00F3w.",
+              "pointsRange": {
+                "lower": 0,
+                "upper": 8
+              },
+              "spadesCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 10,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Spades",
+              "value": 1,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "65fdf376-0aa7-d7ed-5a68-1c7d784697b7",
+              "condition": "6-10 PC, zatrzymanie w karach.",
+              "pointsRange": {
+                "lower": 6,
+                "upper": 10
+              },
+              "diamondsStops": 1.0,
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 20,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "NoTrump",
+              "value": 1,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "f10d1fd1-cace-472c-f085-0c97bd76e6cb",
+              "condition": "0-8 PC, 4\u002B trefli.",
+              "pointsRange": {
+                "lower": 0,
+                "upper": 8
+              },
+              "clubsCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 13,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Clubs",
+              "value": 2,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "b6d19618-7049-e0d5-40d7-b7af62bd5776",
+              "condition": "9-11 PC, 4\u002B kier\u00F3w.",
+              "pointsRange": {
+                "lower": 9,
+                "upper": 11
+              },
+              "heartsCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 1,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Hearts",
+              "value": 2,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "985fb24c-6fec-099a-50b8-0c4c0f8de423",
+              "condition": "9-11 PC, 4\u002B pik\u00F3w.",
+              "pointsRange": {
+                "lower": 9,
+                "upper": 11
+              },
+              "spadesCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 0,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Spades",
+              "value": 2,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "5652af34-a03d-a9f2-e712-5c3ce4776313",
+              "condition": "9-11 PC, 4\u002B trefli.",
+              "pointsRange": {
+                "lower": 9,
+                "upper": 11
+              },
+              "clubsCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 3,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Clubs",
+              "value": 3,
+              "isFromSystem": false
+            }
+          ],
+          "realizedGoal": "None",
+          "tryPremiumContract": false,
+          "type": "Double",
+          "color": "NoColor",
+          "isFromSystem": false
+        },
+        {
+          "nodeId": "36ceb7d0-2f9c-2347-2925-d63ce78a5761",
+          "condition": "12\u002B PC, 3\u002B pik\u00F3w, 0-2 kier\u00F3w, 3\u002B kar, 3\u002B trefli.",
+          "pointsRange": {
+            "lower": 12
+          },
+          "spadesCardRange": {
+            "lower": 3
+          },
+          "heartsCardRange": {
+            "lower": 0,
+            "upper": 2
+          },
+          "diamondsCardRange": {
+            "lower": 3
+          },
+          "clubsCardRange": {
+            "lower": 3
+          },
+          "openerBid": true,
+          "signOff": false,
+          "oneRoundForcing": false,
+          "gameForcing": false,
+          "automaticResponse": false,
+          "goToOpenings": false,
+          "isPreferred": false,
+          "priority": 30,
+          "alert": false,
+          "isDisabled": false,
+          "interjections": [
+            {
+              "type": "Submit",
+              "color": "Hearts",
+              "value": 1,
+              "isFromSystem": false
+            }
+          ],
+          "nextBids": [
+            {
+              "nodeId": "936c8b49-70a5-5c44-71c5-8a64f6f52862",
+              "condition": "0-8 PC, 4\u002B pik\u00F3w.",
+              "pointsRange": {
+                "lower": 0,
+                "upper": 8
+              },
+              "spadesCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 10,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Spades",
+              "value": 1,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "e31202e2-943c-2d84-0ea6-48d864569f39",
+              "condition": "6-10 PC, zatrzymanie w kierach.",
+              "pointsRange": {
+                "lower": 6,
+                "upper": 10
+              },
+              "heartsStops": 1.0,
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 20,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "NoTrump",
+              "value": 1,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "1542b486-0be5-7acc-2b37-88fcabf799d6",
+              "condition": "0-8 PC, 4\u002B trefli.",
+              "pointsRange": {
+                "lower": 0,
+                "upper": 8
+              },
+              "clubsCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 13,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Clubs",
+              "value": 2,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "410e5fc0-52b8-233f-6337-9cd2f70031b5",
+              "condition": "0-8 PC, 4\u002B kar.",
+              "pointsRange": {
+                "lower": 0,
+                "upper": 8
+              },
+              "diamondsCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 12,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Diamonds",
+              "value": 2,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "410c5390-f1ef-52ed-0603-6fe9ae3f628e",
+              "condition": "9-11 PC, 4\u002B pik\u00F3w.",
+              "pointsRange": {
+                "lower": 9,
+                "upper": 11
+              },
+              "spadesCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 0,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Spades",
+              "value": 2,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "93ae685a-d7f3-4080-ec32-3c7f3c0dbb41",
+              "condition": "9-11 PC, 4\u002B trefli.",
+              "pointsRange": {
+                "lower": 9,
+                "upper": 11
+              },
+              "clubsCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 3,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Clubs",
+              "value": 3,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "6c5b6547-ff78-b000-4d80-58924973da34",
+              "condition": "9-11 PC, 4\u002B kar.",
+              "pointsRange": {
+                "lower": 9,
+                "upper": 11
+              },
+              "diamondsCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 2,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Diamonds",
+              "value": 3,
+              "isFromSystem": false
+            }
+          ],
+          "realizedGoal": "None",
+          "tryPremiumContract": false,
+          "type": "Double",
+          "color": "NoColor",
+          "isFromSystem": false
+        },
+        {
+          "nodeId": "535dfab7-cfc5-6a53-a765-d4572674cb93",
+          "condition": "12\u002B PC, 0-2 pik\u00F3w, 3\u002B kier\u00F3w, 3\u002B kar, 3\u002B trefli.",
+          "pointsRange": {
+            "lower": 12
+          },
+          "spadesCardRange": {
+            "lower": 0,
+            "upper": 2
+          },
+          "heartsCardRange": {
+            "lower": 3
+          },
+          "diamondsCardRange": {
+            "lower": 3
+          },
+          "clubsCardRange": {
+            "lower": 3
+          },
+          "openerBid": true,
+          "signOff": false,
+          "oneRoundForcing": false,
+          "gameForcing": false,
+          "automaticResponse": false,
+          "goToOpenings": false,
+          "isPreferred": false,
+          "priority": 30,
+          "alert": false,
+          "isDisabled": false,
+          "interjections": [
+            {
+              "type": "Submit",
+              "color": "Spades",
+              "value": 1,
+              "isFromSystem": false
+            }
+          ],
+          "nextBids": [
+            {
+              "nodeId": "ee4c7d11-54dc-ba59-7281-ba392f535587",
+              "condition": "6-10 PC, zatrzymanie w pikach.",
+              "pointsRange": {
+                "lower": 6,
+                "upper": 10
+              },
+              "spadesStops": 1.0,
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 20,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "NoTrump",
+              "value": 1,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "9610521b-7264-252a-d801-6e66626816db",
+              "condition": "0-8 PC, 4\u002B trefli.",
+              "pointsRange": {
+                "lower": 0,
+                "upper": 8
+              },
+              "clubsCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 13,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Clubs",
+              "value": 2,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "57ade833-2655-429e-c4ec-e1e489f1762a",
+              "condition": "0-8 PC, 4\u002B kar.",
+              "pointsRange": {
+                "lower": 0,
+                "upper": 8
+              },
+              "diamondsCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 12,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Diamonds",
+              "value": 2,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "921c1016-43da-12a7-c8ff-9244bdc5705f",
+              "condition": "0-8 PC, 4\u002B kier\u00F3w.",
+              "pointsRange": {
+                "lower": 0,
+                "upper": 8
+              },
+              "heartsCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 11,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Hearts",
+              "value": 2,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "58691916-dc38-ace9-aa74-fda97bace925",
+              "condition": "9-11 PC, 4\u002B trefli.",
+              "pointsRange": {
+                "lower": 9,
+                "upper": 11
+              },
+              "clubsCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 3,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Clubs",
+              "value": 3,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "eb0cbb6a-0475-e768-4469-516470182480",
+              "condition": "9-11 PC, 4\u002B kar.",
+              "pointsRange": {
+                "lower": 9,
+                "upper": 11
+              },
+              "diamondsCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 2,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Diamonds",
+              "value": 3,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "02157adf-32f0-0203-5d40-5b48bac8f1e5",
+              "condition": "9-11 PC, 4\u002B kier\u00F3w.",
+              "pointsRange": {
+                "lower": 9,
+                "upper": 11
+              },
+              "heartsCardRange": {
+                "lower": 4
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 1,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Hearts",
+              "value": 3,
+              "isFromSystem": false
+            }
+          ],
+          "realizedGoal": "None",
+          "tryPremiumContract": false,
+          "type": "Double",
+          "color": "NoColor",
+          "isFromSystem": false
+        },
+        {
+          "nodeId": "748dd100-7a28-24b2-99cb-c3e6f317e8de",
+          "condition": "8-16 PC, 5\u002B kar.",
+          "pointsRange": {
+            "lower": 8,
+            "upper": 16
+          },
+          "diamondsCardRange": {
+            "lower": 5
+          },
+          "openerBid": true,
+          "signOff": false,
+          "oneRoundForcing": false,
+          "gameForcing": false,
+          "automaticResponse": false,
+          "goToOpenings": false,
+          "isPreferred": false,
+          "priority": 12,
+          "alert": false,
+          "isDisabled": false,
+          "interjections": [
+            {
+              "type": "Submit",
+              "color": "Clubs",
+              "value": 1,
+              "isFromSystem": false
+            }
+          ],
+          "nextBids": [
+            {
+              "nodeId": "d701d9ec-5f99-f8e7-1226-1c1ffd564f30",
+              "condition": "6-10 PC, 3\u002B kar.",
+              "pointsRange": {
+                "lower": 6,
+                "upper": 10
+              },
+              "diamondsCardRange": {
+                "lower": 3
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 20,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "outputGameColor": "Diamonds",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Diamonds",
+              "value": 2,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "e5a7c6b7-5a7d-24c7-4ee8-04556c837c25",
+              "condition": "11-12 PC, 3\u002B kar.",
+              "pointsRange": {
+                "lower": 11,
+                "upper": 12
+              },
+              "diamondsCardRange": {
+                "lower": 3
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 10,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "outputGameColor": "Diamonds",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Diamonds",
+              "value": 3,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "07ea9bc9-a72d-a93c-f698-8049172e53e1",
+              "condition": "13\u002B PC, 3\u002B kar.",
+              "pointsRange": {
+                "lower": 13
+              },
+              "diamondsCardRange": {
+                "lower": 3
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 0,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "outputGameColor": "Diamonds",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Diamonds",
+              "value": 5,
+              "isFromSystem": false
+            }
+          ],
+          "realizedGoal": "None",
+          "tryPremiumContract": false,
+          "type": "Submit",
+          "color": "Diamonds",
+          "value": 1,
+          "isFromSystem": false
+        },
+        {
+          "nodeId": "9248f195-0102-482a-9b96-dc591d63dc2b",
+          "condition": "8-16 PC, 5\u002B kier\u00F3w.",
+          "pointsRange": {
+            "lower": 8,
+            "upper": 16
+          },
+          "heartsCardRange": {
+            "lower": 5
+          },
+          "openerBid": true,
+          "signOff": false,
+          "oneRoundForcing": false,
+          "gameForcing": false,
+          "automaticResponse": false,
+          "goToOpenings": false,
+          "isPreferred": false,
+          "priority": 11,
+          "alert": false,
+          "isDisabled": false,
+          "interjections": [
+            {
+              "type": "Submit",
+              "color": "Clubs",
+              "value": 1,
+              "isFromSystem": false
+            },
+            {
+              "type": "Submit",
+              "color": "Diamonds",
+              "value": 1,
+              "isFromSystem": false
+            }
+          ],
+          "nextBids": [
+            {
+              "nodeId": "73eeb3ea-7330-e84a-9849-015fb289cca2",
+              "condition": "6-10 PC, 3\u002B kier\u00F3w.",
+              "pointsRange": {
+                "lower": 6,
+                "upper": 10
+              },
+              "heartsCardRange": {
+                "lower": 3
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 20,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "outputGameColor": "Hearts",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Hearts",
+              "value": 2,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "034edb74-fed3-a2de-3b15-997f9d0c297f",
+              "condition": "11-12 PC, 3\u002B kier\u00F3w.",
+              "pointsRange": {
+                "lower": 11,
+                "upper": 12
+              },
+              "heartsCardRange": {
+                "lower": 3
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 10,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "outputGameColor": "Hearts",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Hearts",
+              "value": 3,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "e02c1c74-c595-a6e3-14b9-4216c43d4ee5",
+              "condition": "13\u002B PC, 3\u002B kier\u00F3w.",
+              "pointsRange": {
+                "lower": 13
+              },
+              "heartsCardRange": {
+                "lower": 3
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 0,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "outputGameColor": "Hearts",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Hearts",
+              "value": 4,
+              "isFromSystem": false
+            }
+          ],
+          "realizedGoal": "None",
+          "tryPremiumContract": false,
+          "type": "Submit",
+          "color": "Hearts",
+          "value": 1,
+          "isFromSystem": false
+        },
+        {
+          "nodeId": "d8975d2f-4ee0-6c02-9417-d164735b6598",
+          "condition": "8-16 PC, 5\u002B pik\u00F3w.",
+          "pointsRange": {
+            "lower": 8,
+            "upper": 16
+          },
+          "spadesCardRange": {
+            "lower": 5
+          },
+          "openerBid": true,
+          "signOff": false,
+          "oneRoundForcing": false,
+          "gameForcing": false,
+          "automaticResponse": false,
+          "goToOpenings": false,
+          "isPreferred": false,
+          "priority": 10,
+          "alert": false,
+          "isDisabled": false,
+          "interjections": [
+            {
+              "type": "Submit",
+              "color": "Clubs",
+              "value": 1,
+              "isFromSystem": false
+            },
+            {
+              "type": "Submit",
+              "color": "Diamonds",
+              "value": 1,
+              "isFromSystem": false
+            },
+            {
+              "type": "Submit",
+              "color": "Hearts",
+              "value": 1,
+              "isFromSystem": false
+            }
+          ],
+          "nextBids": [
+            {
+              "nodeId": "18647314-098e-2697-e624-4efe6d0e15fe",
+              "condition": "6-10 PC, 3\u002B pik\u00F3w.",
+              "pointsRange": {
+                "lower": 6,
+                "upper": 10
+              },
+              "spadesCardRange": {
+                "lower": 3
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 20,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "outputGameColor": "Spades",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Spades",
+              "value": 2,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "2cb6e800-caf9-f779-c80f-54c3f70f901c",
+              "condition": "11-12 PC, 3\u002B pik\u00F3w.",
+              "pointsRange": {
+                "lower": 11,
+                "upper": 12
+              },
+              "spadesCardRange": {
+                "lower": 3
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 10,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "outputGameColor": "Spades",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Spades",
+              "value": 3,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "4a6d6637-cd72-bd85-bdfa-e343461bb86c",
+              "condition": "13\u002B PC, 3\u002B pik\u00F3w.",
+              "pointsRange": {
+                "lower": 13
+              },
+              "spadesCardRange": {
+                "lower": 3
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 0,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "outputGameColor": "Spades",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Spades",
+              "value": 4,
+              "isFromSystem": false
+            }
+          ],
+          "realizedGoal": "None",
+          "tryPremiumContract": false,
+          "type": "Submit",
+          "color": "Spades",
+          "value": 1,
+          "isFromSystem": false
+        },
+        {
+          "nodeId": "49e37d4f-0336-3acc-24ac-f5f52f3678d9",
+          "condition": "15-18 PC, brak pi\u0105tki, zatrzymanie w treflach.",
+          "pointsRange": {
+            "lower": 15,
+            "upper": 18
+          },
+          "spadesCardRange": {
+            "lower": 0,
+            "upper": 4
+          },
+          "heartsCardRange": {
+            "lower": 0,
+            "upper": 4
+          },
+          "diamondsCardRange": {
+            "lower": 0,
+            "upper": 4
+          },
+          "clubsCardRange": {
+            "lower": 0,
+            "upper": 4
+          },
+          "clubsStops": 1.0,
+          "openerBid": true,
+          "signOff": false,
+          "oneRoundForcing": false,
+          "gameForcing": false,
+          "automaticResponse": false,
+          "goToOpenings": false,
+          "isPreferred": false,
+          "priority": 0,
+          "alert": false,
+          "isDisabled": false,
+          "interjections": [
+            {
+              "type": "Submit",
+              "color": "Clubs",
+              "value": 1,
+              "isFromSystem": false
+            },
+            {
+              "type": "Submit",
+              "color": "Diamonds",
+              "value": 1,
+              "isFromSystem": false
+            },
+            {
+              "type": "Submit",
+              "color": "Hearts",
+              "value": 1,
+              "isFromSystem": false
+            },
+            {
+              "type": "Submit",
+              "color": "Spades",
+              "value": 1,
+              "isFromSystem": false
+            }
+          ],
+          "nextBids": [],
+          "realizedGoal": "None",
+          "tryPremiumContract": false,
+          "type": "Submit",
+          "color": "NoTrump",
+          "value": 1,
+          "isFromSystem": false
+        },
+        {
+          "nodeId": "d5e71b8f-5d0b-0231-b216-4a137912363b",
+          "condition": "10-16 PC, 5\u002B trefli.",
+          "pointsRange": {
+            "lower": 10,
+            "upper": 16
+          },
+          "clubsCardRange": {
+            "lower": 5
+          },
+          "openerBid": true,
+          "signOff": false,
+          "oneRoundForcing": false,
+          "gameForcing": false,
+          "automaticResponse": false,
+          "goToOpenings": false,
+          "isPreferred": false,
+          "priority": 23,
+          "alert": false,
+          "isDisabled": false,
+          "interjections": [
+            {
+              "type": "Submit",
+              "color": "Diamonds",
+              "value": 1,
+              "isFromSystem": false
+            },
+            {
+              "type": "Submit",
+              "color": "Hearts",
+              "value": 1,
+              "isFromSystem": false
+            },
+            {
+              "type": "Submit",
+              "color": "Spades",
+              "value": 1,
+              "isFromSystem": false
+            }
+          ],
+          "nextBids": [
+            {
+              "nodeId": "72b6b904-7cd5-acae-a707-88b67e8c6361",
+              "condition": "6-10 PC, 3\u002B trefli.",
+              "pointsRange": {
+                "lower": 6,
+                "upper": 10
+              },
+              "clubsCardRange": {
+                "lower": 3
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 10,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "outputGameColor": "Clubs",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Clubs",
+              "value": 3,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "6eef64da-467a-7a0a-548e-b4b8635e0a77",
+              "condition": "11\u002B PC, 3\u002B trefli.",
+              "pointsRange": {
+                "lower": 11
+              },
+              "clubsCardRange": {
+                "lower": 3
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 0,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "outputGameColor": "Clubs",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Clubs",
+              "value": 5,
+              "isFromSystem": false
+            }
+          ],
+          "realizedGoal": "None",
+          "tryPremiumContract": false,
+          "type": "Submit",
+          "color": "Clubs",
+          "value": 2,
+          "isFromSystem": false
+        },
+        {
+          "nodeId": "8910a822-7bcf-d571-0cb4-36f01fdcfdaf",
+          "condition": "10-16 PC, 5\u002B kar.",
+          "pointsRange": {
+            "lower": 10,
+            "upper": 16
+          },
+          "diamondsCardRange": {
+            "lower": 5
+          },
+          "openerBid": true,
+          "signOff": false,
+          "oneRoundForcing": false,
+          "gameForcing": false,
+          "automaticResponse": false,
+          "goToOpenings": false,
+          "isPreferred": false,
+          "priority": 22,
+          "alert": false,
+          "isDisabled": false,
+          "interjections": [
+            {
+              "type": "Submit",
+              "color": "Hearts",
+              "value": 1,
+              "isFromSystem": false
+            },
+            {
+              "type": "Submit",
+              "color": "Spades",
+              "value": 1,
+              "isFromSystem": false
+            }
+          ],
+          "nextBids": [
+            {
+              "nodeId": "113d73ed-5705-9b42-5fb9-0c5189ac34e1",
+              "condition": "6-10 PC, 3\u002B kar.",
+              "pointsRange": {
+                "lower": 6,
+                "upper": 10
+              },
+              "diamondsCardRange": {
+                "lower": 3
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 10,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "outputGameColor": "Diamonds",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Diamonds",
+              "value": 3,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "e1cbf3b0-457d-7c1a-5a5d-2a50c73bca54",
+              "condition": "11\u002B PC, 3\u002B kar.",
+              "pointsRange": {
+                "lower": 11
+              },
+              "diamondsCardRange": {
+                "lower": 3
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 0,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "outputGameColor": "Diamonds",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Diamonds",
+              "value": 5,
+              "isFromSystem": false
+            }
+          ],
+          "realizedGoal": "None",
+          "tryPremiumContract": false,
+          "type": "Submit",
+          "color": "Diamonds",
+          "value": 2,
+          "isFromSystem": false
+        },
+        {
+          "nodeId": "aa365f6c-77be-dda4-cff3-d3b0c6a8fdab",
+          "condition": "10-16 PC, 5\u002B kier\u00F3w.",
+          "pointsRange": {
+            "lower": 10,
+            "upper": 16
+          },
+          "heartsCardRange": {
+            "lower": 5
+          },
+          "openerBid": true,
+          "signOff": false,
+          "oneRoundForcing": false,
+          "gameForcing": false,
+          "automaticResponse": false,
+          "goToOpenings": false,
+          "isPreferred": false,
+          "priority": 21,
+          "alert": false,
+          "isDisabled": false,
+          "interjections": [
+            {
+              "type": "Submit",
+              "color": "Spades",
+              "value": 1,
+              "isFromSystem": false
+            }
+          ],
+          "nextBids": [
+            {
+              "nodeId": "34c33f43-b43b-faaf-435b-41c6cd52765e",
+              "condition": "6-10 PC, 3\u002B kier\u00F3w.",
+              "pointsRange": {
+                "lower": 6,
+                "upper": 10
+              },
+              "heartsCardRange": {
+                "lower": 3
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 10,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "outputGameColor": "Hearts",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Hearts",
+              "value": 3,
+              "isFromSystem": false
+            },
+            {
+              "nodeId": "a62ef20b-35c6-91b0-5c46-509ff434fd67",
+              "condition": "11\u002B PC, 3\u002B kier\u00F3w.",
+              "pointsRange": {
+                "lower": 11
+              },
+              "heartsCardRange": {
+                "lower": 3
+              },
+              "openerBid": false,
+              "signOff": false,
+              "oneRoundForcing": false,
+              "gameForcing": false,
+              "automaticResponse": false,
+              "goToOpenings": false,
+              "isPreferred": false,
+              "priority": 0,
+              "alert": false,
+              "isDisabled": false,
+              "nextBids": [],
+              "realizedGoal": "None",
+              "outputGameColor": "Hearts",
+              "tryPremiumContract": false,
+              "type": "Submit",
+              "color": "Hearts",
+              "value": 4,
+              "isFromSystem": false
+            }
+          ],
+          "realizedGoal": "None",
+          "tryPremiumContract": false,
+          "type": "Submit",
+          "color": "Hearts",
+          "value": 2,
+          "isFromSystem": false
+        }
+      ]
+    }
+  ],
+  "generator": [
+    {
+      "ruleId": "00000000-0000-0000-0000-000000000001",
+      "section": "Opening",
+      "priority": 0,
+      "afterDefence": false,
+      "bid": {
+        "kind": "NoTrump",
+        "level": 3,
+        "suits": "Any",
+        "jump": false
+      },
+      "pointsRange": {
+        "lower": 22
+      },
+      "higherFirst": false,
+      "oneRoundForcing": false,
+      "gameForcing": false,
+      "signOff": false,
+      "settlesColor": false
+    },
+    {
+      "ruleId": "00000000-0000-0000-0000-000000000002",
+      "section": "Opening",
+      "priority": 1,
+      "afterDefence": false,
+      "bid": {
+        "kind": "NoTrump",
+        "level": 2,
+        "suits": "Any",
+        "jump": false
+      },
+      "pointsRange": {
+        "lower": 18,
+        "upper": 21
+      },
+      "otherSuitsRange": {
+        "lower": 0,
+        "upper": 4
+      },
+      "higherFirst": false,
+      "oneRoundForcing": false,
+      "gameForcing": false,
+      "signOff": false,
+      "settlesColor": false
+    },
+    {
+      "ruleId": "00000000-0000-0000-0000-000000000003",
+      "section": "Opening",
+      "priority": 2,
+      "afterDefence": false,
+      "bid": {
+        "kind": "NoTrump",
+        "level": 1,
+        "suits": "Any",
+        "jump": false
+      },
+      "pointsRange": {
+        "lower": 15,
+        "upper": 17
+      },
+      "otherSuitsRange": {
+        "lower": 0,
+        "upper": 4
+      },
+      "higherFirst": false,
+      "oneRoundForcing": false,
+      "gameForcing": false,
+      "signOff": false,
+      "settlesColor": false
+    },
+    {
+      "ruleId": "00000000-0000-0000-0000-000000000004",
+      "section": "Opening",
+      "priority": 3,
+      "afterDefence": false,
+      "bid": {
+        "kind": "Suit",
+        "level": 1,
+        "suits": "Any",
+        "jump": false
+      },
+      "pointsRange": {
+        "lower": 12,
+        "upper": 21
+      },
+      "bidSuitRange": {
+        "lower": 5
+      },
+      "higherFirst": true,
+      "oneRoundForcing": false,
+      "gameForcing": false,
+      "signOff": false,
+      "settlesColor": false
+    },
+    {
+      "ruleId": "00000000-0000-0000-0000-000000000005",
+      "section": "Opening",
+      "priority": 4,
+      "afterDefence": false,
+      "bid": {
+        "kind": "Suit",
+        "level": 1,
+        "suits": "Clubs",
+        "jump": false
+      },
+      "pointsRange": {
+        "lower": 12,
+        "upper": 14
+      },
+      "otherSuitsRange": {
+        "lower": 0,
+        "upper": 4
+      },
+      "higherFirst": false,
+      "oneRoundForcing": false,
+      "gameForcing": false,
+      "signOff": false,
+      "settlesColor": false
+    },
+    {
+      "ruleId": "00000000-0000-0000-0000-000000000006",
+      "section": "Response",
+      "priority": 0,
+      "after": {
+        "kind": "Suit",
+        "level": 1,
+        "suits": "Majors",
+        "jump": false
+      },
+      "afterDefence": false,
+      "bid": {
+        "kind": "Raise",
+        "suits": "Any",
+        "jump": false
+      },
+      "pointsRange": {
+        "lower": 12
+      },
+      "bidSuitRange": {
+        "lower": 3
+      },
+      "higherFirst": false,
+      "oneRoundForcing": false,
+      "gameForcing": false,
+      "signOff": false,
+      "settlesColor": true
+    },
+    {
+      "ruleId": "00000000-0000-0000-0000-000000000007",
+      "section": "Response",
+      "priority": 1,
+      "after": {
+        "kind": "Suit",
+        "level": 1,
+        "suits": "Majors",
+        "jump": false
+      },
+      "afterDefence": false,
+      "bid": {
+        "kind": "Raise",
+        "level": 3,
+        "suits": "Any",
+        "jump": false
+      },
+      "pointsRange": {
+        "lower": 9,
+        "upper": 11
+      },
+      "bidSuitRange": {
+        "lower": 3
+      },
+      "higherFirst": false,
+      "oneRoundForcing": false,
+      "gameForcing": false,
+      "signOff": false,
+      "settlesColor": true
+    },
+    {
+      "ruleId": "00000000-0000-0000-0000-000000000008",
+      "section": "Response",
+      "priority": 2,
+      "after": {
+        "kind": "Suit",
+        "level": 1,
+        "suits": "Majors",
+        "jump": false
+      },
+      "afterDefence": false,
+      "bid": {
+        "kind": "Raise",
+        "level": 2,
+        "suits": "Any",
+        "jump": false
+      },
+      "pointsRange": {
+        "lower": 6,
+        "upper": 8
+      },
+      "bidSuitRange": {
+        "lower": 3
+      },
+      "higherFirst": false,
+      "oneRoundForcing": false,
+      "gameForcing": false,
+      "signOff": false,
+      "settlesColor": true
+    },
+    {
+      "ruleId": "00000000-0000-0000-0000-000000000009",
+      "section": "Response",
+      "priority": 3,
+      "after": {
+        "kind": "Suit",
+        "level": 1,
+        "suits": "Any",
+        "jump": false
+      },
+      "afterDefence": false,
+      "bid": {
+        "kind": "Suit",
+        "level": 1,
+        "suits": "Any",
+        "jump": false
+      },
+      "pointsRange": {
+        "lower": 6
+      },
+      "bidSuitRange": {
+        "lower": 4
+      },
+      "higherFirst": false,
+      "oneRoundForcing": true,
+      "gameForcing": false,
+      "signOff": false,
+      "settlesColor": false
+    },
+    {
+      "ruleId": "00000000-0000-0000-0000-000000000010",
+      "section": "Response",
+      "priority": 4,
+      "after": {
+        "kind": "Suit",
+        "level": 1,
+        "suits": "Diamonds",
+        "jump": false
+      },
+      "afterDefence": false,
+      "bid": {
+        "kind": "Raise",
+        "level": 3,
+        "suits": "Any",
+        "jump": false
+      },
+      "pointsRange": {
+        "lower": 9,
+        "upper": 11
+      },
+      "bidSuitRange": {
+        "lower": 3
+      },
+      "higherFirst": false,
+      "oneRoundForcing": false,
+      "gameForcing": false,
+      "signOff": false,
+      "settlesColor": true
+    },
+    {
+      "ruleId": "00000000-0000-0000-0000-000000000011",
+      "section": "Response",
+      "priority": 5,
+      "after": {
+        "kind": "Suit",
+        "level": 1,
+        "suits": "Diamonds",
+        "jump": false
+      },
+      "afterDefence": false,
+      "bid": {
+        "kind": "Raise",
+        "level": 2,
+        "suits": "Any",
+        "jump": false
+      },
+      "pointsRange": {
+        "lower": 6,
+        "upper": 8
+      },
+      "bidSuitRange": {
+        "lower": 3
+      },
+      "higherFirst": false,
+      "oneRoundForcing": false,
+      "gameForcing": false,
+      "signOff": false,
+      "settlesColor": true
+    },
+    {
+      "ruleId": "00000000-0000-0000-0000-000000000012",
+      "section": "Response",
+      "priority": 4,
+      "after": {
+        "kind": "Suit",
+        "level": 1,
+        "suits": "Clubs",
+        "jump": false
+      },
+      "afterDefence": false,
+      "bid": {
+        "kind": "Raise",
+        "level": 3,
+        "suits": "Any",
+        "jump": false
+      },
+      "pointsRange": {
+        "lower": 9,
+        "upper": 11
+      },
+      "bidSuitRange": {
+        "lower": 5
+      },
+      "higherFirst": false,
+      "oneRoundForcing": false,
+      "gameForcing": false,
+      "signOff": false,
+      "settlesColor": true
+    },
+    {
+      "ruleId": "00000000-0000-0000-0000-000000000013",
+      "section": "Response",
+      "priority": 5,
+      "after": {
+        "kind": "Suit",
+        "level": 1,
+        "suits": "Clubs",
+        "jump": false
+      },
+      "afterDefence": false,
+      "bid": {
+        "kind": "Raise",
+        "level": 2,
+        "suits": "Any",
+        "jump": false
+      },
+      "pointsRange": {
+        "lower": 6,
+        "upper": 8
+      },
+      "bidSuitRange": {
+        "lower": 5
+      },
+      "higherFirst": false,
+      "oneRoundForcing": false,
+      "gameForcing": false,
+      "signOff": false,
+      "settlesColor": true
+    },
+    {
+      "ruleId": "00000000-0000-0000-0000-000000000014",
+      "section": "Response",
+      "priority": 6,
+      "after": {
+        "kind": "Suit",
+        "level": 1,
+        "suits": "Any",
+        "jump": false
+      },
+      "afterDefence": false,
+      "bid": {
+        "kind": "Suit",
+        "level": 2,
+        "suits": "Any",
+        "jump": false
+      },
+      "pointsRange": {
+        "lower": 10
+      },
+      "bidSuitRange": {
+        "lower": 4
+      },
+      "higherFirst": false,
+      "oneRoundForcing": true,
+      "gameForcing": false,
+      "signOff": false,
+      "settlesColor": false
+    },
+    {
+      "ruleId": "00000000-0000-0000-0000-000000000015",
+      "section": "Response",
+      "priority": 7,
+      "after": {
+        "kind": "Suit",
+        "level": 1,
+        "suits": "Any",
+        "jump": false
+      },
+      "afterDefence": false,
+      "bid": {
+        "kind": "NoTrump",
+        "level": 3,
+        "suits": "Any",
+        "jump": false
+      },
+      "pointsRange": {
+        "lower": 12,
+        "upper": 15
+      },
+      "otherSuitsRange": {
+        "lower": 0,
+        "upper": 4
+      },
+      "higherFirst": false,
+      "oneRoundForcing": false,
+      "gameForcing": false,
+      "signOff": false,
+      "settlesColor": false
+    },
+    {
+      "ruleId": "00000000-0000-0000-0000-000000000016",
+      "section": "Response",
+      "priority": 8,
+      "after": {
+        "kind": "Suit",
+        "level": 1,
+        "suits": "Any",
+        "jump": false
+      },
+      "afterDefence": false,
+      "bid": {
+        "kind": "NoTrump",
+        "level": 1,
+        "suits": "Any",
+        "jump": false
+      },
+      "pointsRange": {
+        "lower": 6,
+        "upper": 9
+      },
+      "higherFirst": false,
+      "oneRoundForcing": false,
+      "gameForcing": false,
+      "signOff": false,
+      "settlesColor": false
+    },
+    {
+      "ruleId": "00000000-0000-0000-0000-000000000017",
+      "section": "Response",
+      "priority": 0,
+      "after": {
+        "kind": "NoTrump",
+        "level": 1,
+        "suits": "Any",
+        "jump": false
+      },
+      "afterDefence": false,
+      "bid": {
+        "kind": "Suit",
+        "level": 4,
+        "suits": "Majors",
+        "jump": true
+      },
+      "pointsRange": {
+        "lower": 10,
+        "upper": 15
+      },
+      "bidSuitRange": {
+        "lower": 6
+      },
+      "higherFirst": false,
+      "oneRoundForcing": false,
+      "gameForcing": false,
+      "signOff": false,
+      "settlesColor": false
+    },
+    {
+      "ruleId": "00000000-0000-0000-0000-000000000018",
+      "section": "Response",
+      "priority": 1,
+      "after": {
+        "kind": "NoTrump",
+        "level": 1,
+        "suits": "Any",
+        "jump": false
+      },
+      "afterDefence": false,
+      "bid": {
+        "kind": "NoTrump",
+        "level": 3,
+        "suits": "Any",
+        "jump": false
+      },
+      "pointsRange": {
+        "lower": 10,
+        "upper": 15
+      },
+      "higherFirst": false,
+      "oneRoundForcing": false,
+      "gameForcing": false,
+      "signOff": false,
+      "settlesColor": false
+    },
+    {
+      "ruleId": "00000000-0000-0000-0000-000000000019",
+      "section": "Response",
+      "priority": 2,
+      "after": {
+        "kind": "NoTrump",
+        "level": 1,
+        "suits": "Any",
+        "jump": false
+      },
+      "afterDefence": false,
+      "bid": {
+        "kind": "NoTrump",
+        "level": 2,
+        "suits": "Any",
+        "jump": false
+      },
+      "pointsRange": {
+        "lower": 8,
+        "upper": 9
+      },
+      "higherFirst": false,
+      "oneRoundForcing": false,
+      "gameForcing": false,
+      "signOff": false,
+      "settlesColor": false
+    },
+    {
+      "ruleId": "00000000-0000-0000-0000-000000000020",
+      "section": "Response",
+      "priority": 3,
+      "after": {
+        "kind": "NoTrump",
+        "level": 1,
+        "suits": "Any",
+        "jump": false
+      },
+      "afterDefence": false,
+      "bid": {
+        "kind": "Suit",
+        "level": 2,
+        "suits": "Any",
+        "jump": false
+      },
+      "pointsRange": {
+        "lower": 0,
+        "upper": 7
+      },
+      "bidSuitRange": {
+        "lower": 5
+      },
+      "higherFirst": false,
+      "oneRoundForcing": false,
+      "gameForcing": false,
+      "signOff": true,
+      "settlesColor": false
+    },
+    {
+      "ruleId": "00000000-0000-0000-0000-000000000021",
+      "section": "Response",
+      "priority": 0,
+      "after": {
+        "kind": "NoTrump",
+        "level": 2,
+        "suits": "Any",
+        "jump": false
+      },
+      "afterDefence": false,
+      "bid": {
+        "kind": "Suit",
+        "level": 4,
+        "suits": "Majors",
+        "jump": true
+      },
+      "pointsRange": {
+        "lower": 4
+      },
+      "bidSuitRange": {
+        "lower": 6
+      },
+      "higherFirst": false,
+      "oneRoundForcing": false,
+      "gameForcing": false,
+      "signOff": false,
+      "settlesColor": false
+    },
+    {
+      "ruleId": "00000000-0000-0000-0000-000000000022",
+      "section": "Response",
+      "priority": 1,
+      "after": {
+        "kind": "NoTrump",
+        "level": 2,
+        "suits": "Any",
+        "jump": false
+      },
+      "afterDefence": false,
+      "bid": {
+        "kind": "NoTrump",
+        "level": 3,
+        "suits": "Any",
+        "jump": false
+      },
+      "pointsRange": {
+        "lower": 4
+      },
+      "higherFirst": false,
+      "oneRoundForcing": false,
+      "gameForcing": false,
+      "signOff": false,
+      "settlesColor": false
+    },
+    {
+      "ruleId": "00000000-0000-0000-0000-000000000023",
+      "section": "Response",
+      "priority": 0,
+      "after": {
+        "kind": "NoTrump",
+        "level": 3,
+        "suits": "Any",
+        "jump": false
+      },
+      "afterDefence": false,
+      "bid": {
+        "kind": "Suit",
+        "level": 4,
+        "suits": "Majors",
+        "jump": false
+      },
+      "bidSuitRange": {
+        "lower": 6
+      },
+      "higherFirst": false,
+      "oneRoundForcing": false,
+      "gameForcing": false,
+      "signOff": true,
+      "settlesColor": false
+    },
+    {
+      "ruleId": "00000000-0000-0000-0000-000000000024",
+      "section": "Defence",
+      "priority": 0,
+      "after": {
+        "kind": "Suit",
+        "level": 1,
+        "suits": "Any",
+        "jump": false
+      },
+      "afterDefence": false,
+      "bid": {
+        "kind": "NoTrump",
+        "level": 1,
+        "suits": "Any",
+        "jump": false
+      },
+      "pointsRange": {
+        "lower": 15,
+        "upper": 18
+      },
+      "otherSuitsRange": {
+        "lower": 0,
+        "upper": 4
+      },
+      "opponentStops": 1,
+      "higherFirst": false,
+      "oneRoundForcing": false,
+      "gameForcing": false,
+      "signOff": false,
+      "settlesColor": false
+    },
+    {
+      "ruleId": "00000000-0000-0000-0000-000000000025",
+      "section": "Defence",
+      "priority": 1,
+      "after": {
+        "kind": "Suit",
+        "level": 1,
+        "suits": "Any",
+        "jump": false
+      },
+      "afterDefence": false,
+      "bid": {
+        "kind": "Suit",
+        "level": 1,
+        "suits": "Any",
+        "jump": false
+      },
+      "pointsRange": {
+        "lower": 8,
+        "upper": 16
+      },
+      "bidSuitRange": {
+        "lower": 5
+      },
+      "higherFirst": true,
+      "oneRoundForcing": false,
+      "gameForcing": false,
+      "signOff": false,
+      "settlesColor": false
+    },
+    {
+      "ruleId": "00000000-0000-0000-0000-000000000026",
+      "section": "Defence",
+      "priority": 2,
+      "after": {
+        "kind": "Suit",
+        "level": 1,
+        "suits": "Any",
+        "jump": false
+      },
+      "afterDefence": false,
+      "bid": {
+        "kind": "Suit",
+        "level": 2,
+        "suits": "Any",
+        "jump": false
+      },
+      "pointsRange": {
+        "lower": 10,
+        "upper": 16
+      },
+      "bidSuitRange": {
+        "lower": 5
+      },
+      "higherFirst": true,
+      "oneRoundForcing": false,
+      "gameForcing": false,
+      "signOff": false,
+      "settlesColor": false
+    },
+    {
+      "ruleId": "00000000-0000-0000-0000-000000000027",
+      "section": "Defence",
+      "priority": 3,
+      "after": {
+        "kind": "Suit",
+        "level": 1,
+        "suits": "Any",
+        "jump": false
+      },
+      "afterDefence": false,
+      "bid": {
+        "kind": "Double",
+        "suits": "Any",
+        "jump": false
+      },
+      "pointsRange": {
+        "lower": 12
+      },
+      "opponentSuitRange": {
+        "lower": 0,
+        "upper": 2
+      },
+      "otherSuitsRange": {
+        "lower": 3
+      },
+      "higherFirst": false,
+      "oneRoundForcing": false,
+      "gameForcing": false,
+      "signOff": false,
+      "settlesColor": false
+    },
+    {
+      "ruleId": "00000000-0000-0000-0000-000000000028",
+      "section": "Response",
+      "priority": 0,
+      "after": {
+        "kind": "Suit",
+        "level": 1,
+        "suits": "Any",
+        "jump": false
+      },
+      "afterDefence": true,
+      "bid": {
+        "kind": "Raise",
+        "suits": "Any",
+        "jump": false
+      },
+      "pointsRange": {
+        "lower": 13
+      },
+      "bidSuitRange": {
+        "lower": 3
+      },
+      "higherFirst": false,
+      "oneRoundForcing": false,
+      "gameForcing": false,
+      "signOff": false,
+      "settlesColor": true
+    },
+    {
+      "ruleId": "00000000-0000-0000-0000-000000000029",
+      "section": "Response",
+      "priority": 1,
+      "after": {
+        "kind": "Suit",
+        "level": 1,
+        "suits": "Any",
+        "jump": false
+      },
+      "afterDefence": true,
+      "bid": {
+        "kind": "Raise",
+        "level": 3,
+        "suits": "Any",
+        "jump": false
+      },
+      "pointsRange": {
+        "lower": 11,
+        "upper": 12
+      },
+      "bidSuitRange": {
+        "lower": 3
+      },
+      "higherFirst": false,
+      "oneRoundForcing": false,
+      "gameForcing": false,
+      "signOff": false,
+      "settlesColor": true
+    },
+    {
+      "ruleId": "00000000-0000-0000-0000-000000000030",
+      "section": "Response",
+      "priority": 2,
+      "after": {
+        "kind": "Suit",
+        "level": 1,
+        "suits": "Any",
+        "jump": false
+      },
+      "afterDefence": true,
+      "bid": {
+        "kind": "Raise",
+        "level": 2,
+        "suits": "Any",
+        "jump": false
+      },
+      "pointsRange": {
+        "lower": 6,
+        "upper": 10
+      },
+      "bidSuitRange": {
+        "lower": 3
+      },
+      "higherFirst": false,
+      "oneRoundForcing": false,
+      "gameForcing": false,
+      "signOff": false,
+      "settlesColor": true
+    },
+    {
+      "ruleId": "00000000-0000-0000-0000-000000000031",
+      "section": "Response",
+      "priority": 0,
+      "after": {
+        "kind": "Suit",
+        "level": 2,
+        "suits": "Any",
+        "jump": false
+      },
+      "afterDefence": true,
+      "bid": {
+        "kind": "Raise",
+        "suits": "Any",
+        "jump": false
+      },
+      "pointsRange": {
+        "lower": 11
+      },
+      "bidSuitRange": {
+        "lower": 3
+      },
+      "higherFirst": false,
+      "oneRoundForcing": false,
+      "gameForcing": false,
+      "signOff": false,
+      "settlesColor": true
+    },
+    {
+      "ruleId": "00000000-0000-0000-0000-000000000032",
+      "section": "Response",
+      "priority": 1,
+      "after": {
+        "kind": "Suit",
+        "level": 2,
+        "suits": "Any",
+        "jump": false
+      },
+      "afterDefence": true,
+      "bid": {
+        "kind": "Raise",
+        "level": 3,
+        "suits": "Any",
+        "jump": false
+      },
+      "pointsRange": {
+        "lower": 6,
+        "upper": 10
+      },
+      "bidSuitRange": {
+        "lower": 3
+      },
+      "higherFirst": false,
+      "oneRoundForcing": false,
+      "gameForcing": false,
+      "signOff": false,
+      "settlesColor": true
+    },
+    {
+      "ruleId": "00000000-0000-0000-0000-000000000033",
+      "section": "Response",
+      "priority": 0,
+      "after": {
+        "kind": "Double",
+        "suits": "Any",
+        "jump": false
+      },
+      "afterDefence": true,
+      "bid": {
+        "kind": "Suit",
+        "suits": "Any",
+        "jump": true
+      },
+      "pointsRange": {
+        "lower": 9,
+        "upper": 11
+      },
+      "bidSuitRange": {
+        "lower": 4
+      },
+      "higherFirst": true,
+      "oneRoundForcing": false,
+      "gameForcing": false,
+      "signOff": false,
+      "settlesColor": false
+    },
+    {
+      "ruleId": "00000000-0000-0000-0000-000000000034",
+      "section": "Response",
+      "priority": 1,
+      "after": {
+        "kind": "Double",
+        "suits": "Any",
+        "jump": false
+      },
+      "afterDefence": true,
+      "bid": {
+        "kind": "Suit",
+        "suits": "Any",
+        "jump": false
+      },
+      "pointsRange": {
+        "lower": 0,
+        "upper": 8
+      },
+      "bidSuitRange": {
+        "lower": 4
+      },
+      "higherFirst": true,
+      "oneRoundForcing": false,
+      "gameForcing": false,
+      "signOff": false,
+      "settlesColor": false
+    },
+    {
+      "ruleId": "00000000-0000-0000-0000-000000000035",
+      "section": "Response",
+      "priority": 2,
+      "after": {
+        "kind": "Double",
+        "suits": "Any",
+        "jump": false
+      },
+      "afterDefence": true,
+      "bid": {
+        "kind": "NoTrump",
+        "level": 1,
+        "suits": "Any",
+        "jump": false
+      },
+      "pointsRange": {
+        "lower": 6,
+        "upper": 10
+      },
+      "opponentStops": 1,
+      "higherFirst": false,
+      "oneRoundForcing": false,
+      "gameForcing": false,
+      "signOff": false,
+      "settlesColor": false
+    },
+    {
+      "ruleId": "00000000-0000-0000-0000-000000000036",
+      "section": "InterjectedResponse",
+      "priority": 0,
+      "after": {
+        "kind": "Suit",
+        "level": 1,
+        "suits": "Any",
+        "jump": false
+      },
+      "afterDefence": false,
+      "interjection": {
+        "kind": "Double",
+        "suits": "Any",
+        "jump": false
+      },
+      "bid": {
+        "kind": "Redouble",
+        "suits": "Any",
+        "jump": false
+      },
+      "pointsRange": {
+        "lower": 10
+      },
+      "higherFirst": false,
+      "oneRoundForcing": false,
+      "gameForcing": false,
+      "signOff": false,
+      "settlesColor": false
+    },
+    {
+      "ruleId": "00000000-0000-0000-0000-000000000037",
+      "section": "InterjectedResponse",
+      "priority": 0,
+      "after": {
+        "kind": "Suit",
+        "level": 1,
+        "suits": "Any",
+        "jump": false
+      },
+      "afterDefence": false,
+      "interjection": {
+        "kind": "Suit",
+        "suits": "Any",
+        "jump": false
+      },
+      "bid": {
+        "kind": "Double",
+        "suits": "Any",
+        "jump": false
+      },
+      "pointsRange": {
+        "lower": 10
+      },
+      "opponentSuitRange": {
+        "lower": 4
+      },
+      "higherFirst": false,
+      "oneRoundForcing": false,
+      "gameForcing": false,
+      "signOff": false,
+      "settlesColor": false
+    }
+  ]
+}

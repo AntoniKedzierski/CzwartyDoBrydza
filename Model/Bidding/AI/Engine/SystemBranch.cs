@@ -31,6 +31,9 @@ public class SystemBranch {
 
     public virtual Bid Result => Head;
 
+    /// <summary>Partner zforsował na jedno okrążenie, a przeciwnik się nie wtrącił - pas nie wchodzi w grę.</summary>
+    protected virtual bool OneRoundForced => Head.OneRoundForcing && Auction.GetInterjection() == null;
+
 
     public SystemBranch(BiddingSystem system, BidNode branchHead, Hand hand, Auction auction, PlayerPosition position, bool partnerOpened) {
         BiddingSystem = system;
@@ -124,7 +127,8 @@ public class SystemBranch {
         if (legalBids.Count > 0) {
             // Najpierw preferowane odzwyki, potem najmniejsza.
             var result = legalBids
-                .OrderByDescending(e => e.IsPreferred ? 1 : 0)
+                .OrderBy(e => e.Priority)
+                .ThenByDescending(e => e.IsPreferred ? 1 : 0)
                 .ThenByDescending(e => e.Convention != null ? 1 : 0)
                 .ThenBy(e => e)
                 .First();
@@ -141,7 +145,12 @@ public class SystemBranch {
 
         // Sprawdzamy, czy ustaliliśmy kolor w licytacji i czy idzie w niego gra.
         if (settledGameColor != null) {
-            return BidSettledColor(combinedHand, settledGameColor.Value).ToNaturalResponse(combinedHand, confusingBids);
+            var settledBid = BidSettledColor(combinedHand, settledGameColor.Value);
+            if (settledBid?.Type == BidType.Pass) {
+                settledBid = GetForcedBid(combinedHand) ?? settledBid;
+            }
+
+            return settledBid.ToNaturalResponse(combinedHand, confusingBids);
         }
 
         // Brak ustalonego koloru w licytacji (jako OutputGameColor).
@@ -285,7 +294,7 @@ public class SystemBranch {
             return true;
         }
 
-        shouldBePlayedInstead = BidNode.SubmitLowest(
+        shouldBePlayedInstead = BidNode.SubmitGameOrPass(
             Auction,
             colorToBePlayedInstead.Key.ToBidColor(),
             $"Obecnie licytowany kolor nie nadawał się do zostawienia na poziomie gry."
@@ -305,6 +314,11 @@ public class SystemBranch {
             var bestColor = combinedHand.FindFit();
             GameForcing = false;
             return BidNode.SubmitLowest(Auction, bestColor, "GF - inwit z najlepszy kolor.");
+        }
+
+        // Po forsingu na jedno okrążenie z bilansu wolno tylko zgłosić partię (wyżej) albo własny kolor najniżej.
+        if (OneRoundForced) {
+            return BidNode.SubmitLowest(Auction, Hand.GetLongestColor().ToBidColor(), "Forsing na jedno okrążenie - własny kolor na najniższym możliwym poziomie.");
         }
 
         return null;

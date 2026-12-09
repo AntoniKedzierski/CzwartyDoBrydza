@@ -106,6 +106,8 @@ public class BidNodeRecord {
 
     public bool IsPreferred { get; set; }
 
+    public int Priority { get; set; }
+
     /// <summary>Odzywka sztuczna na tyle, że partner musi ją zaalertować.</summary>
     public bool Alert { get; set; }
 

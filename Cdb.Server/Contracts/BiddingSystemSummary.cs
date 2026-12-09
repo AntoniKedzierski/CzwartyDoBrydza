@@ -25,3 +25,11 @@ public record SaveSystemRequest(string Name, Model.Bidding.AI.BiddingSystem Syst
 
 /// <summary>Body for renaming a system from the manage page.</summary>
 public record RenameSystemRequest(string Name);
+
+
+/// <summary>Body for generating a tree from rules: the system as it stands, with the rules it was last generated from, and the new rules.</summary>
+public record GenerateSystemRequest(Model.Bidding.AI.BiddingSystem System, List<Model.Bidding.Generator.SystemRule> Rules);
+
+
+/// <param name="Conflicts">Bids changed by hand in the tree that the new rules overwrote.</param>
+public record GenerateSystemResponse(Model.Bidding.AI.BiddingSystem System, IReadOnlyList<Model.Bidding.Generator.GeneratorConflict> Conflicts);

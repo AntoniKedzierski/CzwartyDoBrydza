@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Model.Bidding.AI;
+using Model.Bidding.Generator;
 using Model.Bidding.Validation;
 using Cdb.Server.Contracts;
 using Cdb.Server.Services;
@@ -172,6 +173,15 @@ public class BiddingSystemsController : ControllerBase {
     [ProducesResponseType<IReadOnlyList<ValidationIssue>>(StatusCodes.Status200OK)]
     public ActionResult<IReadOnlyList<ValidationIssue>> Validate([FromBody] BiddingSystem system) {
         return Ok(new TreeValidator().Validate(system));
+    }
+
+
+    /// <summary>Generates the tree from rules without saving it. Hand made changes survive unless the new rules change the same bid.</summary>
+    [HttpPost("generate")]
+    [ProducesResponseType<GenerateSystemResponse>(StatusCodes.Status200OK)]
+    public ActionResult<GenerateSystemResponse> Generate([FromBody] GenerateSystemRequest request) {
+        var system = SystemGenerator.Regenerate(request.System, request.Rules, out var conflicts);
+        return Ok(new GenerateSystemResponse(system, conflicts));
     }
 
 

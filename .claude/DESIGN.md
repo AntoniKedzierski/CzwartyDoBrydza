@@ -75,6 +75,11 @@ Jedna definicja: `components/ToolBar.tsx` + `styles/toolbar.css`. Żaden widok n
   uwagi mają stać w jednej kolumnie lewych krawędzi.
 - Pozycje list: do lewej, z ikonką (dla menu komend).
 - Okno modalne: `ui/Dialog.tsx`, pytanie z dwiema odpowiedziami: `ui/Dialog.tsx → ConfirmDialog`.
+- **Widok, nie okno.** Wszystko, w czym się pracuje dłużej niż jedno pytanie - edytor, generator, lista do przeglądania -
+  jest osobnym widokiem z `ToolBar`, z własną trasą. Okno modalne zostaje dla pytań i krótkich formularzy na kilka pól.
+- **Akcja w popupie zamyka popup.** Komenda, wybór systemu, wczytanie czegokolwiek - popup znika w chwili wyboru, bo
+  wybranie czegoś znaczy koniec. Treść panelu pisze się wtedy jako funkcję `(close) => …` (patrz `ui/Popup.tsx`). Otwarty
+  zostaje tylko przy zmianie ustawień, których jest w nim kilka naraz: pola liczbowe, przełączniki, filtry.
 - **Żadna warstwa otwierana przez kontrolkę nie ma prawa być przycięta przez kontener, w którym ta kontrolka stoi** —
   ani przez panel popupu, ani przez kartę, ani przez ramkę z własnym przewijaniem. Lista wartości `ComboBoksa` jest
   rysowana przez `createPortal` do `body` i pozycjonowana `fixed` z prostokąta pola (`ui/ComboBox.tsx`). Taka warstwa

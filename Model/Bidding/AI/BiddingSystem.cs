@@ -1,5 +1,6 @@
 using Model.Bidding.AI.Engine;
 using Model.Bidding.Bids;
+using Model.Bidding.Generator;
 using Model.Enums;
 using Newtonsoft.Json;
 
@@ -13,6 +14,9 @@ public class BiddingSystem {
     public string SystemName { get; set; } = "";
 
     public List<Root> Roots { get; set; } = [];
+
+    /// <summary>Reguły, z których drzewo zostało ostatnio wygenerowane. Puste dla systemu pisanego ręcznie.</summary>
+    public List<SystemRule>? Generator { get; set; }
 
     [JsonConstructor]
     public BiddingSystem() {

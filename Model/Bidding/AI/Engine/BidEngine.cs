@@ -5,7 +5,7 @@ using Model.Helpers;
 
 namespace Model.Bidding.AI.Engine;
 
-public partial class BidEngine {
+public class BidEngine {
 
     public Hand Hand { get; private set; }
 
@@ -145,7 +145,8 @@ public partial class BidEngine {
             .Where(e => !e.IsDisabled)
             .Where(e => e.IsBidLegal(Auction))
             .Where(e => e.Matches(hand))
-            .OrderByDescending(e => e.IsPreferred ? 1 : 0)
+            .OrderBy(e => e.Priority)
+            .ThenByDescending(e => e.IsPreferred ? 1 : 0)
             .ThenBy(e => e)
             .FirstOrDefault();
 
@@ -173,7 +174,8 @@ public partial class BidEngine {
             .Where(e => e.AcceptsInterjection(interjection))
             .Where(e => e.IsBidLegal(Auction))
             .Where(e => e.Matches(hand))
-            .OrderByDescending(e => e.IsPreferred ? 1 : 0)
+            .OrderBy(e => e.Priority)
+            .ThenByDescending(e => e.IsPreferred ? 1 : 0)
             .ThenBy(e => e)
             .FirstOrDefault();
 

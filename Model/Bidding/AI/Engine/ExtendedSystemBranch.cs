@@ -22,6 +22,8 @@ public class ExtendedSystemBranch : SystemBranch {
 
     public override Bid Result => HeadOffSystem;
 
+    protected override bool OneRoundForced => false;
+
 
     public ExtendedSystemBranch(InterruptedBid offSystemBid, SystemBranch baseBranch) : base(baseBranch) {
         _offSystemBids = [offSystemBid];
@@ -75,12 +77,12 @@ public class ExtendedSystemBranch : SystemBranch {
     private BidNode? ResponseNoTrumpInvite(HandEvaluation combinedHand) {
         // 1. Akceptacja inwitu, jeżeli możemy.
         if (combinedHand.FitsNoTrump()) {
-            return BidNode.SubmitLowestLegalGameOrDouble(Auction, BidColor.NoTrump, "Akceptacja inwitu do BA.");
+            return BidNode.SubmitGameOrPass(Auction, BidColor.NoTrump, "Akceptacja inwitu do BA.");
         }
 
         // 2. Zagranie końcówki w kolor, jeżeli możemy.
         if (combinedHand.CanClaimColorContract(out var color)) {
-            return BidNode.SubmitLowestLegalGameOrDouble(Auction, color, "Zagranie gry w kolor.");
+            return BidNode.SubmitGameOrPass(Auction, color, "Zagranie gry w kolor.");
         }
 
         // 3. Inwit do gry kolorowej.
@@ -106,12 +108,12 @@ public class ExtendedSystemBranch : SystemBranch {
     private BidNode? ResponseColorInvite(HandEvaluation combinedHand, BidColor proposedColor) {
         // 1. Akceptacja inwitu, jeżeli możemy.
         if (combinedHand.GoodToPlayColor(proposedColor)) {
-            return BidNode.SubmitLowestLegalGameOrDouble(Auction, proposedColor, "Zaakceptowanie inwitu.");
+            return BidNode.SubmitGameOrPass(Auction, proposedColor, "Zaakceptowanie inwitu.");
         }
 
         // 2. Po prostu zagranie BA, jeżeli wchodzi nam, że możemy.
         if (combinedHand.CanClaimNoTrumpContract()) {
-            return BidNode.SubmitLowestLegalGameOrDouble(Auction, BidColor.NoTrump, "Po prostu wychodzi BA z punktów.");
+            return BidNode.SubmitGameOrPass(Auction, BidColor.NoTrump, "Po prostu wychodzi BA z punktów.");
         }
 
         // 3. Propozycja BA w zamian (zależnie od wysokości odzywki).

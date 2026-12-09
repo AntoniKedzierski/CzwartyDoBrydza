@@ -158,6 +158,9 @@ namespace Cdb.Server.Data.Migrations
                     b.Property<int?>("PointsUpper")
                         .HasColumnType("integer");
 
+                    b.Property<int>("Priority")
+                        .HasColumnType("integer");
+
                     b.Property<string>("RealizedGoal")
                         .IsRequired()
                         .HasMaxLength(16)
@@ -244,6 +247,9 @@ namespace Cdb.Server.Data.Migrations
 
                     b.Property<DateTimeOffset?>("ForkedFromVersionUtc")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("GeneratorJson")
+                        .HasColumnType("text");
 
                     b.Property<bool>("IsSeed")
                         .HasColumnType("boolean");

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import type { BiddingSystemSummary } from '@/api/models';
-import { CheckIcon, DownloadIcon, LayersIcon, PlusIcon, UploadIcon } from '@/components/icons';
+import { CheckIcon, DownloadIcon, LayersIcon, PlusIcon, SettingsIcon, UploadIcon } from '@/components/icons';
 import { PanelNote, Popup } from '@/ui';
 import { toolbarKeep } from '@/components/ToolBar';
 import { SystemPicker } from '@/components/SystemPicker';
@@ -18,6 +18,7 @@ interface SystemMenuProps {
   onLoad: (id: string) => void;
   onCreate: (name: string) => void;
   onValidate: () => void;
+  onGenerator: () => void;
   onImport: (file: File) => void;
   onExport: () => void;
 }
@@ -45,11 +46,12 @@ export function SystemMenu(props: SystemMenuProps) {
   const create = () => {
     const trimmed = name.trim();
     if (trimmed === '') {
-      return;
+      return false;
     }
 
     props.onCreate(trimmed);
     setName('');
+    return true;
   };
 
   // The trigger names what is open. Until something has been opened there is no name to give, and it says what it is instead.
@@ -58,93 +60,108 @@ export function SystemMenu(props: SystemMenuProps) {
   // Nazwa otwartego systemu zostaje na pasku na każdej szerokości: sam znak nie powie, co się właśnie edytuje.
   return (
     <Popup label={label} icon={LayersIcon} scroll={false} className={toolbarKeep}>
-      <div className="ui-panel-section">
-        <p className="system-current">
-          <span>Edytujesz</span>
-          <strong title={props.systemName}>{props.systemName}</strong>
-        </p>
+      {(close) => (
+        <>
+          <div className="ui-panel-section">
+            <p className="system-current">
+              <span>Edytujesz</span>
+              <strong title={props.systemName}>{props.systemName}</strong>
+            </p>
 
-        <SystemPicker
-          systems={props.savedSystems}
-          systemId={props.systemId ?? ''}
-          onSystemId={props.onLoad}
-          disabled={props.busy || locked}
-          placeholder="Wczytaj system…"
-          note={(system) => `${system.bidCount ?? 0}`}
-        />
+            <SystemPicker
+              systems={props.savedSystems}
+              systemId={props.systemId ?? ''}
+              onSystemId={(id) => { close(); props.onLoad(id); }}
+              disabled={props.busy || locked}
+              placeholder="Wczytaj system…"
+              note={(system) => `${system.bidCount ?? 0}`}
+            />
 
-        {props.lockedSystem !== true ? null : (
-          <PanelNote>
-            System wybierasz w „Ustawieniach” analizy - to ten sam system, którym licytują boty. Tutaj można go tylko
-            edytować i sprawdzać.
-          </PanelNote>
-        )}
-      </div>
+            {props.lockedSystem !== true ? null : (
+              <PanelNote>
+                System wybierasz w „Ustawieniach” analizy - to ten sam system, którym licytują boty. Tutaj można go tylko
+                edytować i sprawdzać.
+              </PanelNote>
+            )}
+          </div>
 
-      <div className="ui-panel-section">
-        {/* Enter submits, because the field and the button beside it are one gesture rather than two. */}
-        <label className="ui-field">
-          <span>Nowy system</span>
-          <input
-            type="text"
-            value={name}
-            placeholder="Nazwa"
-            disabled={props.busy || locked}
-            onChange={(event) => setName(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') {
-                event.preventDefault();
-                create();
-              }
-            }}
-          />
-        </label>
+          <div className="ui-panel-section">
+            {/* Enter submits, because the field and the button beside it are one gesture rather than two. */}
+            <label className="ui-field">
+              <span>Nowy system</span>
+              <input
+                type="text"
+                value={name}
+                placeholder="Nazwa"
+                disabled={props.busy || locked}
+                onChange={(event) => setName(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') {
+                    event.preventDefault();
+                    if (create()) {
+                      close();
+                    }
+                  }
+                }}
+              />
+            </label>
 
-        <div className="system-commands">
-          <button type="button" className="small" onClick={create} disabled={props.busy || locked || name.trim() === ''}>
-            <PlusIcon />
-            <span>Utwórz</span>
-          </button>
-        </div>
-      </div>
+            <div className="system-commands">
+              <button type="button" className="small" onClick={() => { create(); close(); }} disabled={props.busy || locked || name.trim() === ''}>
+                <PlusIcon />
+                <span>Utwórz</span>
+              </button>
+            </div>
+          </div>
 
-      <div className="ui-panel-section">
-        {/* Three commands of one size, in one row. A label wearing a button's clothes was the odd one out of the three. */}
-        <div className="system-commands">
-          <button type="button" className="small" onClick={props.onValidate} disabled={props.busy}>
-            <CheckIcon />
-            <span>Sprawdź</span>
-          </button>
+          <div className="ui-panel-section">
+            {/* Commands of one size, in one row. A label wearing a button's clothes was the odd one out of the three. */}
+            <div className="system-commands">
+              <button type="button" className="small" onClick={() => { close(); props.onValidate(); }} disabled={props.busy}>
+                <CheckIcon />
+                <span>Sprawdź</span>
+              </button>
 
-          <button type="button" className="small" onClick={props.onExport} disabled={locked}>
-            <DownloadIcon />
-            <span>Eksportuj JSON</span>
-          </button>
+              <button type="button" className="small" onClick={() => { close(); props.onGenerator(); }}
+                disabled={props.busy || props.systemId === null}
+                title={props.systemId === null ? 'Zapisz system, żeby układać go z reguł.' : 'Drzewo systemu ułożone z reguł'}
+              >
+                <SettingsIcon />
+                <span>Generator</span>
+              </button>
 
-          <button type="button" className="small" onClick={() => file.current?.click()} disabled={locked}>
-            <UploadIcon />
-            <span>Importuj JSON</span>
-          </button>
+              <button type="button" className="small" onClick={() => { close(); props.onExport(); }} disabled={locked}>
+                <DownloadIcon />
+                <span>Eksportuj JSON</span>
+              </button>
 
-          {/* The control that actually opens the file dialog. Out of the way but in the accessibility tree, so it keeps its name. */}
-          <input
-            ref={file}
-            type="file"
-            className="sr-only"
-            accept="application/json,.json"
-            aria-label="Wybierz plik JSON do importu"
-            onChange={(event) => {
-              const chosen = event.target.files?.[0];
-              if (chosen) {
-                props.onImport(chosen);
-              }
+              <button type="button" className="small" onClick={() => file.current?.click()} disabled={locked}>
+                <UploadIcon />
+                <span>Importuj JSON</span>
+              </button>
 
-              // Cleared so that importing the same file twice in a row still fires a change.
-              event.target.value = '';
-            }}
-          />
-        </div>
-      </div>
+              {/* The control that actually opens the file dialog. Out of the way but in the accessibility tree, so it keeps its name. */}
+              <input
+                ref={file}
+                type="file"
+                className="sr-only"
+                accept="application/json,.json"
+                aria-label="Wybierz plik JSON do importu"
+                onChange={(event) => {
+                  const chosen = event.target.files?.[0];
+                  if (chosen) {
+                    close();
+                    props.onImport(chosen);
+                  }
+
+                  // Cleared so that importing the same file twice in a row still fires a change.
+                  event.target.value = '';
+                }}
+              />
+            </div>
+          </div>
+        </>
+      )}
     </Popup>
   );
 }

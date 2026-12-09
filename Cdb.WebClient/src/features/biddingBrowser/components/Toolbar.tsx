@@ -23,6 +23,7 @@ interface ToolbarProps {
   onSortByInterjection: () => void;
   onRemoveUnreachable: () => void;
   onValidate: () => void;
+  onGenerator: () => void;
   onSave: () => void;
   /** Systems are addressed by id: a fork may carry the same name as the seed it came from. */
   onLoad: (id: string) => void;
@@ -56,6 +57,7 @@ export function Toolbar(props: ToolbarProps) {
         onLoad={props.onLoad}
         onCreate={props.onCreate}
         onValidate={props.onValidate}
+        onGenerator={props.onGenerator}
         onImport={props.onImport}
         onExport={props.onExport}
       />
