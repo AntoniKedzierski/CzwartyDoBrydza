@@ -152,7 +152,7 @@ public sealed class DoubleDummySolver : IDisposable {
 
         if (solver.IsInvalid) {
             solver.Dispose();
-            throw new InvalidOperationException("Nie udało się utworzyć solvera DDS - biblioteka odmówiła przydziału pamięci.");
+            throw new InvalidOperationException("Could not create a DDS solver: the library refused to allocate memory.");
         }
 
         return solver;
@@ -169,7 +169,7 @@ public sealed class DoubleDummySolver : IDisposable {
     /// </summary>
     private string? Probe() {
         if (!_options.Enabled) {
-            return "Analiza DDS jest wyłączona w konfiguracji.";
+            return "Double dummy analysis is switched off in the configuration.";
         }
 
         try {
@@ -180,7 +180,7 @@ public sealed class DoubleDummySolver : IDisposable {
 
             if (solver.IsInvalid) {
                 solver.Dispose();
-                return "Solver DDS nie zdołał przydzielić pamięci - zmniejsz DoubleDummy:TranspositionTableMb.";
+                return "The DDS solver could not allocate memory. Lower DoubleDummy:TranspositionTableMb.";
             }
 
             _idle.Add(solver);
@@ -188,9 +188,9 @@ public sealed class DoubleDummySolver : IDisposable {
         }
         catch (Exception exception) when (exception is DllNotFoundException or EntryPointNotFoundException or BadImageFormatException) {
             return exception switch {
-                DllNotFoundException => "Biblioteka DDS nie została znaleziona.",
-                EntryPointNotFoundException => "Załadowana biblioteka DDS nie udostępnia wymaganych funkcji - prawdopodobnie jest to inna wersja niż 3.x.",
-                _ => "Biblioteka DDS ma niezgodną architekturę - oczekiwana jest wersja 64-bitowa."
+                DllNotFoundException => "The DDS library was not found.",
+                EntryPointNotFoundException => "The loaded DDS library does not export the required functions. It is probably not version 3.x.",
+                _ => "The DDS library has the wrong architecture. A 64-bit build is required."
             };
         }
     }
@@ -202,7 +202,7 @@ public sealed class DoubleDummySolver : IDisposable {
             2 => "Cygwin",
             3 => "Linux",
             4 => "macOS",
-            _ => "nieznana platforma"
+            _ => "unknown platform"
         };
     }
 }

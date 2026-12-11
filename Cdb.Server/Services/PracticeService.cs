@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.DataProtection;
 using Model;
+using Model.Bidding;
+using Model.Dealing;
 using Model.Bidding.AI;
 using Model.Bidding.Bids;
 using Model.Enums;
@@ -32,12 +34,12 @@ public class PracticeService : IPracticeService {
 
 
     public PracticeResult Start(BiddingSystem system, PracticeStartRequest request) {
-        var opening = TableEngine.FindOpening(system, request.OpeningNodeId);
+        var opening = system.FindOpening(request.OpeningNodeId);
         if (request.OpeningNodeId != null && opening == null) {
             return new PracticeResult(null, "Nie znaleziono ćwiczonego otwarcia w tym systemie.");
         }
 
-        var defence = TableEngine.FindDefence(system, request.DefenceNodeId);
+        var defence = system.FindDefence(request.DefenceNodeId);
         if (request.DefenceNodeId != null && defence == null) {
             return new PracticeResult(null, "Nie znaleziono ćwiczonej obrony w tym systemie.");
         }
@@ -47,7 +49,7 @@ public class PracticeService : IPracticeService {
             return new PracticeResult(null, "Otwarcia i obrony nie da się ćwiczyć w jednym rozdaniu - wybierz jedno z nich.");
         }
 
-        var random = TableEngine.RandomFor(request.Seed, request.DealIndex);
+        var random = DealRandom.ForDeal(request.Seed, request.DealIndex);
         Dictionary<PlayerPosition, Hand> hands;
 
         // Every deal is started by the next player round the table, so the human bids from a different position each time.
@@ -143,7 +145,7 @@ public class PracticeService : IPracticeService {
             return new PracticeResult(null, "To nie jest teraz twoja kolej.");
         }
 
-        if (!PracticeRules.IsLegal(current.Auction, TableEngine.ToBid(bid))) {
+        if (!AuctionRules.IsLegal(current.Auction, TableEngine.ToBid(bid))) {
             return new PracticeResult(null, "Ta odzywka jest nielegalna w tym miejscu licytacji.");
         }
 
@@ -158,7 +160,7 @@ public class PracticeService : IPracticeService {
         }
 
         var advice = current.Advice;
-        return advice == null ? new PracticeHint(null, null) : new PracticeHint(TableEngine.Label(advice), advice.Explanation);
+        return advice == null ? new PracticeHint(null, null) : new PracticeHint(AuctionMapping.Label(advice), advice.Explanation);
     }
 
 
@@ -190,6 +192,6 @@ public class PracticeService : IPracticeService {
 
     private static Dictionary<PlayerPosition, Hand> Decode(PracticeStateData data) {
         return Enum.GetValues<PlayerPosition>()
-            .ToDictionary(position => position, position => new Hand(CardCodec.Decode(data.Hands[(int)position]) ?? throw new InvalidOperationException("Uszkodzony stan rozdania.")));
+            .ToDictionary(position => position, position => new Hand(CardCodec.Decode(data.Hands[(int)position]) ?? throw new InvalidOperationException("The deal state is corrupted.")));
     }
 }

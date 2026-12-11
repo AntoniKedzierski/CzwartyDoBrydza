@@ -49,7 +49,7 @@ internal static class AuctionMapping {
             // A name left blank in the editor is no convention at all.
             var convention = string.IsNullOrWhiteSpace(node?.Convention) ? null : node.Convention;
 
-            bids.Add(new SimulationBid(i, auction.GetBidder(i), bid.Type, bid.Color, bid.Value, bid.IsFromSystem, Describe(bid), bid.Explanation, node?.NodeId, convention));
+            bids.Add(new SimulationBid(i, auction.GetBidder(i), bid.Type, bid.Color, bid.Value, bid.IsFromSystem, bid.ToString(), bid.Explanation, node?.NodeId, convention));
         }
 
         return bids;
@@ -62,30 +62,27 @@ internal static class AuctionMapping {
             return PassedOut();
         }
 
-        var declarer = hands[contract.Player];
-        var dummy = hands[contract.Player.GetPartner()];
-        var noTrump = contract.Color == BidColor.NoTrump;
-
-        // A no-trump contract is judged on no-trump points, a suit contract on honour points plus the length of the pair's trump fit.
-        var pairPoints = noTrump ? declarer.PointsNt + dummy.PointsNt : declarer.Points + dummy.Points;
-        var trumpCount = noTrump ? (int?)null : CountTrumps(declarer, dummy, contract.Color.ToCardColor());
-
-        var label = $"{contract.Value}{contract.Color.ColorMark()}" + (contract.IsDoubled ? " X" : "") + (contract.IsRedoubled ? " XX" : "");
-        return new SimulationContract(false, contract.Player, contract.Value, contract.Color, contract.IsDoubled, contract.IsRedoubled, label, pairPoints, trumpCount);
+        var (pairPoints, trumpCount) = contract.PairStrength(hands);
+        return new SimulationContract(false, contract.Player, contract.Value, contract.Color, contract.IsDoubled, contract.IsRedoubled, contract.Label(), pairPoints, trumpCount);
     }
 
 
-    public static string Describe(Bid bid) {
-        return bid.Type switch {
-            BidType.Pass => "Pass",
-            BidType.Double => "X",
-            BidType.Redouble => "XX",
-            _ => $"{bid.Value}{bid.Color.ColorMark()}"
-        };
+    public static PracticeBidLabel Label(Bid bid) {
+        return new PracticeBidLabel(bid.Type, bid.Color, bid.Value, bid.ToString());
     }
 
 
-    private static int CountTrumps(Hand declarer, Hand dummy, CardColor color) {
-        return declarer.OfColor(color).Count() + dummy.OfColor(color).Count();
+    public static PracticeLegalBids Map(LegalBids legal) {
+        return new PracticeLegalBids(legal.MinimumLevel, legal.CanDouble, legal.CanRedouble);
+    }
+
+
+    public static PracticeWarning Map(BidWarning warning) {
+        return new PracticeWarning(
+            warning.BidIndex,
+            Label(warning.Bid),
+            warning.Promised,
+            warning.Suggested == null ? null : Label(warning.Suggested),
+            warning.SuggestedMeaning);
     }
 }

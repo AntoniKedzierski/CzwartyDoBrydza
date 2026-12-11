@@ -1,9 +1,8 @@
-using Model;
 using Model.Bidding;
 using Model.Bidding.Bids;
 using Model.Enums;
 
-namespace Cdb.Server.Services;
+namespace Model.Dealing;
 
 /// <summary>
 /// Deals the four hands of a practice deal. One seat can be asked for a hand that satisfies a bid from the system tree - the
@@ -14,7 +13,7 @@ namespace Cdb.Server.Services;
 /// deal would produce them, and only the honours are then redrawn until the point count lands in range. Plain rejection sampling
 /// on a whole deal would need thousands of deals for a bid like "12-14 PC, 6+ trefli"; this needs a handful.
 /// </remarks>
-internal static class PracticeDealer {
+public static class PracticeDealer {
 
     /// <summary>Redraws before the bid is declared impossible to hold. Only ranges nothing can satisfy ever get this far.</summary>
     private const int MaxAttempts = 3000;
@@ -26,9 +25,9 @@ internal static class PracticeDealer {
     /// Deals four hands, giving <paramref name="targetSeat"/> one that matches <paramref name="target"/>. Returns null when no
     /// hand can satisfy the bid, which means the ranges on it contradict each other.
     /// </summary>
-    public static Dictionary<PlayerPosition, Hand>? Deal(Random random, BidNode? target, PlayerPosition targetSeat) {
+    public static Dictionary<PlayerPosition, Hand>? Deal(DealRandom random, BidNode? target, PlayerPosition targetSeat) {
         if (target == null) {
-            return Split(Shuffle(FullDeck(), random), Enum.GetValues<PlayerPosition>());
+            return DealGenerator.Split(Shuffle(DealGenerator.FullDeck(), random), Enum.GetValues<PlayerPosition>());
         }
 
         var shapes = ShapesFor(target);
@@ -37,7 +36,7 @@ internal static class PracticeDealer {
         }
 
         for (var attempt = 0; attempt < MaxAttempts; attempt++) {
-            var suits = FullDeck().GroupBy(card => card.Color).ToDictionary(group => group.Key, group => Shuffle([.. group], random));
+            var suits = DealGenerator.FullDeck().GroupBy(card => card.Color).ToDictionary(group => group.Key, group => Shuffle([.. group], random));
             var lengths = PickShape(shapes, random);
 
             // Each suit is already shuffled, so the leading cards of it are a uniformly drawn holding of that length.
@@ -51,20 +50,12 @@ internal static class PracticeDealer {
             var rest = Shuffle([.. SuitOrder.SelectMany((color, index) => suits[color].Skip(lengths[index]))], random);
             var others = Enum.GetValues<PlayerPosition>().Where(position => position != targetSeat).ToArray();
 
-            var deal = Split(rest, others);
+            var deal = DealGenerator.Split(rest, others);
             deal[targetSeat] = hand;
             return deal;
         }
 
         return null;
-    }
-
-
-    /// <summary>Hands out thirteen cards to each seat in turn, in the order the seats are given.</summary>
-    private static Dictionary<PlayerPosition, Hand> Split(List<Card> deck, PlayerPosition[] seats) {
-        return seats
-            .Select((position, index) => (position, hand: new Hand(deck.Skip(index * 13).Take(13))))
-            .ToDictionary(entry => entry.position, entry => entry.hand);
     }
 
 
@@ -93,7 +84,7 @@ internal static class PracticeDealer {
     }
 
 
-    private static int[] PickShape(List<(int[] Lengths, double Weight)> shapes, Random random) {
+    private static int[] PickShape(List<(int[] Lengths, double Weight)> shapes, DealRandom random) {
         var target = random.NextDouble() * shapes.Sum(shape => shape.Weight);
 
         foreach (var shape in shapes) {
@@ -128,18 +119,8 @@ internal static class PracticeDealer {
     }
 
 
-    private static List<Card> FullDeck() {
-        return [.. from color in Enum.GetValues<CardColor>() from value in Enum.GetValues<CardValue>() select new Card(value, color)];
-    }
-
-
-    /// <summary>Fisher-Yates, so every permutation is equally likely.</summary>
-    private static List<Card> Shuffle(List<Card> cards, Random random) {
-        for (var i = cards.Count - 1; i > 0; i--) {
-            var j = random.Next(i + 1);
-            (cards[i], cards[j]) = (cards[j], cards[i]);
-        }
-
+    private static List<Card> Shuffle(List<Card> cards, DealRandom random) {
+        random.Shuffle(cards);
         return cards;
     }
 }

@@ -14,8 +14,6 @@ public class BidEngine {
 
     public BiddingSystem BiddingSystem { get; private set; }
 
-    public DoubleDummySolver Solver { get; private set; }
-
     public PlayerPosition Position { get; private set; }
 
     public PlayerPosition LeftOpponentPosition => Position.GetLeftOpponent();
@@ -44,16 +42,13 @@ public class BidEngine {
         Position = position;
         Goal = BiddingGoal.None;
         DealNumber = dealNumber;
-        Solver = new DoubleDummySolver(new DoubleDummyOptions {
-
-        });
     }
 
 
     public Bid Get() {
         var selectedBidNode = SelectOptimalBid();
         if (selectedBidNode?.IsBidLegal(Auction) == false) {
-            throw new Exception("Nielegalna odzywka ma zostać zgłoszona!");
+            throw new InvalidOperationException("The engine selected an illegal bid.");
         }
 
         if (selectedBidNode == null) {

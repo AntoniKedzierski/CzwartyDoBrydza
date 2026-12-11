@@ -82,6 +82,24 @@ public record DoubleDummyAnalysis(
 
 
     /// <summary>
+    /// A contract of the auction, solved: the tricks it takes, how many it goes down and what it scores for the declaring pair.
+    /// </summary>
+    public PlayedContract Played(PlayerPosition declarer, int level, BidColor color, Doubling doubling) {
+        var pair = declarer.GetPair();
+        var tricks = Table.Tricks(declarer, color);
+
+        return new PlayedContract(
+            pair,
+            declarer,
+            level,
+            color,
+            tricks,
+            Math.Max(0, level + 6 - tricks),
+            BridgeScoring.Score(level, color, tricks, IsVulnerable(pair), doubling));
+    }
+
+
+    /// <summary>
     /// The least bad thing that can happen to this pair, which on a good board is the best thing.
     /// </summary>
     /// <remarks>
@@ -281,3 +299,7 @@ public record DoubleDummyAnalysis(
         return candidate.Score != best.Score ? candidate.Score > best.Score : candidate.Level < best.Level;
     }
 }
+
+
+/// <summary>A contract of the auction with its double dummy outcome. <paramref name="Score"/> is from the declaring pair's side.</summary>
+public record PlayedContract(Pair Pair, PlayerPosition Declarer, int Level, BidColor Color, int Tricks, int Down, int Score);

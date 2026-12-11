@@ -1,5 +1,6 @@
 using Model.Bidding;
 using Model.Bidding.AI.Eval;
+using Model.Dealing;
 using Model.Enums;
 using Model.Helpers;
 using Model.Scoring;
@@ -40,7 +41,7 @@ public static class ContractSimulation {
     /// <param name="seed">Ziarno losowania. To samo ziarno i te same warunki dają te same rozdania, niezależnie od liczby wątków.</param>
     /// <returns>Dla każdego kontraktu od 1 do 7, w każdym mianie i z każdej ręki pary - w ilu rozdaniach jest ugrany.</returns>
     public static Dictionary<SimulatedContract, int> Run(DoubleDummySolver solver, HandEvaluation pair, Pair side, Vulnerability vulnerability, int deals, int threads, int? penaltyLimit = null, int seed = 0) {
-        var sampled = Deal(pair, side, deals, new Random(seed));
+        var sampled = Deal(pair, side, deals, new DealRandom(unchecked((uint)seed)));
         var tables = solver.SolveAll(sampled, Math.Max(1, threads));
 
         var vulnerable = vulnerability == Vulnerability.Both || vulnerability == (side == Pair.NorthSouth ? Vulnerability.NorthSouth : Vulnerability.EastWest);
@@ -59,7 +60,7 @@ public static class ContractSimulation {
 
 
     /// <summary>Rozdania, w których para <paramref name="side"/> spełnia warunki <paramref name="pair"/>, wylosowane jednostajnie spośród wszystkich takich rozdań.</summary>
-    public static List<Dictionary<PlayerPosition, Hand>> Deal(HandEvaluation pair, Pair side, int count, Random random) {
+    public static List<Dictionary<PlayerPosition, Hand>> Deal(HandEvaluation pair, Pair side, int count, DealRandom random) {
         var cards = (Card[])Deck.Clone();
         var seats = side.Seats();
         var opponents = side.Opponents().Seats();
@@ -67,7 +68,7 @@ public static class ContractSimulation {
 
         for (var attempt = 0; deals.Count < count; attempt++) {
             if (attempt == MaxAttempts) {
-                throw new InvalidOperationException($"Po {MaxAttempts} tasowaniach znaleziono tylko {deals.Count} z {count} rozdań spełniających warunki pary - warunki są zbyt wąskie albo sprzeczne.");
+                throw new InvalidOperationException($"After {MaxAttempts} shuffles only {deals.Count} of {count} deals met the pair conditions. The conditions are too narrow or contradictory.");
             }
 
             random.Shuffle(cards);

@@ -1,15 +1,14 @@
 using System.Diagnostics;
-using Model;
+using Model.Bidding;
 using Model.Bidding.AI;
 using Model.Bidding.Bids;
 using Model.Enums;
 using Model.Helpers;
-using Cdb.Server.Contracts;
 
-namespace Cdb.Server.Services;
+namespace Model.Dealing;
 
 /// <summary>A deal found for a convention, already turned so that the human seat is the one the exercise is about.</summary>
-internal sealed record ConventionDeal(Dictionary<PlayerPosition, Hand> Hands, PlayerPosition Dealer);
+public sealed record ConventionDeal(Dictionary<PlayerPosition, Hand> Hands, PlayerPosition Dealer);
 
 /// <summary>
 /// Finds a deal on which the bots use a given convention, or make a given defence. Unlike an opening, either can only come up
@@ -22,7 +21,7 @@ internal sealed record ConventionDeal(Dictionary<PlayerPosition, Hand> Hands, Pl
 /// defence, the player after him is given a hand for that defence - which is what makes the rarer ones findable at all. The rest
 /// of the tries are plain random deals, so conventions reached some other way - through a continuation - still turn up.
 /// </remarks>
-internal static class ConventionDealer {
+public static class ConventionDealer {
 
     /// <summary>Upper bound on deals bid out for one request; the time limit below normally ends the search first.</summary>
     private const int MaxAttempts = 20000;
@@ -58,7 +57,7 @@ internal static class ConventionDealer {
     /// given, it has to contain that defence and the target has to come from it on - which makes a defence its own target when it
     /// is practised alone. Null when nothing was found within the limits.
     /// </summary>
-    public static ConventionDeal? Find(BiddingSystem system, HashSet<BidNode> targets, BidNode? opening, BidNode? defence, PracticeRole role, Random random, PlayerPosition seat = PlayerPosition.South) {
+    public static ConventionDeal? Find(BiddingSystem system, HashSet<BidNode> targets, BidNode? opening, BidNode? defence, PracticeRole role, DealRandom random, PlayerPosition seat = PlayerPosition.South) {
         // A chosen opening or defence is dealt for on every try: the search is pointless on a deal that cannot contain it.
         var forced = opening != null || defence != null;
         List<Aim> aims = opening != null ? [new Aim(opening, 0)] : defence != null ? [new Aim(defence, 1)] : AimsFor(system, targets);
@@ -108,7 +107,7 @@ internal static class ConventionDealer {
     /// nobody did - or when the auction did not start with <paramref name="opening"/>, or never had <paramref name="defence"/> in it.
     /// </summary>
     private static PlayerPosition? TargetBidder(BiddingSystem system, IReadOnlyDictionary<PlayerPosition, Hand> hands, PlayerPosition dealer, HashSet<BidNode> targets, BidNode? opening, BidNode? defence) {
-        var replay = TableEngine.Replay(system, hands, dealer, [], [], false, 0);
+        var replay = BotAuction.Run(system, hands, dealer);
         if (replay.Error != null) {
             return null;
         }
@@ -146,12 +145,12 @@ internal static class ConventionDealer {
     /// nothing here.
     /// </summary>
     private static List<Aim> AimsFor(BiddingSystem system, IEnumerable<BidNode> targets) {
-        var openings = TableEngine.OpeningsRoot(system)?.Bids ?? [];
+        var openings = system.OpeningsOrNull()?.Bids ?? [];
         var tops = targets.Select(node => node.GetPath()[0]).Distinct().ToList();
 
         return [
             .. tops.Where(top => openings.Any(opening => ReferenceEquals(opening, top))).Select(top => new Aim(top, 0)),
-            .. tops.Where(top => ReferenceEquals(TableEngine.FindDefence(system, top.NodeId), top)).Select(top => new Aim(top, 1)),
+            .. tops.Where(top => ReferenceEquals(system.FindDefence(top.NodeId), top)).Select(top => new Aim(top, 1)),
         ];
     }
 

@@ -130,7 +130,7 @@ public sealed class DatabaseInitializer : IHostedService {
         foreach (var path in Directory.EnumerateFiles(directory, "*.json")) {
             BiddingSystem? system;
             try {
-                system = await BiddingSystemJson.ReadFileAsync(path, cancellationToken);
+                system = BiddingSystemJson.LoadSystem(await File.ReadAllTextAsync(path, cancellationToken));
             }
             catch (JsonException exception) {
                 // A malformed seed file is a mistake in the repository, not a reason to refuse to start.

@@ -1,14 +1,13 @@
-using Model.Bidding.AI;
 using Model.Bidding.Bids;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 
-namespace Cdb.Server.Services;
+namespace Model.Bidding.AI;
 
 /// <summary>
-/// The one JSON dialect the server uses for a whole bidding system document: seed files, legacy blobs and the client's
-/// import and export all speak it, and it is deliberately identical to what the API itself emits.
+/// The one JSON dialect of a whole bidding system document: seed files, database blobs and the client's import and export all
+/// speak it, and it is deliberately identical to what the API itself emits. Where the text goes is up to the caller.
 /// </summary>
 /// <remarks>
 /// The converter is what makes it identical. <c>BidType</c> and <c>BidColor</c> carry their own string converter attribute, but
@@ -18,38 +17,28 @@ namespace Cdb.Server.Services;
 /// </remarks>
 public static class BiddingSystemJson {
 
-    private static readonly JsonSerializerOptions Options = CreateOptions(writeIndented: false);
+    private static readonly JsonSerializerOptions Compact = CreateOptions(writeIndented: false);
 
     /// <summary>Same dialect, formatted for a file a human will read and a developer will commit.</summary>
-    private static readonly JsonSerializerOptions FileOptions = CreateOptions(writeIndented: true, newLine: "\n");
+    private static readonly JsonSerializerOptions Indented = CreateOptions(writeIndented: true);
 
 
-    public static BiddingSystem? Deserialize(string json) {
-        return JsonSerializer.Deserialize<BiddingSystem>(json, Options);
+    public static BiddingSystem? LoadSystem(string json) {
+        return JsonSerializer.Deserialize<BiddingSystem>(json, Compact);
     }
 
 
-    public static async Task<BiddingSystem?> ReadFileAsync(string path, CancellationToken cancellationToken = default) {
-        await using var stream = File.OpenRead(path);
-        return await JsonSerializer.DeserializeAsync<BiddingSystem>(stream, Options, cancellationToken);
+    public static string DumpSystem(BiddingSystem system, bool indented = false) {
+        // The indented writer follows the host platform, so without this the same export would differ between Windows and Linux.
+        return indented ? JsonSerializer.Serialize(system, Indented).ReplaceLineEndings("\n") : JsonSerializer.Serialize(system, Compact);
     }
 
 
-    public static Task WriteFileAsync(string path, BiddingSystem system, CancellationToken cancellationToken = default) {
-        return File.WriteAllTextAsync(path, JsonSerializer.Serialize(system, FileOptions), cancellationToken);
-    }
-
-
-    private static JsonSerializerOptions CreateOptions(bool writeIndented, string? newLine = null) {
+    private static JsonSerializerOptions CreateOptions(bool writeIndented) {
         var options = new JsonSerializerOptions(JsonSerializerDefaults.Web) {
             WriteIndented = writeIndented,
             DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
         };
-
-        // The indented writer would otherwise follow the host platform, so the same export would differ between Windows and Linux.
-        if (newLine != null) {
-            options.NewLine = newLine;
-        }
 
         options.Converters.Add(new JsonStringEnumConverter());
         options.TypeInfoResolver = new DefaultJsonTypeInfoResolver {

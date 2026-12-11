@@ -1,17 +1,6 @@
 using Model.Enums;
-using System.Text.Json.Serialization;
 
 namespace Cdb.Server.Contracts;
-
-/// <summary>
-/// Which side of the practised sequence the human sits on. The other side of it is played by the partner bot. When a convention
-/// is practised, <see cref="Opener"/> is the one who bids it and <see cref="Responder"/> the partner who has to answer it.
-/// </summary>
-[JsonConverter(typeof(JsonStringEnumConverter<PracticeRole>))]
-public enum PracticeRole {
-    Opener,
-    Responder
-}
 
 /// <summary>
 /// Starts one practice deal. <paramref name="DealIndex"/> counts deals within a session: it decides who deals (N, E, S, W in turn)

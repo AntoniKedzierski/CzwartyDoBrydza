@@ -79,7 +79,7 @@ public sealed class LegacyDatabaseUpgrader {
             var name = reader.GetString(0);
 
             try {
-                var system = BiddingSystemJson.Deserialize(reader.GetString(1));
+                var system = BiddingSystemJson.LoadSystem(reader.GetString(1));
                 if (system == null) {
                     continue;
                 }

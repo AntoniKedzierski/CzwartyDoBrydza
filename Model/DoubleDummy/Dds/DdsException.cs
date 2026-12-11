@@ -7,7 +7,7 @@ public class DdsException : Exception {
     public int Code { get; }
 
 
-    public DdsException(int code) : base($"Solver DDS zwrócił błąd {code}: {DdsNative.DescribeError(code)}") {
+    public DdsException(int code) : base($"DDS returned error {code}: {DdsNative.DescribeError(code)}") {
         Code = code;
     }
 }
