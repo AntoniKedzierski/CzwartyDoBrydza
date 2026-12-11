@@ -181,4 +181,4 @@ Regresy wzięły się z trzech nawyków. Każdy ma tu swoje lekarstwo:
 Lista kontrolna: rozmiary przycisków w każdym zmienionym układzie · ikonki · wyrównanie pozycji dropdownów · jeden akcent
 na widok · pasek w jednej linijce · jedna czcionka w popupie · `tsc -b`, `eslint`, `vite build`.
 
-Skill **`ui-ux-pro-max`** obowiązuje. Interfejs testuje użytkownik ręcznie — nie uruchamiaj przeglądarki.
+Interfejs testuje użytkownik ręcznie — nie uruchamiaj przeglądarki.

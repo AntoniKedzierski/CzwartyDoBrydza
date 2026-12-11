@@ -377,3 +377,6 @@ FodyWeavers.xsd
 /.*/
 !/.claude/
 !/.github/
+
+# Visual Studio language service cache.
+*.lscache

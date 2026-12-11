@@ -1,5 +1,6 @@
 using Model.Bidding.AI.Eval;
 using Model.Bidding.Bids;
+using Model.DoubleDummy;
 using Model.Enums;
 using Model.Helpers;
 
@@ -12,6 +13,8 @@ public class BidEngine {
     public Auction Auction { get; private set; }
 
     public BiddingSystem BiddingSystem { get; private set; }
+
+    public DoubleDummySolver Solver { get; private set; }
 
     public PlayerPosition Position { get; private set; }
 
@@ -41,6 +44,9 @@ public class BidEngine {
         Position = position;
         Goal = BiddingGoal.None;
         DealNumber = dealNumber;
+        Solver = new DoubleDummySolver(new DoubleDummyOptions {
+
+        });
     }
 
 
