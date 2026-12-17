@@ -51,19 +51,21 @@ export function MenuPopup({ label, icon, actions, size = 'normal', align = 'star
 }
 
 /** Jeden wiersz listy: znak, słowo i ta sama wysokość wszędzie. Wyrównanie do lewej pochodzi z `.ui-row`. */
-export function MenuRow({ icon: Glyph, onClick, disabled = false, title, leave = false, size, children }: {
+export function MenuRow({ icon: Glyph, onClick, disabled = false, title, leave = false, selected, size, children }: {
   icon?: ComponentType<{ className?: string }>;
   onClick: () => void;
   disabled?: boolean;
   title?: string;
   leave?: boolean;
+  /** Wiersz listy, z której wybiera się jedną pozycję do edycji - wybrana jest wciśnięta. */
+  selected?: boolean;
   size?: ControlSize;
   children: ReactNode;
 }) {
   const classes = ['ui-row', size === undefined || size === 'normal' ? '' : size, leave ? 'leave' : ''];
 
   return (
-    <button type="button" className={classes.filter((name) => name !== '').join(' ')} disabled={disabled} title={title} onClick={onClick}>
+    <button type="button" className={classes.filter((name) => name !== '').join(' ')} disabled={disabled} title={title} aria-pressed={selected} onClick={onClick}>
       {Glyph === undefined ? null : <Glyph />}
       <span className="ui-row-grow">{children}</span>
     </button>

@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Options;
+using Model.Bidding.AI;
 using Cdb.Server.Configuration;
 using Cdb.Server.Contracts;
 
@@ -31,7 +32,7 @@ public sealed class SeedExporter : ISeedExporter {
 
         foreach (var seed in seeds) {
             var fileName = SeedFiles.FileNameFor(seed.SystemName);
-            await BiddingSystemJson.WriteFileAsync(Path.Combine(directory, fileName), seed, cancellationToken);
+            await File.WriteAllTextAsync(Path.Combine(directory, fileName), BiddingSystemJson.DumpSystem(seed, indented: true), cancellationToken);
             written.Add(fileName);
         }
 

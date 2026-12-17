@@ -14,6 +14,7 @@
  * scrolls. Named per view, so every page without a bar keeps the ordinary document scroll.
  */
 .app-shell:has(> .bidding-browser),
+.app-shell:has(> .generator-view),
 .app-shell:has(> .simulation),
 .app-shell:has(> .practice),
 .app-shell:has(> .deal-analyzer),

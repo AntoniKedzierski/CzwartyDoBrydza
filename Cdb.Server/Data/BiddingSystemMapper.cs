@@ -2,6 +2,7 @@ using Model;
 using Model.Bidding;
 using Model.Bidding.AI;
 using Model.Bidding.Bids;
+using Model.Bidding.Generator;
 using System.Text.Json;
 
 namespace Cdb.Server.Data;
@@ -26,7 +27,7 @@ public static class BiddingSystemMapper {
     /// Every node of a root carries that root's id, so the loaded collections are flat and the nesting is restored from <see cref="BidNodeRecord.ParentId"/>.
     /// </summary>
     public static BiddingSystem ToDomain(BiddingSystemRecord record) {
-        var system = new BiddingSystem { SystemName = record.Name };
+        var system = new BiddingSystem { SystemName = record.Name, Generator = DeserializeGenerator(record.GeneratorJson) };
 
         foreach (var rootRecord in record.Roots.OrderBy(root => root.SortOrder)) {
             var childrenByParent = rootRecord.Bids.Where(bid => bid.ParentId != null).GroupBy(bid => bid.ParentId!.Value).ToDictionary(group => group.Key, group => group.ToList());
@@ -103,6 +104,7 @@ public static class BiddingSystemMapper {
                 AutomaticResponse = record.AutomaticResponse,
                 GoToOpenings = record.GoToOpenings,
                 IsPreferred = record.IsPreferred,
+                Priority = record.Priority,
                 Alert = record.Alert,
                 IsDisabled = record.IsDisabled,
                 ContinuationNodeId = record.ContinuationNodeId,
@@ -171,6 +173,7 @@ public static class BiddingSystemMapper {
                 AutomaticResponse = node.AutomaticResponse,
                 GoToOpenings = node.GoToOpenings,
                 IsPreferred = node.IsPreferred,
+                Priority = node.Priority,
                 Alert = node.Alert,
                 IsDisabled = node.IsDisabled,
                 ContinuationNodeId = node.ContinuationNodeId,
@@ -206,6 +209,16 @@ public static class BiddingSystemMapper {
 
     private static Dictionary<Card, bool>? DeserializeFigures(string? json) {
         return json == null ? null : JsonSerializer.Deserialize<Dictionary<Card, bool>>(json, FiguresJsonOptions);
+    }
+
+
+    public static string? SerializeGenerator(List<SystemRule>? rules) {
+        return rules == null ? null : JsonSerializer.Serialize(rules, InterjectionsJsonOptions);
+    }
+
+
+    private static List<SystemRule>? DeserializeGenerator(string? json) {
+        return json == null ? null : JsonSerializer.Deserialize<List<SystemRule>>(json, InterjectionsJsonOptions);
     }
 
 

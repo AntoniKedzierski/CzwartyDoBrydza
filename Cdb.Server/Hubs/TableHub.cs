@@ -1,3 +1,4 @@
+using Model.Dealing;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 using Model.Enums;
@@ -107,7 +108,7 @@ public class TableHub : Hub {
         }
 
         var system = operation.Value!;
-        var opening = TableEngine.FindOpening(system, settings.OpeningNodeId);
+        var opening = system.FindOpening(settings.OpeningNodeId);
 
         if (settings.OpeningNodeId != null && opening == null) {
             throw new HubException("Nie znaleziono ćwiczonego otwarcia w tym systemie.");
@@ -117,7 +118,7 @@ public class TableHub : Hub {
             throw new HubException("Nie znaleziono ćwiczonej konwencji w tym systemie.");
         }
 
-        var defence = TableEngine.FindDefence(system, settings.DefenceNodeId);
+        var defence = system.FindDefence(settings.DefenceNodeId);
         if (settings.DefenceNodeId != null && defence == null) {
             throw new HubException("Nie znaleziono ćwiczonej obrony w tym systemie.");
         }

@@ -10,25 +10,17 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="Bidding\AI\LateBiddingStrategies\**" />
-    <Compile Remove="Bidding\AI\MiddleBiddingStrategies\**" />
-    <Compile Remove="Bidding\AI\OpeningStrategies\**" />
-    <EmbeddedResource Remove="Bidding\AI\LateBiddingStrategies\**" />
-    <EmbeddedResource Remove="Bidding\AI\MiddleBiddingStrategies\**" />
-    <EmbeddedResource Remove="Bidding\AI\OpeningStrategies\**" />
-    <None Remove="Bidding\AI\LateBiddingStrategies\**" />
-    <None Remove="Bidding\AI\MiddleBiddingStrategies\**" />
-    <None Remove="Bidding\AI\OpeningStrategies\**" />
-  </ItemGroup>
-
-  <ItemGroup>
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
   </ItemGroup>
 
+  <!-- The double dummy solver is a native library built out of https://github.com/dds-bridge/dds - see Cdb.DoubleDummySolver\solver-libs\README.md for how
+       to produce it. Both platforms are copied straight into the output folder rather than under runtimes\<rid>\native, because
+       nothing writes these into deps.json: the default probing only finds a native library next to the application itself.
+       Every file is optional. A working copy without them builds and runs exactly as before, with the analysis endpoint
+       reporting itself unavailable, which is also what a developer who never touches that feature should get. -->
   <ItemGroup>
-    <None Update="Bidding\Systems\Natural.json">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
+    <None Include="..\Cdb.DoubleDummySolver\solver-libs\win-x64\dds.dll" Link="dds.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Condition="Exists('..\Cdb.DoubleDummySolver\solver-libs\win-x64\dds.dll')" />
+    <None Include="..\Cdb.DoubleDummySolver\solver-libs\linux-x64\libdds.so" Link="libdds.so" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Condition="Exists('..\Cdb.DoubleDummySolver\solver-libs\linux-x64\libdds.so')" />
   </ItemGroup>
 
 </Project>

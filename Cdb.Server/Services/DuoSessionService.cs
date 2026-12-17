@@ -69,7 +69,7 @@ public class DuoSessionService : IDuoSessionService {
             _invitations.TryRemove(stale.Invitation.Id, out _);
         }
 
-        var defenceLabel = DuoSession.DescribeDefence(TableEngine.FindDefence(system, settings.DefenceNodeId));
+        var defenceLabel = DuoSession.DescribeDefence(system.FindDefence(settings.DefenceNodeId));
         var invitation = new DuoInvitation(Guid.NewGuid(), fromId, fromName, toId, toName, systemName, openingLabel, settings, defenceLabel);
         _invitations[invitation.Id] = new DuoOffer(invitation, system);
 

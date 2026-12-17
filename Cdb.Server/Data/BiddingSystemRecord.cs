@@ -42,5 +42,8 @@ public class BiddingSystemRecord {
 
     public DateTimeOffset ModifiedUtc { get; set; } = DateTimeOffset.UtcNow;
 
+    /// <summary>Reguły generatora, z których drzewo zostało wygenerowane, albo null dla systemu pisanego ręcznie.</summary>
+    public string? GeneratorJson { get; set; }
+
     public List<BiddingRootRecord> Roots { get; set; } = [];
 }

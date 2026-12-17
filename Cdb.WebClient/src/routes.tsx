@@ -2,6 +2,7 @@ import type { RouteObject } from 'react-router-dom';
 import { RequireAuth } from '@/auth/RequireAuth';
 import { AppLayout } from '@/components/AppLayout';
 import { BiddingBrowserPage } from '@/features/biddingBrowser/pages/BiddingBrowserPage';
+import { GeneratorPage } from '@/features/biddingBrowser/pages/GeneratorPage';
 import { ManageSystemsPage } from '@/features/biddingBrowser/pages/ManageSystemsPage';
 import { DealAnalyzerPage } from '@/features/dealAnalyzer/pages/DealAnalyzerPage';
 import { analyzerRoute } from '@/features/dealAnalyzer/route';
@@ -36,6 +37,7 @@ export const routes: RouteObject[] = [
       { path: '/account/deals/shared', element: <SharedDealsPage /> },
       { path: '/tools/bidding-browser', element: <BiddingBrowserPage /> },
       { path: '/tools/bidding-browser/systems', element: <ManageSystemsPage /> },
+      { path: '/tools/bidding-browser/generator', element: <GeneratorPage /> },
       { path: '/tools/simulation', element: <SimulationPage /> },
       { path: '/tools/practice', element: <PracticePage /> },
       { path: duoRoute, element: <DuoPracticePage /> },

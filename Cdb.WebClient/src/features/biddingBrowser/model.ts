@@ -43,12 +43,16 @@ export function createBidNode(color: BidColor | undefined, value: number | strin
 }
 
 /** Identity used to address a single bid; `crypto.randomUUID` is unavailable over plain HTTP, hence the fallback. */
-function newNodeId(): string {
+export function newNodeId(): string {
   return typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : `${Date.now().toString(16)}-${Math.random().toString(16).slice(2)}`;
 }
 
 export function normalizeSystem(system: BiddingSystem): EditableSystem {
-  return { systemName: system.systemName ?? 'NewSystem', roots: (system.roots ?? []).map((root) => ({ ...root, bids: groupInterjected((root.bids ?? []).map(normalizeNode)) })) };
+  return {
+    systemName: system.systemName ?? 'NewSystem',
+    roots: (system.roots ?? []).map((root) => ({ ...root, bids: groupInterjected((root.bids ?? []).map(normalizeNode)) })),
+    generator: system.generator ?? null,
+  };
 }
 
 function normalizeNode(node: BidNode): EditableBidNode {

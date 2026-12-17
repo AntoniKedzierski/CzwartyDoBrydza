@@ -63,6 +63,9 @@ public class BidNode : InterruptedBid, IEquatable<BidNode>, IEqualityComparer<Bi
 
     public bool IsPreferred { get; set; }
 
+    /// <summary>Kolejność wyboru spośród pasujących odzywek: 0 przed wszystkim, wyższa liczba później.</summary>
+    public int Priority { get; set; }
+
     /// <summary>
     /// Dotyczy wysoce sztucznych odzywek, wymagających alertu ze strony partnera.
     /// </summary>
@@ -159,7 +162,22 @@ public class BidNode : InterruptedBid, IEquatable<BidNode>, IEqualityComparer<Bi
 
 
     public bool Matches(Hand hand) {
-        return hand.Matches(PointsRange, SpadesCardRange, HeartsCardRange, DiamondsCardRange, ClubsCardRange, Aces, Kings, Figures);
+        return hand.Matches(PointsRange, SpadesCardRange, HeartsCardRange, DiamondsCardRange, ClubsCardRange, Aces, Kings, Figures)
+            && HasStops(hand, CardColor.Spades, SpadesStops)
+            && HasStops(hand, CardColor.Hearts, HeartsStops)
+            && HasStops(hand, CardColor.Diamonds, DiamondsStops)
+            && HasStops(hand, CardColor.Clubs, ClubsStops);
+    }
+
+
+    /// <summary>Zero oznacza brak zatrzymania w kolorze, każda inna wartość - co najmniej tyle zatrzymań.</summary>
+    private static bool HasStops(Hand hand, CardColor color, decimal? stops) {
+        if (stops == null) {
+            return true;
+        }
+
+        var count = (decimal)hand.StopCount(color);
+        return stops == 0 ? count == 0 : count >= stops;
     }
 
 

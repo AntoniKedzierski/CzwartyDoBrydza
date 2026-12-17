@@ -184,6 +184,17 @@ export function BidEditorPanel({ node, rootName, focusConditionKey, inherited, a
               onChange={(event) => onChange({ slamConventionIndex: event.target.value === '' ? null : Number(event.target.value) })}
             />
           </label>
+
+          <label className="field">
+            <span>Priorytet</span>
+            <input
+              type="number"
+              min={0}
+              value={toNumber(node.priority) ?? 0}
+              title="Kolejność wyboru spośród pasujących odzywek: 0 przed wszystkim, wyższa liczba później."
+              onChange={(event) => onChange({ priority: event.target.value === '' ? 0 : Number(event.target.value) })}
+            />
+          </label>
         </div>
 
         <label>Przejście</label>
@@ -237,7 +248,7 @@ export function BidEditorPanel({ node, rootName, focusConditionKey, inherited, a
         <label>Rozkład kolorów</label>
         <input value={node.colorDistribution ?? ''} onChange={(event) => onChange({ colorDistribution: event.target.value })} />
 
-        <label className="section" title="As (1), drugi król (1), trzecia dama (1). Król singiel (0.5), druga dama (0.5).">Liczba zatrzymań</label>
+        <label className="section" title="As (1), drugi król (1), trzecia dama (1). Król singiel (0.5), druga dama (0.5). Zero oznacza brak zatrzymania.">Liczba zatrzymań</label>
         <div className="grid-4">
           {stopsFields.map(({ field, label }) => (
             <div key={field}>

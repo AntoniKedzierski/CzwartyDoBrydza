@@ -71,6 +71,13 @@ export type DuoSettings = Schemas['DuoSettings'];
 export type DuoInvitation = Schemas['DuoInvitation'];
 export type DuoSeat = Schemas['DuoSeat'];
 export type DuoTableState = Schemas['DuoTableState'];
+export type SystemRule = Schemas['SystemRule'];
+export type RuleBid = Schemas['RuleBid'];
+export type RuleBidKind = Schemas['RuleBidKind'];
+export type RuleSection = Schemas['RuleSection'];
+export type SuitSet = Schemas['SuitSet'];
+export type GeneratorConflict = Schemas['GeneratorConflict'];
+export type GenerateSystemResponse = Schemas['GenerateSystemResponse'];
 
 export const bidColors: readonly BidColor[] = ['NoColor', 'Clubs', 'Diamonds', 'Hearts', 'Spades', 'NoTrump'];
 

@@ -876,6 +876,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/bidding-systems/generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["GenerateSystemRequest"];
+                    "text/json": components["schemas"]["GenerateSystemRequest"];
+                    "application/*+json": components["schemas"]["GenerateSystemRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GenerateSystemResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/duo/invitations": {
         parameters: {
             query?: never;
@@ -1954,6 +1995,7 @@ export interface components {
         BiddingSystem: {
             systemName?: string;
             roots?: components["schemas"]["Root"][];
+            generator?: null | components["schemas"]["SystemRule"][];
         };
         BiddingSystemSummary: {
             /** Format: uuid */
@@ -2005,6 +2047,8 @@ export interface components {
             automaticResponse?: boolean;
             goToOpenings?: boolean;
             isPreferred?: boolean;
+            /** Format: int32 */
+            priority?: number | string;
             alert?: boolean;
             isDisabled?: boolean;
             interjections?: components["schemas"]["Bid"][];
@@ -2217,6 +2261,19 @@ export interface components {
             incoming: components["schemas"]["FriendSummary"][];
             outgoing: components["schemas"]["FriendSummary"][];
         };
+        GenerateSystemRequest: {
+            system: components["schemas"]["BiddingSystem"];
+            rules: components["schemas"]["SystemRule"][];
+        };
+        GenerateSystemResponse: {
+            system: components["schemas"]["BiddingSystem"];
+            conflicts: components["schemas"]["GeneratorConflict"][];
+        };
+        GeneratorConflict: {
+            /** Format: uuid */
+            nodeId: string;
+            path: string;
+        };
         InviteFriendRequest: {
             username: string;
         };
@@ -2356,6 +2413,17 @@ export interface components {
             name?: null | string;
             bids?: components["schemas"]["BidNode"][];
         };
+        RuleBid: {
+            kind?: components["schemas"]["RuleBidKind"];
+            /** Format: int32 */
+            level?: null | number | string;
+            suits?: components["schemas"]["SuitSet"];
+            jump?: boolean;
+        };
+        /** @enum {unknown} */
+        RuleBidKind: "Suit" | "NoTrump" | "Raise" | "Double" | "Redouble";
+        /** @enum {unknown} */
+        RuleSection: "Opening" | "Response" | "Defence" | "InterjectedResponse";
         SavedDeal: {
             summary: components["schemas"]["SavedDealSummary"];
             deal: components["schemas"]["SimulationDealResult"];
@@ -2502,6 +2570,32 @@ export interface components {
             failedCount: number | string;
             deals: components["schemas"]["SimulationDealResult"][];
             seed?: null | string;
+        };
+        /** @enum {unknown} */
+        SuitSet: "Any" | "Majors" | "Minors" | "Clubs" | "Diamonds" | "Hearts" | "Spades";
+        SystemRule: {
+            /** Format: uuid */
+            ruleId?: string;
+            section?: components["schemas"]["RuleSection"];
+            /** Format: int32 */
+            priority?: number | string;
+            after?: null | components["schemas"]["RuleBid"];
+            afterDefence?: boolean;
+            interjection?: null | components["schemas"]["RuleBid"];
+            bid?: components["schemas"]["RuleBid"];
+            pointsRange?: null | components["schemas"]["NumberRange"];
+            bidSuitRange?: null | components["schemas"]["NumberRange"];
+            partnerSuitRange?: null | components["schemas"]["NumberRange"];
+            opponentSuitRange?: null | components["schemas"]["NumberRange"];
+            otherSuitsRange?: null | components["schemas"]["NumberRange"];
+            /** Format: double */
+            opponentStops?: null | number | string;
+            higherFirst?: boolean;
+            oneRoundForcing?: boolean;
+            gameForcing?: boolean;
+            signOff?: boolean;
+            settlesColor?: boolean;
+            condition?: null | string;
         };
         UpdateProfileRequest: {
             displayName: null | string;

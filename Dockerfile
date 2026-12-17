@@ -14,7 +14,7 @@ COPY Model/Model.csproj Model/
 RUN dotnet restore Cdb.Server/Cdb.Server.csproj -p:SkipSpaBuild=true
 COPY Model/ Model/
 COPY Cdb.Server/ Cdb.Server/
-COPY native/ native/
+COPY Cdb.DoubleDummySolver/solver-libs/ Cdb.DoubleDummySolver/solver-libs/
 COPY --from=client /src/dist/ Cdb.WebClient/dist/
 RUN dotnet publish Cdb.Server/Cdb.Server.csproj -c Release -o /app --no-restore -p:SkipSpaBuild=true
 

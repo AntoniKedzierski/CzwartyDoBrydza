@@ -1,5 +1,5 @@
 import { getJson, postJson, putJson, remove } from './client';
-import type { BiddingSystem, BiddingSystemSummary, ValidationIssue } from './models';
+import type { BiddingSystem, BiddingSystemSummary, GenerateSystemResponse, SystemRule, ValidationIssue } from './models';
 
 const route = '/bidding-systems';
 
@@ -45,4 +45,9 @@ export function reforkSystem(id: string): Promise<BiddingSystemSummary> {
 
 export function validateBiddingSystem(system: BiddingSystem): Promise<ValidationIssue[]> {
   return postJson<ValidationIssue[]>(`${route}/validate`, system);
+}
+
+/** Builds the tree from rules without saving it; hand made changes survive unless the rules change the same bid. */
+export function generateBiddingSystem(system: BiddingSystem, rules: SystemRule[]): Promise<GenerateSystemResponse> {
+  return postJson<GenerateSystemResponse>(`${route}/generate`, { system, rules });
 }

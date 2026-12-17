@@ -29,34 +29,38 @@ export function ConfigMenu({ systems, systemId, onSystemId, dealCount, onDealCou
   // Nazwa systemu, który będzie licytował, zostaje na pasku na każdej szerokości - to ona mówi, czym będzie ten przebieg.
   return (
     <Popup label={chosen?.name ?? 'Konfiguracja'} icon={SettingsIcon} scroll={false} className={toolbarKeep}>
-      <div className="ui-panel-section">
-        <SystemPicker systems={systems} systemId={systemId} onSystemId={onSystemId} disabled={disabled} />
-      </div>
+      {(close) => (
+        <>
+          <div className="ui-panel-section">
+            <SystemPicker systems={systems} systemId={systemId} onSystemId={(id) => { close(); onSystemId(id); }} disabled={disabled} />
+          </div>
 
-      <div className="ui-panel-section">
-        <label className="ui-field">
-          <span>Liczba rozdań</span>
-          <input
-            type="number"
-            min={1}
-            max={maxDeals}
-            value={dealCount}
-            disabled={disabled}
-            onChange={(event) => onDealCount(clampCount(Number(event.target.value)))}
-          />
-        </label>
+          <div className="ui-panel-section">
+            <label className="ui-field">
+              <span>Liczba rozdań</span>
+              <input
+                type="number"
+                min={1}
+                max={maxDeals}
+                value={dealCount}
+                disabled={disabled}
+                onChange={(event) => onDealCount(clampCount(Number(event.target.value)))}
+              />
+            </label>
 
-        <label className="ui-field">
-          <span>Ziarno</span>
-          <input
-            type="text"
-            value={seed}
-            placeholder="Losowe…"
-            disabled={disabled}
-            onChange={(event) => onSeed(event.target.value)}
-          />
-        </label>
-      </div>
+            <label className="ui-field">
+              <span>Ziarno</span>
+              <input
+                type="text"
+                value={seed}
+                placeholder="Losowe…"
+                disabled={disabled}
+                onChange={(event) => onSeed(event.target.value)}
+              />
+            </label>
+          </div>
+        </>
+      )}
     </Popup>
   );
 }

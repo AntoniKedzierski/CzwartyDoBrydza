@@ -1,4 +1,3 @@
-using Azure.Identity;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
@@ -8,11 +7,11 @@ using Microsoft.Extensions.Configuration.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Cdb.Server.Configuration;
+using Model.DoubleDummy;
 using Cdb.Server.Data;
 using Cdb.Server.Filters;
 using Cdb.Server.Hubs;
 using Cdb.Server.Services;
-using Cdb.Server.Services.Dds;
 
 namespace Cdb.Server;
 
@@ -32,7 +31,10 @@ public partial class Program {
         });
 
         AddBuildConfigurationSettings(builder);
-        AddKeyVaultSecrets(builder);
+
+        // Secrets arrive as files in /run/secrets (ConnectionStrings__Default and the like), so they have to be in place before
+        // anything below reads the configuration.
+        builder.Configuration.AddKeyPerFile("/run/secrets", optional: true);
 
         var database = builder.Configuration.GetSection(DatabaseOptions.SectionName).Get<DatabaseOptions>() ?? new DatabaseOptions();
         var seed = builder.Configuration.GetSection(SeedOptions.SectionName).Get<SeedOptions>() ?? new SeedOptions();
@@ -45,10 +47,12 @@ public partial class Program {
             builder.Services.AddDbContext<DatabaseContext>(options => options.UseSqlite(DatabaseOptions.InMemoryConnectionString));
         }
         else {
+            var defaultConnection = builder.Configuration.GetConnectionString("Default");
             // Resolved lazily: build-time OpenAPI generation builds the host without a database.
             // No EnableRetryOnFailure: BiddingSystemStore opens its own transactions, which a retrying strategy refuses.
             builder.Services.AddDbContext<DatabaseContext>(options => options
-                .UseNpgsql(builder.Configuration.GetConnectionString("Default") ?? throw new InvalidOperationException("Connection string 'Default' is not configured.")));
+                .UseNpgsql(defaultConnection ?? throw new InvalidOperationException("Connection string 'Default' is not configured."))
+            );
         }
 
         builder.Services.Configure<SeedOptions>(builder.Configuration.GetSection(SeedOptions.SectionName));
@@ -80,7 +84,7 @@ public partial class Program {
 
         // Holds the pool of native solvers and the cache of tables it has already worked out, so it has to outlive a request.
         // It loads nothing until the first deal is actually sent to it.
-        builder.Services.AddSingleton<IDoubleDummySolver, DoubleDummySolver>();
+        builder.Services.AddSingleton<IDoubleDummySolver, DoubleDummyService>();
 
         builder.Services.AddScoped<IFriendService, FriendService>();
 
@@ -145,7 +149,7 @@ public partial class Program {
 
         // Caddy terminates TLS and forwards plain HTTP; without X-Forwarded-Proto UseHttpsRedirection would loop.
         builder.Services.Configure<ForwardedHeadersOptions>(options => {
-            options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+            options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedHost;
 
             // Caddy's container address is not fixed. The app is reachable only through the Docker network.
             options.KnownIPNetworks.Clear();
@@ -193,24 +197,5 @@ public partial class Program {
         var sources = builder.Configuration.Sources;
         var index = sources.ToList().FindLastIndex(source => source is JsonConfigurationSource { Path: { } path } && path.StartsWith("appsettings"));
         sources.Insert(index + 1, new JsonConfigurationSource { Path = $"appsettings.{BuildInfo.Configuration}.json", Optional = true, ReloadOnChange = true });
-    }
-
-
-    // Signs in with the VM's managed identity and reads only the secrets named {KeyVault:AppName}--...
-    private static void AddKeyVaultSecrets(WebApplicationBuilder builder) {
-        var vault = builder.Configuration["KeyVault:Name"];
-        if (string.IsNullOrWhiteSpace(vault)) {
-            return;
-        }
-
-        var app = builder.Configuration["KeyVault:AppName"];
-        if (string.IsNullOrWhiteSpace(app)) {
-            throw new InvalidOperationException("KeyVault:AppName is not configured.");
-        }
-
-        builder.Configuration.AddAzureKeyVault(
-            new Uri($"https://{vault}.vault.azure.net/"),
-            new ManagedIdentityCredential(ManagedIdentityId.SystemAssigned),
-            new AppPrefixKeyVaultSecretManager(app));
     }
 }

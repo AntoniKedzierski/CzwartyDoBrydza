@@ -1,5 +1,6 @@
 using Model.Bidding.AI.Engine;
 using Model.Bidding.Bids;
+using Model.Bidding.Generator;
 using Model.Enums;
 using Newtonsoft.Json;
 
@@ -13,6 +14,9 @@ public class BiddingSystem {
     public string SystemName { get; set; } = "";
 
     public List<Root> Roots { get; set; } = [];
+
+    /// <summary>Reguły, z których drzewo zostało ostatnio wygenerowane. Puste dla systemu pisanego ręcznie.</summary>
+    public List<SystemRule>? Generator { get; set; }
 
     [JsonConstructor]
     public BiddingSystem() {
@@ -157,11 +161,33 @@ public class BiddingSystem {
 
 
     public Root Openings() {
-        return Roots.FirstOrDefault(e => e.Name == OpeningsRootName) ?? throw new Exception("Nie znaleziono otwarć.");
+        return OpeningsOrNull() ?? throw new InvalidOperationException("The bidding system has no openings root.");
+    }
+
+
+    public Root? OpeningsOrNull() {
+        return Roots.FirstOrDefault(e => e.Name == OpeningsRootName);
     }
 
 
     public Root? Defences() {
         return Roots.FirstOrDefault(e => e.Name == DefencesRootName);
+    }
+
+
+    public BidNode? FindOpening(Guid? nodeId) {
+        return nodeId == null ? null : OpeningsOrNull()?.Bids.FirstOrDefault(node => node.NodeId == nodeId.Value);
+    }
+
+
+    /// <summary>
+    /// A defence that can be practised: a bid of the defences root the engine actually makes, i.e. a switched-on one that names
+    /// the opponents' bids it answers. A bid there without them is never picked - the engine chooses a defence by the bid that was
+    /// just made - and one sending the player to the openings is an opening, not a defence. The client lists by the same rule.
+    /// </summary>
+    public BidNode? FindDefence(Guid? nodeId) {
+        return nodeId == null
+            ? null
+            : Defences()?.Bids.FirstOrDefault(node => node.NodeId == nodeId.Value && !node.IsDisabled && !node.GoToOpenings && node.HasInterjections);
     }
 }

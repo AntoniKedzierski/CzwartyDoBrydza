@@ -809,6 +809,45 @@
         }
       }
     },
+    "/api/bidding-systems/generate": {
+      "post": {
+        "tags": [
+          "BiddingSystems"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateSystemRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateSystemRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateSystemRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerateSystemResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/duo/invitations": {
       "get": {
         "tags": [
@@ -1949,6 +1988,15 @@
             "items": {
               "$ref": "#/components/schemas/Root"
             }
+          },
+          "generator": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/SystemRule"
+            }
           }
         }
       },
@@ -2178,6 +2226,14 @@
           },
           "isPreferred": {
             "type": "boolean"
+          },
+          "priority": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           },
           "alert": {
             "type": "boolean"
@@ -3153,6 +3209,58 @@
           }
         }
       },
+      "GenerateSystemRequest": {
+        "required": [
+          "system",
+          "rules"
+        ],
+        "type": "object",
+        "properties": {
+          "system": {
+            "$ref": "#/components/schemas/BiddingSystem"
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SystemRule"
+            }
+          }
+        }
+      },
+      "GenerateSystemResponse": {
+        "required": [
+          "system",
+          "conflicts"
+        ],
+        "type": "object",
+        "properties": {
+          "system": {
+            "$ref": "#/components/schemas/BiddingSystem"
+          },
+          "conflicts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GeneratorConflict"
+            }
+          }
+        }
+      },
+      "GeneratorConflict": {
+        "required": [
+          "nodeId",
+          "path"
+        ],
+        "type": "object",
+        "properties": {
+          "nodeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "path": {
+            "type": "string"
+          }
+        }
+      },
       "InviteFriendRequest": {
         "required": [
           "username"
@@ -3761,6 +3869,46 @@
             }
           }
         }
+      },
+      "RuleBid": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/RuleBidKind"
+          },
+          "level": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "suits": {
+            "$ref": "#/components/schemas/SuitSet"
+          },
+          "jump": {
+            "type": "boolean"
+          }
+        }
+      },
+      "RuleBidKind": {
+        "enum": [
+          "Suit",
+          "NoTrump",
+          "Raise",
+          "Double",
+          "Redouble"
+        ]
+      },
+      "RuleSection": {
+        "enum": [
+          "Opening",
+          "Response",
+          "Defence",
+          "InterjectedResponse"
+        ]
       },
       "SavedDeal": {
         "required": [
@@ -4412,6 +4560,143 @@
             }
           },
           "seed": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SuitSet": {
+        "enum": [
+          "Any",
+          "Majors",
+          "Minors",
+          "Clubs",
+          "Diamonds",
+          "Hearts",
+          "Spades"
+        ]
+      },
+      "SystemRule": {
+        "type": "object",
+        "properties": {
+          "ruleId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "section": {
+            "$ref": "#/components/schemas/RuleSection"
+          },
+          "priority": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "after": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/RuleBid"
+              }
+            ]
+          },
+          "afterDefence": {
+            "type": "boolean"
+          },
+          "interjection": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/RuleBid"
+              }
+            ]
+          },
+          "bid": {
+            "$ref": "#/components/schemas/RuleBid"
+          },
+          "pointsRange": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/NumberRange"
+              }
+            ]
+          },
+          "bidSuitRange": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/NumberRange"
+              }
+            ]
+          },
+          "partnerSuitRange": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/NumberRange"
+              }
+            ]
+          },
+          "opponentSuitRange": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/NumberRange"
+              }
+            ]
+          },
+          "otherSuitsRange": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/NumberRange"
+              }
+            ]
+          },
+          "opponentStops": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "higherFirst": {
+            "type": "boolean"
+          },
+          "oneRoundForcing": {
+            "type": "boolean"
+          },
+          "gameForcing": {
+            "type": "boolean"
+          },
+          "signOff": {
+            "type": "boolean"
+          },
+          "settlesColor": {
+            "type": "boolean"
+          },
+          "condition": {
             "type": [
               "null",
               "string"

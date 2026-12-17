@@ -1,11 +1,12 @@
 using Model.Bidding.AI.Eval;
 using Model.Bidding.Bids;
+using Model.DoubleDummy;
 using Model.Enums;
 using Model.Helpers;
 
 namespace Model.Bidding.AI.Engine;
 
-public partial class BidEngine {
+public class BidEngine {
 
     public Hand Hand { get; private set; }
 
@@ -47,7 +48,7 @@ public partial class BidEngine {
     public Bid Get() {
         var selectedBidNode = SelectOptimalBid();
         if (selectedBidNode?.IsBidLegal(Auction) == false) {
-            throw new Exception("Nielegalna odzywka ma zostać zgłoszona!");
+            throw new InvalidOperationException("The engine selected an illegal bid.");
         }
 
         if (selectedBidNode == null) {
@@ -145,7 +146,8 @@ public partial class BidEngine {
             .Where(e => !e.IsDisabled)
             .Where(e => e.IsBidLegal(Auction))
             .Where(e => e.Matches(hand))
-            .OrderByDescending(e => e.IsPreferred ? 1 : 0)
+            .OrderBy(e => e.Priority)
+            .ThenByDescending(e => e.IsPreferred ? 1 : 0)
             .ThenBy(e => e)
             .FirstOrDefault();
 
@@ -173,7 +175,8 @@ public partial class BidEngine {
             .Where(e => e.AcceptsInterjection(interjection))
             .Where(e => e.IsBidLegal(Auction))
             .Where(e => e.Matches(hand))
-            .OrderByDescending(e => e.IsPreferred ? 1 : 0)
+            .OrderBy(e => e.Priority)
+            .ThenByDescending(e => e.IsPreferred ? 1 : 0)
             .ThenBy(e => e)
             .FirstOrDefault();
 

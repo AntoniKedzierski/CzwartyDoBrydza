@@ -1,4 +1,6 @@
 using Model;
+using Model.Bidding;
+using Model.Dealing;
 using Model.Bidding.AI;
 using Model.Bidding.Bids;
 using Model.Enums;
@@ -84,7 +86,7 @@ public sealed class DuoSession {
         _system = system;
         SystemName = systemName;
         OpeningLabel = openingLabel;
-        DefenceLabel = DescribeDefence(TableEngine.FindDefence(system, settings.DefenceNodeId));
+        DefenceLabel = DescribeDefence(system.FindDefence(settings.DefenceNodeId));
         Settings = settings;
         HostId = hostId;
         GuestId = guestId;
@@ -174,7 +176,7 @@ public sealed class DuoSession {
                 return DuoResult.WrongMoment;
             }
 
-            if (!PracticeRules.IsLegal(replay.Auction, TableEngine.ToBid(bid))) {
+            if (!AuctionRules.IsLegal(replay.Auction, TableEngine.ToBid(bid))) {
                 return DuoResult.IllegalBid;
             }
 
@@ -202,7 +204,7 @@ public sealed class DuoSession {
             }
 
             var advice = replay.Advice;
-            return (DuoResult.Success, advice == null ? new PracticeHint(null, null) : new PracticeHint(TableEngine.Label(advice), advice.Explanation));
+            return (DuoResult.Success, advice == null ? new PracticeHint(null, null) : new PracticeHint(AuctionMapping.Label(advice), advice.Explanation));
         }
     }
 
@@ -285,9 +287,9 @@ public sealed class DuoSession {
     /// reproduces the whole session - including who was the opener in each deal of it.
     /// </remarks>
     internal static DuoDeal? Deal(BiddingSystem system, DuoSettings settings, int index) {
-        var opening = TableEngine.FindOpening(system, settings.OpeningNodeId);
-        var defence = TableEngine.FindDefence(system, settings.DefenceNodeId);
-        var random = TableEngine.RandomFor(settings.Seed, index);
+        var opening = system.FindOpening(settings.OpeningNodeId);
+        var defence = system.FindDefence(settings.DefenceNodeId);
+        var random = DealRandom.ForDeal(settings.Seed, index);
         var opener = Seats[random.Next(Seats.Length)];
 
         // A convention or a defence is found by bidding whole deals out, the way the solo table does it. The drawn seat is the one
@@ -329,8 +331,8 @@ public sealed class DuoSession {
             return null;
         }
 
-        var after = string.Join(", ", node.Interjections.Select(AuctionMapping.Describe));
-        return $"{AuctionMapping.Describe(node)} po {after} · {MeaningOf(node)}";
+        var after = string.Join(", ", node.Interjections.Select(bid => bid.ToString()));
+        return $"{node.ToString()} po {after} · {MeaningOf(node)}";
     }
 
 
@@ -340,7 +342,7 @@ public sealed class DuoSession {
             return null;
         }
 
-        return $"{AuctionMapping.Describe(node)} · {MeaningOf(node)}";
+        return $"{node.ToString()} · {MeaningOf(node)}";
     }
 
 

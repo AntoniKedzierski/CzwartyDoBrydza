@@ -305,7 +305,7 @@ export function DealAnalyzerPage() {
                 hint="Tym systemem licytują boty - i w powtórce, i przy stole. Ten sam system daje tę samą licytację, bo silnik nie zgaduje."
                 value={systemId}
                 options={systems.map((system) => ({ value: system.id, label: system.name }))}
-                onChange={chooseSystem}
+                onChange={(id) => { close(); chooseSystem(id); }}
                 placeholder="Brak zapisanych systemów"
                 disabled={systems.length === 0}
               />

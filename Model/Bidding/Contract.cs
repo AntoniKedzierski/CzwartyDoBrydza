@@ -38,6 +38,29 @@ public class Contract {
     }
 
 
+    /// <summary>The contract as written on a score sheet: <c>4♠ X</c>.</summary>
+    public string Label() {
+        return $"{Value}{Color.ColorMark()}" + (IsDoubled ? " X" : "") + (IsRedoubled ? " XX" : "");
+    }
+
+
+    /// <summary>
+    /// Combined strength of the declaring pair: a no-trump contract is judged on no-trump points, a suit contract on honour
+    /// points plus the length of the pair's trump fit.
+    /// </summary>
+    public (int PairPoints, int? TrumpCount) PairStrength(IReadOnlyDictionary<PlayerPosition, Hand> hands) {
+        var declarer = hands[Player];
+        var dummy = hands[Player.GetPartner()];
+
+        if (Color == BidColor.NoTrump) {
+            return (declarer.PointsNt + dummy.PointsNt, null);
+        }
+
+        var trump = Color.ToCardColor();
+        return (declarer.Points + dummy.Points, declarer.OfColor(trump).Count() + dummy.OfColor(trump).Count());
+    }
+
+
     public override string ToString() {
         if (Passed) {
             return "Passed";

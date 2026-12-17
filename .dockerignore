@@ -3,7 +3,7 @@
 !Cdb.Server/
 !Cdb.WebClient/
 !Model/
-!native/
+!Cdb.DoubleDummySolver/solver-libs/
 
 **/bin/
 **/obj/
@@ -11,3 +11,8 @@
 **/dist/
 **/*.user
 Cdb.Server/LocalDeals/
+.git
+**/.env
+**/.env.*
+**/*.env
+secrets/

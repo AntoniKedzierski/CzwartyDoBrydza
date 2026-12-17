@@ -1,4 +1,5 @@
 using Model;
+using Model.Dealing;
 using Model.DoubleDummy;
 using Model.Enums;
 using Model.Helpers;
@@ -13,30 +14,12 @@ namespace Cdb.Server.Services;
 /// </summary>
 internal static class DoubleDummyMapping {
 
-    private const int HandsInDeal = 4;
-    private const int CardsInHand = 13;
-    private const int CardsInDeck = 52;
-
-
     /// <summary>
     /// Checks that what arrived is a whole deal. The solver would refuse a broken one too, but with an error code from a
     /// C library rather than something worth putting in front of a player.
     /// </summary>
     public static string? Validate(SimulationDealRequest deal) {
-        if (deal.Hands.Count != HandsInDeal || deal.Hands.Select(hand => hand.Position).Distinct().Count() != HandsInDeal) {
-            return "Rozdanie musi zawierać cztery różne ręce.";
-        }
-
-        if (deal.Hands.Any(hand => hand.Cards.Count != CardsInHand)) {
-            return "Każda ręka musi mieć trzynaście kart.";
-        }
-
-        var cards = deal.Hands.SelectMany(hand => hand.Cards).Select(card => (card.Value, card.Color)).ToList();
-        if (cards.Distinct().Count() != CardsInDeck) {
-            return "W rozdaniu powtarzają się karty.";
-        }
-
-        return null;
+        return DealGenerator.Validate([.. deal.Hands.Select(hand => (hand.Position, (IReadOnlyCollection<Card>)[.. hand.Cards.Select(card => new Card(card.Value, card.Color))]))]);
     }
 
 
@@ -67,17 +50,8 @@ internal static class DoubleDummyMapping {
     /// is a much easier number to accept once the two hundred of it that came from going down is named separately.
     /// </summary>
     private static DoubleDummyPlayed Played(DoubleDummyAnalysis analysis, DoubleDummyBid bid) {
-        var pair = bid.Declarer.GetPair();
-        var tricks = analysis.Table.Tricks(bid.Declarer, bid.Color);
-
-        return new DoubleDummyPlayed(
-            pair,
-            bid.Declarer,
-            bid.Level,
-            bid.Color,
-            tricks,
-            Math.Max(0, bid.Level + 6 - tricks),
-            BridgeScoring.Score(bid.Level, bid.Color, tricks, analysis.IsVulnerable(pair), ToDoubling(bid)));
+        var played = analysis.Played(bid.Declarer, bid.Level, bid.Color, ToDoubling(bid));
+        return new DoubleDummyPlayed(played.Pair, played.Declarer, played.Level, played.Color, played.Tricks, played.Down, played.Score);
     }
 
 

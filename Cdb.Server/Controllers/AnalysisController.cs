@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Model.Enums;
 using Cdb.Server.Contracts;
 using Cdb.Server.Services;
-using Cdb.Server.Services.Dds;
+using Model.DoubleDummy.Dds;
 
 namespace Cdb.Server.Controllers;
 

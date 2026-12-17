@@ -373,7 +373,14 @@ FodyWeavers.xsd
 .env
 .env.*
 !.env.example
+
+# Connection strings for running the image locally, mounted as /run/secrets.
+/secrets/
+
 # Tool directories. Kept: .claude and .github.
 /.*/
 !/.claude/
 !/.github/
+
+# Visual Studio language service cache.
+*.lscache

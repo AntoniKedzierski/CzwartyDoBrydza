@@ -1,0 +1,151 @@
+/* Widok generatora: lista reguł i edytor jednej z nich obok, tak jak drzewo i edytor odzywki w edytorze systemu. */
+
+.generator-view {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  animation: view-enter var(--duration-slow) var(--ease-out) both;
+}
+
+.generator-message {
+  margin: 0;
+  padding: var(--space-5);
+  color: var(--text-muted);
+}
+
+.generator-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 520px);
+  gap: var(--splitter-column);
+  flex: 1;
+  min-height: 0;
+  padding: 20px var(--space-5);
+}
+
+/* Każda kolumna przewija się sama, pasek narzędzi zostaje na miejscu. */
+.generator-pane {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 0;
+  overflow: auto;
+  padding: var(--space-4);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.generator-intro,
+.generator-empty {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.generator-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.generator-section h2,
+.generator-editor-head h2 {
+  margin: var(--space-2) 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.generator-list .ui-row[aria-pressed='true'] {
+  color: var(--text-primary);
+  background: var(--accent-soft);
+}
+
+.generator-priority {
+  display: inline-block;
+  min-width: 3ch;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.generator-editor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.generator-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.generator-bid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.generator-bid legend {
+  padding: 0 var(--space-1);
+  color: var(--text-muted);
+}
+
+.generator-ranges {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.generator-ranges th {
+  padding: var(--space-1) var(--space-3) var(--space-1) 0;
+  font-weight: 400;
+  text-align: left;
+  color: var(--text-muted);
+}
+
+.generator-ranges td {
+  width: 30%;
+  padding: var(--space-1) 0 var(--space-1) var(--space-2);
+}
+
+.generator-ranges input {
+  width: 100%;
+}
+
+.generator-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-3);
+}
+
+.generator-flags {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-2) var(--space-4);
+}
+
+.generator-conflicts {
+  margin: 0;
+  padding-left: var(--space-5);
+  color: var(--text-primary);
+}
+
+/* Telefon: jedna kolumna, edytor pod listą, a przewija się cały widok pod paskiem. */
+@media (max-width: 900px) {
+  .generator-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    overflow: auto;
+    padding: var(--space-3);
+  }
+
+  .generator-pane {
+    overflow: visible;
+  }
+}

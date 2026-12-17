@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.DataProtection;
 using Model;
+using Model.Bidding;
 using Model.Bidding.AI;
+using Model.Dealing;
 using Model.Enums;
 using System.Text.Json;
 using Cdb.Server.Contracts;
@@ -72,7 +74,7 @@ public class ReplayService : IReplayService {
             return new ReplayResult(null, "To nie jest teraz twoja kolej.");
         }
 
-        if (!PracticeRules.IsLegal(current.Auction, TableEngine.ToBid(bid))) {
+        if (!AuctionRules.IsLegal(current.Auction, TableEngine.ToBid(bid))) {
             return new ReplayResult(null, "Ta odzywka jest nielegalna w tym miejscu licytacji.");
         }
 
@@ -107,19 +109,13 @@ public class ReplayService : IReplayService {
 
     /// <summary>Cztery ręce po trzynaście kart i żadnej karty dwa razy - inaczej nie ma czego licytować.</summary>
     private static Dictionary<PlayerPosition, Hand>? Build(IReadOnlyList<SimulationHandRequest> hands) {
-        if (hands.Count != 4
-            || hands.Select(hand => hand.Position).Distinct().Count() != 4
-            || hands.Any(hand => hand.Cards.Count != 13)
-            || hands.SelectMany(hand => hand.Cards).Select(card => (card.Value, card.Color)).Distinct().Count() != 52) {
-            return null;
-        }
-
-        return hands.ToDictionary(hand => hand.Position, hand => new Hand(hand.Cards.Select(card => new Card(card.Value, card.Color))));
+        var cards = hands.Select(hand => (hand.Position, Cards: (IReadOnlyCollection<Card>)[.. hand.Cards.Select(card => new Card(card.Value, card.Color))])).ToList();
+        return DealGenerator.Validate(cards) == null ? cards.ToDictionary(hand => hand.Position, hand => new Hand(hand.Cards)) : null;
     }
 
 
     private static Dictionary<PlayerPosition, Hand> Decode(ReplayStateData data) {
         return Enum.GetValues<PlayerPosition>()
-            .ToDictionary(position => position, position => new Hand(CardCodec.Decode(data.Hands[(int)position]) ?? throw new InvalidOperationException("Uszkodzony stan rozdania.")));
+            .ToDictionary(position => position, position => new Hand(CardCodec.Decode(data.Hands[(int)position]) ?? throw new InvalidOperationException("The deal state is corrupted.")));
     }
 }
