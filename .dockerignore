@@ -11,3 +11,8 @@
 **/dist/
 **/*.user
 Cdb.Server/LocalDeals/
+.git
+**/.env
+**/.env.*
+**/*.env
+secrets/

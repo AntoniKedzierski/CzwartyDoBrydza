@@ -1,0 +1,12 @@
+# Opis aplikacji dla SigmaSolutions, wspólny dla wszystkich pooli.
+# Domeny i sekrety ustala pool na maszynie. Format: docs/formaty-plikow.md.
+name: czwartydobrydza
+databases: [Default]
+services:
+  server:
+    image: ghcr.io/antonikedzierski/czwartydobrydza
+    dockerfile: Dockerfile
+    port: 8080
+    database: true
+    readOnly: true
+    health: /healthz
