@@ -4,10 +4,11 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration.Json;
+using Microsoft.Extensions.Options;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Cdb.Engine;
 using Cdb.Server.Configuration;
-using Model.DoubleDummy;
 using Cdb.Server.Data;
 using Cdb.Server.Filters;
 using Cdb.Server.Hubs;
@@ -56,7 +57,13 @@ public partial class Program {
         }
 
         builder.Services.Configure<SeedOptions>(builder.Configuration.GetSection(SeedOptions.SectionName));
-        builder.Services.Configure<DoubleDummyOptions>(builder.Configuration.GetSection(DoubleDummyOptions.SectionName));
+        builder.Services.Configure<AnalysisOptions>(builder.Configuration.GetSection(AnalysisOptions.SectionName));
+        builder.Services.Configure<SolverOptions>(builder.Configuration.GetSection(AnalysisOptions.SectionName));
+
+        // One for the process: it owns the pool of native solvers, which it does not load until a deal is actually sent to it.
+        builder.Services.AddSingleton<IEngineHost>(services => new EngineHost(services.GetRequiredService<IOptions<SolverOptions>>().Value));
+        builder.Services.AddSingleton<EngineCache>();
+        builder.Services.AddScoped<IEngineProvider, EngineProvider>();
 
         builder.Services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
         builder.Services.AddScoped<IUserService, UserService>();
@@ -82,8 +89,7 @@ public partial class Program {
         builder.Services.AddSingleton<IPracticeService, PracticeService>();
         builder.Services.AddSingleton<IReplayService, ReplayService>();
 
-        // Holds the pool of native solvers and the cache of tables it has already worked out, so it has to outlive a request.
-        // It loads nothing until the first deal is actually sent to it.
+        // Holds the cache of tables it has already worked out, so it has to outlive a request.
         builder.Services.AddSingleton<IDoubleDummySolver, DoubleDummyService>();
 
         builder.Services.AddScoped<IFriendService, FriendService>();

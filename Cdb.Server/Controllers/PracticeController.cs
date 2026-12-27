@@ -15,12 +15,12 @@ namespace Cdb.Server.Controllers;
 [Produces("application/json")]
 public class PracticeController : ControllerBase {
 
-    private readonly IBiddingSystemStore _store;
+    private readonly IEngineProvider _engines;
     private readonly IPracticeService _practice;
 
 
-    public PracticeController(IBiddingSystemStore store, IPracticeService practice) {
-        _store = store;
+    public PracticeController(IEngineProvider engines, IPracticeService practice) {
+        _engines = engines;
         _practice = practice;
     }
 
@@ -34,9 +34,9 @@ public class PracticeController : ControllerBase {
             return BadRequest("Wybierz system licytacyjny.");
         }
 
-        var operation = await _store.GetAsync(request.SystemId, User.RequireUserId(), User.IsAdmin(), cancellationToken);
+        var operation = await _engines.GetAsync(request.SystemId, User.RequireUserId(), User.IsAdmin(), cancellationToken);
         if (operation.Result != SystemAccessResult.Success) {
-            return NotFound("Nie znaleziono systemu licytacyjnego.");
+            return operation.Refusal();
         }
 
         return Answer(_practice.Start(operation.Value!, request));
@@ -53,9 +53,9 @@ public class PracticeController : ControllerBase {
             return BadRequest("Stan rozdania jest nieczytelny. Rozdaj ponownie.");
         }
 
-        var operation = await _store.GetAsync(data.SystemId, User.RequireUserId(), User.IsAdmin(), cancellationToken);
+        var operation = await _engines.GetAsync(data.SystemId, User.RequireUserId(), User.IsAdmin(), cancellationToken);
         if (operation.Result != SystemAccessResult.Success) {
-            return NotFound("Nie znaleziono systemu licytacyjnego.");
+            return operation.Refusal();
         }
 
         return Answer(_practice.Bid(operation.Value!, data, new PracticeStoredBid(request.Type, request.Color, request.Value)));
@@ -72,9 +72,9 @@ public class PracticeController : ControllerBase {
             return BadRequest("Stan rozdania jest nieczytelny. Rozdaj ponownie.");
         }
 
-        var operation = await _store.GetAsync(data.SystemId, User.RequireUserId(), User.IsAdmin(), cancellationToken);
+        var operation = await _engines.GetAsync(data.SystemId, User.RequireUserId(), User.IsAdmin(), cancellationToken);
         if (operation.Result != SystemAccessResult.Success) {
-            return NotFound("Nie znaleziono systemu licytacyjnego.");
+            return operation.Refusal();
         }
 
         var hint = _practice.Hint(operation.Value!, data);

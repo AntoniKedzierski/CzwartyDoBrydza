@@ -1,8 +1,4 @@
-using Model;
-using Model.Bidding;
-using Model.Bidding.Bids;
-using Model.Enums;
-using Model.Helpers;
+using Cdb.Engine;
 using Cdb.Server.Contracts;
 
 namespace Cdb.Server.Services;
@@ -18,71 +14,65 @@ internal static class AuctionMapping {
     }
 
 
-    public static IReadOnlyList<SimulationHand> MapHands(IReadOnlyDictionary<PlayerPosition, Hand> hands) {
-        return Enum.GetValues<PlayerPosition>().Select(position => MapHand(position, hands[position])).ToList();
+    public static IReadOnlyList<SimulationHand> MapHands(IEngineHost host, Deal deal) {
+        return [.. Enum.GetValues<PlayerPosition>().Select(seat => MapHand(host, seat, deal[seat]))];
     }
 
 
-    public static SimulationHand MapHand(PlayerPosition position, Hand hand) {
+    public static SimulationHand MapHand(IEngineHost host, PlayerPosition position, Hand hand) {
+        var summary = host.DescribeHand(hand);
+
         return new SimulationHand(
             position,
-            hand.Cards.Select(card => new SimulationCard(card.Value, card.Color, card.ToString())).ToList(),
-            hand.Points,
-            hand.PointsNt,
-            hand.SpadesCount,
-            hand.HeartsCount,
-            hand.DiamondsCount,
-            hand.ClubsCount);
+            [.. hand.Cards.Select(card => new SimulationCard(card.Value, card.Color, card.ToString()))],
+            summary.Points,
+            summary.PointsNt,
+            summary.Spades,
+            summary.Hearts,
+            summary.Diamonds,
+            summary.Clubs);
     }
 
 
-    public static IReadOnlyList<SimulationBid> MapBidding(Auction auction) {
-        var bids = new List<SimulationBid>(auction.AuctionHistory.Count);
-
-        for (var i = 0; i < auction.AuctionHistory.Count; i++) {
-            var bid = auction.AuctionHistory[i];
-
-            // The engine hands back the system's own node for a system bid. A natural bid is a node made up on the spot, with an
-            // identity of its own and no convention, so it is given neither - nothing in the system could be matched against it.
-            var node = bid is BidNode { IsFromSystem: true } systemNode ? systemNode : null;
-
-            // A name left blank in the editor is no convention at all.
-            var convention = string.IsNullOrWhiteSpace(node?.Convention) ? null : node.Convention;
-
-            bids.Add(new SimulationBid(i, auction.GetBidder(i), bid.Type, bid.Color, bid.Value, bid.IsFromSystem, bid.ToString(), bid.Explanation, node?.NodeId, convention));
-        }
-
-        return bids;
+    /// <summary>A call the engine made.</summary>
+    public static SimulationBid MapBid(int index, PlayerPosition bidder, CallDecision decision) {
+        var call = decision.Call;
+        return new SimulationBid(index, bidder, call.Type, call.Color, call.Level, decision.IsFromSystem, call.ToString(), decision.Explanation, decision.NodeId, decision.Convention);
     }
 
 
-    public static SimulationContract MapContract(Auction auction, Player[] players, IReadOnlyDictionary<PlayerPosition, Hand> hands) {
-        var contract = auction.GetContract(players);
-        if (contract.Passed) {
+    /// <summary>A call a person made. It carries no bid of the system: what it means is only how the system reads it.</summary>
+    public static SimulationBid MapBid(int index, PlayerPosition bidder, Call call, CallMeaning meaning) {
+        return new SimulationBid(index, bidder, call.Type, call.Color, call.Level, meaning.IsFromSystem, call.ToString(), meaning.Explanation);
+    }
+
+
+    public static SimulationContract MapContract(IEngineHost host, Deal deal, Contract? contract) {
+        if (contract == null) {
             return PassedOut();
         }
 
-        var (pairPoints, trumpCount) = contract.PairStrength(hands);
-        return new SimulationContract(false, contract.Player, contract.Value, contract.Color, contract.IsDoubled, contract.IsRedoubled, contract.Label(), pairPoints, trumpCount);
+        var strength = host.DescribePair(deal, contract);
+        return new SimulationContract(false, contract.Declarer, contract.Level, contract.Color, contract.IsDoubled, contract.IsRedoubled, contract.ToString(), strength.Points, strength.Trumps);
     }
 
 
-    public static PracticeBidLabel Label(Bid bid) {
-        return new PracticeBidLabel(bid.Type, bid.Color, bid.Value, bid.ToString());
+    public static PracticeHint MapHint(CallDecision? advice) {
+        return advice == null ? new PracticeHint(null, null) : new PracticeHint(Label(advice.Call), advice.Explanation);
     }
 
 
-    public static PracticeLegalBids Map(LegalBids legal) {
+    public static PracticeLegalBids Map(LegalCalls legal) {
         return new PracticeLegalBids(legal.MinimumLevel, legal.CanDouble, legal.CanRedouble);
     }
 
 
-    public static PracticeWarning Map(BidWarning warning) {
-        return new PracticeWarning(
-            warning.BidIndex,
-            Label(warning.Bid),
-            warning.Promised,
-            warning.Suggested == null ? null : Label(warning.Suggested),
-            warning.SuggestedMeaning);
+    public static PracticeWarning Map(int index, Call call, CallWarning warning) {
+        return new PracticeWarning(index, Label(call), warning.Promised, warning.Suggested == null ? null : Label(warning.Suggested.Call), warning.Suggested?.Explanation);
+    }
+
+
+    private static PracticeBidLabel Label(Call call) {
+        return new PracticeBidLabel(call.Type, call.Color, call.Level, call.ToString());
     }
 }

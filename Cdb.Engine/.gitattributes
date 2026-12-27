@@ -1,0 +1,2 @@
+# A patch has to keep its line endings to apply.
+*.patch -text

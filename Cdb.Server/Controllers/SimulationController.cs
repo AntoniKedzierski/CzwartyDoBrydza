@@ -16,12 +16,12 @@ public class SimulationController : ControllerBase {
 
     private const int MaxDeals = 5000;
 
-    private readonly IBiddingSystemStore _store;
+    private readonly IEngineProvider _engines;
     private readonly IBiddingSimulator _simulator;
 
 
-    public SimulationController(IBiddingSystemStore store, IBiddingSimulator simulator) {
-        _store = store;
+    public SimulationController(IEngineProvider engines, IBiddingSimulator simulator) {
+        _engines = engines;
         _simulator = simulator;
     }
 
@@ -43,9 +43,9 @@ public class SimulationController : ControllerBase {
             return BadRequest($"At most {MaxDeals} deals can be simulated in a single request.");
         }
 
-        var operation = await _store.GetAsync(request.SystemId, User.RequireUserId(), User.IsAdmin(), cancellationToken);
+        var operation = await _engines.GetAsync(request.SystemId, User.RequireUserId(), User.IsAdmin(), cancellationToken);
         if (operation.Result != SystemAccessResult.Success) {
-            return NotFound("Nie znaleziono systemu licytacyjnego.");
+            return operation.Refusal();
         }
 
         return Ok(_simulator.Simulate(operation.Value!, request));

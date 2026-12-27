@@ -1,9 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Model.Enums;
+using Cdb.Engine;
 using Cdb.Server.Contracts;
 using Cdb.Server.Services;
-using Model.DoubleDummy.Dds;
 
 namespace Cdb.Server.Controllers;
 
@@ -43,23 +42,17 @@ public class AnalysisController : ControllerBase {
             return StatusCode(StatusCodes.Status503ServiceUnavailable, _solver.UnavailableReason);
         }
 
-        var invalid = DoubleDummyMapping.Validate(request.Deal);
-        if (invalid is not null) {
-            return BadRequest(invalid);
+        var (deal, problem) = DealMapping.Read(request.Deal.Dealer, request.Deal.Hands);
+        if (deal is null) {
+            return BadRequest(problem);
         }
 
         try {
-            var analysis = await _solver.AnalyseAsync(
-                DoubleDummyMapping.ToHands(request.Deal),
-                request.Deal.Dealer,
-                request.Vulnerability ?? Vulnerability.None,
-                cancellationToken);
-
-            return Ok(DoubleDummyMapping.Map(analysis, request.Contract));
+            var contract = DoubleDummyMapping.ToContract(request.Contract);
+            return Ok(DoubleDummyMapping.Map(await _solver.AnalyseAsync(deal, request.Vulnerability ?? Vulnerability.None, contract, cancellationToken)));
         }
-        catch (DdsException exception) {
-            // The solver rejected the deal itself - duplicated cards that survived the check above, or something equally
-            // structural. Its own message is the most useful thing there is to say.
+        catch (EngineException exception) when (exception.Error == EngineError.SolverFailed) {
+            // The solver rejected the deal itself. Its own message is the most useful thing there is to say.
             return BadRequest(exception.Message);
         }
     }

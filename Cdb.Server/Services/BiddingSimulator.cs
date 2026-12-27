@@ -1,7 +1,4 @@
-using Model;
-using Model.Bidding;
-using Model.Bidding.AI;
-using Model.Dealing;
+using Cdb.Engine;
 using Cdb.Server.Contracts;
 
 namespace Cdb.Server.Services;
@@ -12,40 +9,35 @@ namespace Cdb.Server.Services;
 /// </summary>
 public class BiddingSimulator : IBiddingSimulator {
 
-    public SimulationResponse Simulate(BiddingSystem system, SimulationRequest request) {
-        var results = new List<SimulationDealResult>(request.Deals.Count);
+    private readonly IEngineHost _host;
 
-        for (var i = 0; i < request.Deals.Count; i++) {
-            results.Add(SimulateDeal(system, request.Deals[i], i));
-        }
 
-        return new SimulationResponse(system.SystemName, results.Count, results.Count(e => e.Error != null), results, request.Seed);
+    public BiddingSimulator(IEngineHost host) {
+        _host = host;
     }
 
 
-    private static SimulationDealResult SimulateDeal(BiddingSystem system, SimulationDealRequest deal, int index) {
-        var hands = deal.Hands.Select(hand => (hand.Position, Cards: (IReadOnlyCollection<Card>)[.. hand.Cards.Select(card => new Card(card.Value, card.Color))])).ToList();
-        var invalid = DealGenerator.Validate(hands);
-        if (invalid != null) {
-            return new SimulationDealResult(index, deal.Dealer, [], [], AuctionMapping.PassedOut(), invalid);
+    public SimulationResponse Simulate(IBiddingEngine engine, SimulationRequest request) {
+        var results = request.Deals.Select((deal, index) => SimulateDeal(engine, deal, index)).ToList();
+        return new SimulationResponse(engine.System.Name, results.Count, results.Count(result => result.Error != null), results, request.Seed);
+    }
+
+
+    private SimulationDealResult SimulateDeal(IBiddingEngine engine, SimulationDealRequest request, int index) {
+        var (deal, problem) = DealMapping.Read(request.Dealer, request.Hands);
+        if (deal == null) {
+            return new SimulationDealResult(index, request.Dealer, [], [], AuctionMapping.PassedOut(), problem);
         }
 
-        var byPosition = hands.ToDictionary(hand => hand.Position, hand => new Hand(hand.Cards));
-        var result = BotAuction.Run(system, byPosition, deal.Dealer, index);
+        var result = engine.BidOut(deal);
+        var auction = new Auction(deal.Dealer);
 
-        var bidding = AuctionMapping.MapBidding(result.Auction);
-        var contract = AuctionMapping.PassedOut();
-        var error = result.Error;
-
-        if (error == null) {
-            try {
-                contract = AuctionMapping.MapContract(result.Auction, result.Players, byPosition);
-            }
-            catch (Exception exception) {
-                error = exception.Message;
-            }
-        }
-
-        return new SimulationDealResult(index, deal.Dealer, AuctionMapping.MapHands(byPosition), bidding, contract, error);
+        return new SimulationDealResult(
+            index,
+            deal.Dealer,
+            AuctionMapping.MapHands(_host, deal),
+            [.. result.Calls.Select((call, number) => AuctionMapping.MapBid(number, auction.SeatOf(number), call))],
+            AuctionMapping.MapContract(_host, deal, result.Contract),
+            result.Error);
     }
 }

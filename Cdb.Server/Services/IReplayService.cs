@@ -1,5 +1,4 @@
-using Model.Bidding.AI;
-using Model.Enums;
+using Cdb.Engine;
 using Cdb.Server.Contracts;
 
 namespace Cdb.Server.Services;
@@ -26,11 +25,11 @@ public record ReplayStateData(
 public interface IReplayService {
 
     /// <summary>Sadza człowieka na wybranym miejscu i pozwala botom licytować aż do jego pierwszej kolejki.</summary>
-    ReplayResult Start(BiddingSystem system, ReplayStartRequest request);
+    ReplayResult Start(IBiddingEngine engine, ReplayStartRequest request);
 
     /// <summary>Odczytuje nieprzejrzysty stan oddany przez klienta. Null, gdy go nie ma, został podmieniony albo już nie daje się odczytać.</summary>
     ReplayStateData? Restore(string state);
 
     /// <summary>Dokłada odzywkę człowieka i pozwala botom odpowiedzieć, aż do jego następnej kolejki albo do końca licytacji.</summary>
-    ReplayResult Bid(BiddingSystem system, ReplayStateData data, PracticeStoredBid bid);
+    ReplayResult Bid(IBiddingEngine engine, ReplayStateData data, PracticeStoredBid bid);
 }

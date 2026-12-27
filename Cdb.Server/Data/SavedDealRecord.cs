@@ -39,14 +39,14 @@ public class SavedDealRecord {
     /// "every contract in hearts" is a question about the denomination and not about how the contract happens to be spelt.</summary>
     public int? Level { get; set; }
 
-    public Model.Enums.BidColor? Color { get; set; }
+    public Cdb.Engine.BidColor? Color { get; set; }
 
     /// <summary>The seat that played it. Null for a passed board.</summary>
-    public Model.Enums.PlayerPosition? Declarer { get; set; }
+    public Cdb.Engine.PlayerPosition? Declarer { get; set; }
 
-    public Model.Enums.PlayerPosition Dealer { get; set; }
+    public Cdb.Engine.PlayerPosition Dealer { get; set; }
 
-    public Model.Enums.Vulnerability Vulnerability { get; set; }
+    public Cdb.Engine.Vulnerability Vulnerability { get; set; }
 
     public DateTimeOffset SavedUtc { get; set; } = DateTimeOffset.UtcNow;
 

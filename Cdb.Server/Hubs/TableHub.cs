@@ -1,7 +1,6 @@
-using Model.Dealing;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
-using Model.Enums;
+using Cdb.Engine;
 using Cdb.Server.Contracts;
 using Cdb.Server.Services;
 
@@ -21,16 +20,16 @@ public class TableHub : Hub {
     private readonly IPresenceTracker _presence;
     private readonly IDuoSessionService _sessions;
     private readonly IFriendService _friends;
-    private readonly IBiddingSystemStore _store;
+    private readonly IEngineProvider _engines;
     private readonly IUserService _users;
     private readonly ITableNotifier _notifier;
 
 
-    public TableHub(IPresenceTracker presence, IDuoSessionService sessions, IFriendService friends, IBiddingSystemStore store, IUserService users, ITableNotifier notifier) {
+    public TableHub(IPresenceTracker presence, IDuoSessionService sessions, IFriendService friends, IEngineProvider engines, IUserService users, ITableNotifier notifier) {
         _presence = presence;
         _sessions = sessions;
         _friends = friends;
-        _store = store;
+        _engines = engines;
         _users = users;
         _notifier = notifier;
     }
@@ -102,33 +101,31 @@ public class TableHub : Hub {
             throw new HubException("Ten znajomy jest niedostępny.");
         }
 
-        var operation = await _store.GetAsync(settings.SystemId, userId, Context.User!.IsAdmin());
+        var operation = await _engines.GetAsync(settings.SystemId, userId, Context.User!.IsAdmin());
         if (operation.Result != SystemAccessResult.Success) {
-            throw new HubException("Nie znaleziono systemu licytacyjnego.");
+            throw new HubException(EngineProvider.Explain(operation.Result));
         }
 
-        var system = operation.Value!;
-        var opening = system.FindOpening(settings.OpeningNodeId);
+        var engine = operation.Value!;
 
-        if (settings.OpeningNodeId != null && opening == null) {
+        if (settings.OpeningNodeId is Guid opening && engine.System.FindOpening(opening) == null) {
             throw new HubException("Nie znaleziono ćwiczonego otwarcia w tym systemie.");
         }
 
-        if (!string.IsNullOrWhiteSpace(settings.Convention) && ConventionDealer.NodesOf(system, ConventionDealer.Key(settings.Convention)).Count == 0) {
+        if (!string.IsNullOrWhiteSpace(settings.Convention) && !engine.System.HasConvention(settings.Convention)) {
             throw new HubException("Nie znaleziono ćwiczonej konwencji w tym systemie.");
         }
 
-        var defence = system.FindDefence(settings.DefenceNodeId);
-        if (settings.DefenceNodeId != null && defence == null) {
+        if (settings.DefenceNodeId is Guid defence && engine.System.FindDefence(defence) == null) {
             throw new HubException("Nie znaleziono ćwiczonej obrony w tym systemie.");
         }
 
         // A defence is made after the opponents opened, an opening by the practising pair: no auction has both.
-        if (opening != null && defence != null) {
+        if (settings.OpeningNodeId != null && settings.DefenceNodeId != null) {
             throw new HubException("Otwarcia i obrony nie da się ćwiczyć w jednym rozdaniu - wybierz jedno z nich.");
         }
 
-        var invitation = _sessions.Invite(userId, await NameOf(userId), friendUserId, await NameOf(friendUserId), system, system.SystemName, DuoSession.DescribeOpening(opening), settings);
+        var invitation = _sessions.Invite(userId, await NameOf(userId), friendUserId, await NameOf(friendUserId), engine, settings);
         await _notifier.InvitationAsync(invitation);
     }
 

@@ -46,6 +46,18 @@ public class BiddingSystemStore : IBiddingSystemStore {
     }
 
 
+    public async Task<SystemOperation<DateTimeOffset>> VersionAsync(Guid id, Guid userId, bool isAdmin, CancellationToken cancellationToken = default) {
+        var record = await _db.BiddingSystems.AsNoTracking().FirstOrDefaultAsync(system => system.Id == id, cancellationToken);
+        if (record == null) {
+            return SystemOperation<DateTimeOffset>.Fail(SystemAccessResult.NotFound);
+        }
+
+        return CanWrite(record, userId, isAdmin)
+            ? SystemOperation<DateTimeOffset>.Ok(record.ModifiedUtc)
+            : SystemOperation<DateTimeOffset>.Fail(SystemAccessResult.Forbidden);
+    }
+
+
     public async Task<SystemOperation<BiddingSystemSummary>> CreateAsync(string name, BiddingSystem system, Guid userId, bool isAdmin, CancellationToken cancellationToken = default) {
         // Whatever an administrator authors or imports is a seed; that is what "seeds are the administrator's systems" means.
         var owner = isAdmin ? (Guid?)null : userId;

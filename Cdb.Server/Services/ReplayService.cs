@@ -1,10 +1,6 @@
 using Microsoft.AspNetCore.DataProtection;
-using Model;
-using Model.Bidding;
-using Model.Bidding.AI;
-using Model.Dealing;
-using Model.Enums;
 using System.Text.Json;
+using Cdb.Engine;
 using Cdb.Server.Contracts;
 
 namespace Cdb.Server.Services;
@@ -22,17 +18,20 @@ public class ReplayService : IReplayService {
     private static readonly JsonSerializerOptions StateJson = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
 
     private readonly IDataProtector _protector;
+    private readonly IEngineHost _host;
 
 
-    public ReplayService(IDataProtectionProvider protection) {
+    public ReplayService(IDataProtectionProvider protection, IEngineHost host) {
+        _host = host;
+
         // Podpisany, a nie tylko zakodowany: przez stan przechodzą trzy ręce, których klient nie ma prawa jeszcze zobaczyć.
         _protector = protection.CreateProtector("Cdb.Replay.v1");
     }
 
 
-    public ReplayResult Start(BiddingSystem system, ReplayStartRequest request) {
-        var hands = Build(request.Hands);
-        if (hands == null) {
+    public ReplayResult Start(IBiddingEngine engine, ReplayStartRequest request) {
+        var (deal, _) = DealMapping.Read(request.Dealer, request.Hands);
+        if (deal == null) {
             return new ReplayResult(null, "Rozdanie jest niekompletne - potrzeba czterech rąk po trzynaście różnych kart.");
         }
 
@@ -41,10 +40,10 @@ public class ReplayService : IReplayService {
             request.Dealer,
             request.Vulnerability,
             request.Player,
-            [.. Enum.GetValues<PlayerPosition>().Select(position => CardCodec.Encode(hands[position].Cards))],
+            DealMapping.Encode(deal),
             []);
 
-        return new ReplayResult(Describe(system, data), null);
+        return new ReplayResult(Describe(engine, data), null);
     }
 
 
@@ -63,8 +62,8 @@ public class ReplayService : IReplayService {
     }
 
 
-    public ReplayResult Bid(BiddingSystem system, ReplayStateData data, PracticeStoredBid bid) {
-        var current = Replay(system, data);
+    public ReplayResult Bid(IBiddingEngine engine, ReplayStateData data, PracticeStoredBid bid) {
+        var current = Replay(engine, data);
 
         if (current.Finished) {
             return new ReplayResult(null, "Licytacja tego rozdania jest już zakończona.");
@@ -74,48 +73,34 @@ public class ReplayService : IReplayService {
             return new ReplayResult(null, "To nie jest teraz twoja kolej.");
         }
 
-        if (!AuctionRules.IsLegal(current.Auction, TableEngine.ToBid(bid))) {
+        if (!current.Allows(bid)) {
             return new ReplayResult(null, "Ta odzywka jest nielegalna w tym miejscu licytacji.");
         }
 
-        return new ReplayResult(Describe(system, data with { Bids = [.. data.Bids, bid] }), null);
+        return new ReplayResult(Describe(engine, data with { Bids = [.. data.Bids, bid] }), null);
     }
 
 
-    private TableReplay Replay(BiddingSystem system, ReplayStateData data) {
-        // Numer rozdania służy silnikowi za rozdanie w sesji; powtórka jest zawsze pojedyncza, więc jest nim zero.
-        return TableEngine.Replay(system, Decode(data), data.Dealer, [data.Player], data.Bids, false, 0);
+    private TableReplay Replay(IBiddingEngine engine, ReplayStateData data) {
+        return TableEngine.Replay(_host, engine, DealMapping.Decode(data.Dealer, data.Hands), [data.Player], data.Bids, checkBids: false);
     }
 
 
     /// <summary>Stół tak, jak ma go zobaczyć klient, razem ze stanem do oddania z następną odzywką.</summary>
-    private ReplayState Describe(BiddingSystem system, ReplayStateData data) {
-        var replay = Replay(system, data);
+    private ReplayState Describe(IBiddingEngine engine, ReplayStateData data) {
+        var replay = Replay(engine, data);
 
         return new ReplayState(
             _protector.Protect(JsonSerializer.Serialize(data, StateJson)),
             data.Dealer,
             data.Vulnerability,
             data.Player,
-            AuctionMapping.MapHand(data.Player, replay.Hands[data.Player]),
+            AuctionMapping.MapHand(_host, data.Player, replay.Deal[data.Player]),
             replay.Bidding,
             replay.Waiting == data.Player,
-            replay.Legal,
+            AuctionMapping.Map(replay.Status.Legal),
             replay.Finished,
-            replay.Finished ? TableEngine.Result(replay, 0, data.Dealer) : null,
+            replay.Finished ? TableEngine.Result(_host, replay, 0) : null,
             replay.Error);
-    }
-
-
-    /// <summary>Cztery ręce po trzynaście kart i żadnej karty dwa razy - inaczej nie ma czego licytować.</summary>
-    private static Dictionary<PlayerPosition, Hand>? Build(IReadOnlyList<SimulationHandRequest> hands) {
-        var cards = hands.Select(hand => (hand.Position, Cards: (IReadOnlyCollection<Card>)[.. hand.Cards.Select(card => new Card(card.Value, card.Color))])).ToList();
-        return DealGenerator.Validate(cards) == null ? cards.ToDictionary(hand => hand.Position, hand => new Hand(hand.Cards)) : null;
-    }
-
-
-    private static Dictionary<PlayerPosition, Hand> Decode(ReplayStateData data) {
-        return Enum.GetValues<PlayerPosition>()
-            .ToDictionary(position => position, position => new Hand(CardCodec.Decode(data.Hands[(int)position]) ?? throw new InvalidOperationException("The deal state is corrupted.")));
     }
 }
