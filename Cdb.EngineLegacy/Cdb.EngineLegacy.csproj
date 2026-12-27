@@ -8,6 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Cdb.EngineContract\Cdb.EngineContract.csproj" />
     <ProjectReference Include="..\Model\Model.csproj" />
   </ItemGroup>
 

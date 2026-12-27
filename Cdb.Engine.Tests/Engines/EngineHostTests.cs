@@ -2,14 +2,14 @@ using Cdb.Engine;
 using Model.Dealing;
 using Model.DoubleDummy;
 
-namespace Cdb.EngineTests.Legacy;
+namespace Cdb.EngineTests.Engines;
 
 /// <summary>These need the native library, which the repository carries for 64-bit Windows and Linux.</summary>
-public class EngineHostTests {
+public abstract class EngineHostTests(Func<SolverOptions, IEngineHost> open) {
 
     [Fact]
     public async Task Solves_a_deal_whose_answer_is_plain_to_see() {
-        using var host = new EngineHost();
+        using var host = open(new SolverOptions());
         var suits = Enumerable.Range(0, 4).Select(suit => new Hand(Enumerable.Range(suit * 13, 13).Select(Card.FromIndex))).ToArray();
 
         // North holds the clubs, East the diamonds, South the hearts and West the spades.
@@ -22,7 +22,7 @@ public class EngineHostTests {
 
     [Fact]
     public async Task Deals_solved_side_by_side_get_the_tables_model_gives_them() {
-        using var host = new EngineHost(new SolverOptions { MaxConcurrency = 2 });
+        using var host = open(new SolverOptions { MaxConcurrency = 2 });
         using var solver = new DoubleDummySolver(new DoubleDummyOptions());
         var deals = DealGenerator.Generate(4, "host");
 
@@ -37,7 +37,7 @@ public class EngineHostTests {
 
     [Fact]
     public void Describes_the_loaded_library() {
-        using var host = new EngineHost();
+        using var host = open(new SolverOptions());
         var status = host.DescribeSolver();
 
         Assert.True(status.Available, status.UnavailableReason);
@@ -48,7 +48,7 @@ public class EngineHostTests {
 
     [Fact]
     public async Task Switched_off_solver_says_so() {
-        using var host = new EngineHost(new SolverOptions { Enabled = false });
+        using var host = open(new SolverOptions { Enabled = false });
         var deal = DealGenerator.Generate(1, "host")[0];
 
         Assert.False(host.DescribeSolver().Available);
@@ -59,7 +59,7 @@ public class EngineHostTests {
 
     [Fact]
     public async Task Disposed_host_refuses_work() {
-        var host = new EngineHost();
+        var host = open(new SolverOptions());
         var deal = DealGenerator.Generate(1, "host")[0];
         host.Dispose();
         host.Dispose();

@@ -10,10 +10,12 @@ RUN npm run build
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS server
 WORKDIR /src
 COPY Cdb.Server/Cdb.Server.csproj Cdb.Server/
+COPY Cdb.EngineContract/Cdb.EngineContract.csproj Cdb.EngineContract/
 COPY Cdb.EngineLegacy/Cdb.EngineLegacy.csproj Cdb.EngineLegacy/
 COPY Model/Model.csproj Model/
 RUN dotnet restore Cdb.Server/Cdb.Server.csproj -p:SkipSpaBuild=true
 COPY Model/ Model/
+COPY Cdb.EngineContract/ Cdb.EngineContract/
 COPY Cdb.EngineLegacy/ Cdb.EngineLegacy/
 COPY Cdb.Server/ Cdb.Server/
 COPY Cdb.DoubleDummySolver/solver-libs/ Cdb.DoubleDummySolver/solver-libs/

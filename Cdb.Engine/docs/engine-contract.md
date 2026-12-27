@@ -1,6 +1,6 @@
 # Engine contract
 
-The crate offers what the interfaces in `Cdb.EngineLegacy` offer (C# namespace `Cdb.Engine`). The server knows only those
+The crate offers what the interfaces in `Cdb.EngineContract` offer (C# namespace `Cdb.Engine`). The server knows only those
 interfaces, so replacing the engine must not change a line of it. This document gives the operations and their exact
 rules, then the C ABI that carries them. How the algorithms work is in [model-reference.md](model-reference.md).
 
@@ -253,82 +253,96 @@ needed.
 ## 10. The C ABI
 
 The C ABI is the set of plain functions the compiled library exports, so that C# can call it with P/Invoke. Rust types cannot
-cross it, so it carries numbers, pointers to bytes and opaque handles.
+cross it. Eight structs with a fixed layout can.
 
-```c
-typedef struct { uint8_t *ptr; size_t len; size_t cap; } cdb_buffer;   /* UTF-8, owned by the library */
+| What | Rust | C# |
+|---|---|---|
+| structs | `src/ffi/layout.rs` | `Cdb.EngineNative/Layout.cs` |
+| functions and status codes | `src/ffi/mod.rs` | `Cdb.EngineNative/NativeMethods.cs` |
+| agreed sizes and offsets | `abi-layout.txt`, checked by a test on both sides | the same file |
 
-uint32_t cdb_abi_version(void);                                        /* 1 */
-void     cdb_buffer_free(cdb_buffer buffer);
+These files are the definition, and this section explains them. A change goes into all of them together and raises the ABI version.
+Try to manage with the structs there are: the user wants as few of them as possible.
 
-int32_t  cdb_host_new(const uint8_t *options, size_t len, cdb_host **out, cdb_buffer *error);
-void     cdb_host_free(cdb_host *host);
-int32_t  cdb_host_call(const cdb_host *host, uint32_t operation, const uint8_t *input, size_t len, cdb_buffer *out);
+| Struct | Bytes | Used for |
+|---|---|---|
+| `CdbText` | 16 | any text, in and out |
+| `CdbDeal` | 40 | four hands and the dealer |
+| `CdbAuction` | 64 | the dealer and up to 62 calls |
+| `CdbContract` | 12 | a contract, with tricks and score where it has been played |
+| `CdbStatus` | 20 | `describe_auction` |
+| `CdbDecision` | 56 | a call of the engine, and the meaning of a call |
+| `CdbPractice` | 80 | a practice request |
+| `CdbAnalysis` | 36 | the numbers of an analysis |
 
-int32_t  cdb_system_load(const cdb_host *host, const uint8_t *json, size_t len, cdb_system **out, cdb_buffer *error);
-void     cdb_system_free(cdb_system *system);
-int32_t  cdb_system_call(const cdb_system *system, uint32_t operation, const uint8_t *input, size_t len, cdb_buffer *out);
+Documents stay JSON text inside a `CdbText`, because JSON is what they are everywhere else: a system, a list of rules, the issues
+of the validator, the conflicts of the generator.
 
-int32_t  cdb_engine_new(const cdb_host *host, const cdb_system *system, cdb_engine **out);
-void     cdb_engine_free(cdb_engine *engine);
-int32_t  cdb_engine_call(const cdb_engine *engine, uint32_t operation, const uint8_t *input, size_t len, cdb_buffer *out);
+### 10.1 Rules for every function
 
-typedef void (*cdb_solved)(void *context, int32_t status, const uint8_t *result, size_t len);
-int32_t  cdb_host_solve(const cdb_host *host, const uint8_t *deal, size_t len, void *context, cdb_solved done, uint64_t *ticket);
-void     cdb_host_cancel(const cdb_host *host, uint64_t ticket);
-```
+- The result is a status. 0 is success, 1 to 10 are the errors of section 3, 100 is a panic caught at the boundary, 101 a null
+  pointer, bad UTF-8 or a number out of range in a struct. 102 and 103 go to the callback of `cdb_solve` only.
+- Every function catches panics.
+- The last parameter of most functions is `memory`. It receives one handle that owns every text of the answer, or the message of
+  the error, and is null when there is neither. `cdb_message` reads the message. `cdb_free_memory` frees everything at once. Texts
+  point into it and die with it. The caller frees it after an error too.
+- Input belongs to the caller and is not kept after the function returns.
+- On an error the other outputs are left as they were.
+- Hosts, systems and engines are reference counted inside. An engine keeps its host and system alive, so handles can be closed in
+  any order. All closing and freeing functions accept null.
+- `u8` flags are 0 or 1. Enums have the numbers of section 2.
 
-Rules:
+### 10.2 What is not obvious from the declarations
 
-- A status of 0 means success. 1 to 10 are the codes of section 3, and the buffer then holds `{"message": "..."}`. 100 means a panic
-  caught at the boundary. 101 means a null pointer, bad UTF-8, an unknown operation or input that is not the expected JSON.
-- Input stays with the caller and is not kept after the function returns. Every buffer handed out is freed with
-  `cdb_buffer_free`, also after an error. An empty buffer has a null pointer and may be freed.
-- Every exported function catches panics.
-- Handles are reference counted inside: an engine keeps its system and host alive, so handles may be freed in any order.
-- `done` is called exactly once for every `cdb_host_solve` that returned 0, from a worker thread or from `cdb_host_cancel`. The result
-  is valid only during the call. A cancelled deal reports status 102, a deal dropped by closing the host 103.
-- `cdb_host_free` returns when no `done` can come any more.
+- **`cdb_open_host`**: the options of section 8, one by one.
+- **`cdb_describe_auction`, `cdb_describe_hand`, `cdb_describe_pair`, `cdb_score`, `cdb_generate_deals`** need no host. `cdb_generate_deals`
+  fills an array of `count` deals. A null seed deals at random. `cdb_describe_pair` gives -1 trumps for no trump. `cdb_score` reads the
+  tricks from the contract.
+- **`cdb_describe_solver`** returns the error SolverUnavailable, with the reason as its message, when there is no solver.
+- **`cdb_solve`** returns at once. When it returned 0, `solved` is called exactly once, from a worker thread or from `cdb_cancel`. The tricks
+  are 20 bytes: north, east, south, west, and for each clubs, diamonds, hearts, spades, no trump. The pointers are valid during the
+  call only. A cancelled deal has status 102, a deal dropped by closing the host 103. `cdb_close_host` returns when no call can come any
+  more, and must not be called from `solved`.
+- **`cdb_analyse`** takes a table in the same form and a contract, null or level 0 for none. `contracts` has room for 13: 10 for par, of which
+  `par_count` are used, then the best of north-south, the best of east-west, and the contract as played. C# works out the rest of
+  `DealAnalysis` from these: a contract is a sacrifice when its tricks fall short of `level + 6`; the best of a pair is a defence when the
+  declarer belongs to the other pair; the best par contract is the first that is no sacrifice, or the first; a cell makes a level when it has
+  more than six tricks; the side favoured by par follows from the sign of `par_score`. `score` is the score for the pair in `best`, for the
+  declaring side in `played`, and 0 in the par contracts.
+- **`cdb_load_system`** also returns the name of the system.
+- **`cdb_find_bid`** returns the bid as a JSON object in the format of section 7, without `nextBids`, and a null text when there is none. `node_id` points
+  to 16 bytes.
+- **`cdb_next_call`** and **`cdb_explain`** fill one decision. For `cdb_explain` only `from_system` and `explanation` have a meaning.
+- **`cdb_bid_out`** fills up to 60 decisions. A failed auction is still a success of the function: `failure` has the message, and the contract has
+  level 0. A board passed out has level 0 and a null `failure`.
+- **`cdb_check`** sets `wrong` to 0 when there is no objection, and the rest then has no meaning. It is 1 when there is one together with a
+  suggestion, and 2 when the engine had no suggestion to make.
+- **`cdb_deal_for_practice`** sets `found` to 0 when no deal turned up. Opening and defence ids count only when their flags are set.
+- **`cdb_generate_system`** takes and returns documents. `conflicts` is a JSON list of `{nodeId, path}`. **`cdb_validate_system`** returns a JSON list of issues with
+  the properties `severity`, `message`, `path`, `nodeId`, `conventionContext`, `conditionRepair` and `repair` (`field`, `bound`, `value`), nulls left out.
 
-Operations and their JSON. Property names are camelCase, enums are written by name, nulls are left out. A hand is its 64-bit
-number, which fits a JSON number exactly, since only 52 bits are used. A call is one number: 0 pass, 1 double, 2 redouble, and
-`3 + (level - 1) * 5 + (color - 1)` for a bid, so 3 is 1♣ and 37 is 7NT.
-
-| Object | Operation | Input | Output |
-|---|---|---|---|
-| host | 1 describe_auction | `{dealer, calls}` | `{completed, minimumLevel: [5 numbers, clubs to no trump], canDouble, canRedouble, contract?}` |
-| host | 2 generate_deals | `{count, seed?}` | `[{dealer, hands: [n, e, s, w]}]` |
-| host | 3 describe_hand | a hand | `{points, pointsNt, spades, hearts, diamonds, clubs}` |
-| host | 4 describe_pair | `{deal, contract}` | `{points, trumps?}` |
-| host | 5 score | `{contract, tricks, vulnerable}` | a number |
-| host | 6 describe_solver | empty | `{available, unavailableReason?, version?, platform?, bits?, cores?, details?}` |
-| host | 7 analyse | `{table, dealer, vulnerability, contract?}` | the record `DealAnalysis` |
-| host | 8 generate_system | `{system, rules}` | `{system, conflicts: [{nodeId, path}]}` |
-| host | 9 validate_system | the system document | a list of issues |
-| system | 1 name | empty | a string |
-| system | 2 dump | `{indented}` | the document itself, not a JSON string |
-| system | 3 find_opening, 4 find_defence | `{nodeId}` | `{nodeId, call, condition?, convention?, description?, interjections}` or `null` |
-| system | 5 has_convention | `{name}` | a boolean |
-| engine | 1 next_call | `{hand, dealer, calls}` | `{call, nodeId?, convention?, explanation?}` |
-| engine | 2 bid_out | `{dealer, hands}` | `{calls: [as above], contract?, error?}` |
-| engine | 3 explain | `{dealer, calls}` | `{isFromSystem, explanation}` |
-| engine | 4 check | `{hand, dealer, calls}` | `{promised?, suggested?}` or `null` |
-| engine | 5 deal_for_practice | `{seed?, index, seats, role, openingId?, defenceId?, convention?}` | `{deal, seat}` or `null` |
-
-A trick table is a list of 20 numbers: north, east, south, west, and for each clubs, diamonds, hearts, spades, no trump. A
-contract is `{declarer, level, color, isDoubled, isRedoubled}`. `solve` takes a deal and gives a table.
+The bodies in `src/ffi/mod.rs` are placeholders that return 199. Replace them as the operations appear.
 
 `crate-type` stays `rlib`, `cdylib` and `staticlib`. The staticlib is for iOS.
 
 ## 11. The C# side
 
-1. Move the interfaces and types of `Cdb.EngineLegacy` that are public (everything except `EngineHost`) to a project
-   `Cdb.EngineContract`. The namespace stays `Cdb.Engine`, so no using changes. `TrickTable` needs a constructor both engines can call.
-2. `Cdb.EngineNative` implements the interfaces over P/Invoke with `SafeHandle` for the three handles. `SolveAsync` wraps the
-   callback in a `TaskCompletionSource` created with `RunContinuationsAsynchronously`. Status 102 becomes a cancelled task,
-   103 an `ObjectDisposedException`, 100 and 101 an `InvalidOperationException`.
-3. The tests in `Cdb.Engine.Tests/Legacy` create their host in one place and run for both engines. `ModelMappingTests` and
-   `WorkQueueTests` test internals of the C# engine and stay as they are. `EngineProbe` compares Model with the stateless
-   C# engine; add the native engine as a third voice.
-4. The native library is built by cargo and copied next to the test assembly. Building the C# solution must keep working on
-   a machine without Rust: when the library is missing, the native tests are reported as skipped, not as passed.
+| Project | Holds |
+|---|---|
+| `Cdb.EngineContract` | the interfaces and types the server uses, namespace `Cdb.Engine` |
+| `Cdb.EngineLegacy` | the C# engine behind them, built on Model |
+| `Cdb.EngineNative` | the Rust engine behind them, namespace `Cdb.Engine.Native` |
+
+What is left to write in `Cdb.EngineNative` is the class `NativeEngineHost`, with its system and engine, on top of the structs and functions that are
+already there:
+
+- `SafeHandle` for the host, the system and the engine. The memory handle is freed in a `finally` right after its texts have been copied.
+- `SolveAsync` wraps the callback in a `TaskCompletionSource` created with `RunContinuationsAsynchronously`, passed through a `GCHandle`. Status 102
+  becomes a cancelled task and 103 an `ObjectDisposedException`.
+- Status 1 to 10 becomes an `EngineException`. 100 and 101 become an `InvalidOperationException`, because they are bugs.
+- An auction of more than 62 calls cannot be passed on. Refuse it with BiddingFailed and the message for an auction that is too long.
+- Nothing is decided in C#. If the wrapper needs a rule of bridge, the crate is missing an operation.
+
+To run the tests against it, add `Cdb.Engine.Tests/Engines/NativeEngine.cs` under `#if NATIVE_ENGINE`: the partial method `TestHosts.AddNative`, and one
+derived class for each test class in that folder, like those in `TestHosts.cs`. No existing test has to change. The project defines `NATIVE_ENGINE`
+when `target/release` holds the library, so the solution still builds on a machine without Rust, and `AbiTests` reports a skipped test there.

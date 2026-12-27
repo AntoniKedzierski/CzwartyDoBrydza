@@ -7,10 +7,9 @@ statically, on every platform. The C# engine uses a prebuilt `dds.dll` or `libdd
 
 - The fork is https://github.com/AntoniKedzierski/dds. Its branch `main` is at `cd953c24a68cb8117bff4fcfd1807ad18a197f6c`, which is the
   commit of tag `v3.1.1`, the latest release of https://github.com/dds-bridge/dds as of 27 December 2026.
-- Add it as a git submodule at `Cdb.Engine/vendor/dds`.
-- The submodule points at a commit of the fork that is `v3.1.1` plus one commit with [dds-ios.patch](dds-ios.patch). Keep it on a branch of
-  its own, for example `cdb/v3.1.1`, so that later releases can be merged. Creating the branch means pushing to the fork: prepare the
-  commit and ask the user before you push.
+- It is the git submodule `Cdb.Engine/vendor/dds`, which points at that commit today.
+- [dds-ios.patch](dds-ios.patch) still has to go in. It belongs on a branch of the fork, `cdb/v3.1.1`, as one commit on top of the release, so that
+  later releases can be merged. The submodule then points at that commit. This needs a push to the fork: ask the user first.
 - Keep the license of DDS next to every binary that contains it.
 - Everything that clones the repository to build the crate needs `--recurse-submodules`. The production image is still built from the C#
   projects, so `Dockerfile` does not change in this port.

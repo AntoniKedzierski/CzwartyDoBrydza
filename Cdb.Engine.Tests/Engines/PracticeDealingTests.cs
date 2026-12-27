@@ -5,19 +5,16 @@ using Model.Dealing;
 using static Cdb.EngineTests.TestSystem;
 using Domain = Model.Enums;
 
-namespace Cdb.EngineTests.Legacy;
+namespace Cdb.EngineTests.Engines;
 
 /// <summary>The expected deals are dealt the way the server deals them today, so the seeds of the players keep their deals.</summary>
-public class PracticeDealingTests : IDisposable {
+public abstract class PracticeDealingTests(Func<SolverOptions, IEngineHost> open) : IDisposable {
 
-    private readonly EngineHost _host = new(new SolverOptions { Enabled = false });
+    private readonly IEngineHost _host = open(new SolverOptions { Enabled = false });
     private readonly BiddingSystem _model = Seed("WJ Jassem");
-    private readonly IBiddingEngine _engine;
+    private IBiddingEngine? _loaded;
 
-
-    public PracticeDealingTests() {
-        _engine = _host.CreateEngine(_host.LoadSystem(SeedJson("WJ Jassem")));
-    }
+    private IBiddingEngine Engine => _loaded ??= _host.CreateEngine(_host.LoadSystem(SeedJson("WJ Jassem")));
 
 
     public void Dispose() => _host.Dispose();
@@ -31,7 +28,7 @@ public class PracticeDealingTests : IDisposable {
 
         for (var index = 0; index < 8; index++) {
             var hands = PracticeDealer.Deal(DealRandom.ForDeal("solo", index), opening, opener)!;
-            var deal = _engine.DealForPractice(new PracticeRequest { Seed = "solo", Index = index, Role = role, OpeningId = opening.NodeId })!;
+            var deal = Engine.DealForPractice(new PracticeRequest { Seed = "solo", Index = index, Role = role, OpeningId = opening.NodeId })!;
 
             Assert.Equal(new PracticeDeal(hands.ToContract((Domain.PlayerPosition)(index % 4)), PlayerPosition.South), deal);
             Assert.True(opening.Matches(deal.Deal[(PlayerPosition)opener].ToModel()));
@@ -42,7 +39,7 @@ public class PracticeDealingTests : IDisposable {
     [Fact]
     public void Nothing_chosen_deals_at_random() {
         var hands = PracticeDealer.Deal(DealRandom.ForDeal("solo", 5), null, Domain.PlayerPosition.South)!;
-        Assert.Equal(hands.ToContract(Domain.PlayerPosition.East), _engine.DealForPractice(new PracticeRequest { Seed = "solo", Index = 5 })!.Deal);
+        Assert.Equal(hands.ToContract(Domain.PlayerPosition.East), Engine.DealForPractice(new PracticeRequest { Seed = "solo", Index = 5 })!.Deal);
     }
 
 
@@ -57,7 +54,7 @@ public class PracticeDealingTests : IDisposable {
             var opener = seats[random.Next(2)];
             var hands = PracticeDealer.Deal(random, opening, opener)!;
 
-            var deal = _engine.DealForPractice(new PracticeRequest { Seed = "duo", Index = index, Seats = [PlayerPosition.South, PlayerPosition.North], OpeningId = opening.NodeId })!;
+            var deal = Engine.DealForPractice(new PracticeRequest { Seed = "duo", Index = index, Seats = [PlayerPosition.South, PlayerPosition.North], OpeningId = opening.NodeId })!;
             Assert.Equal(new PracticeDeal(hands.ToContract((Domain.PlayerPosition)(index % 4)), (PlayerPosition)opener), deal);
             openers.Add(deal.Seat);
         }
@@ -74,7 +71,7 @@ public class PracticeDealingTests : IDisposable {
         var targets = ConventionDealer.NodesOf(_model, ConventionDealer.Key(convention));
         var found = ConventionDealer.Find(_model, targets, null, null, (Domain.PracticeRole)role, DealRandom.ForDeal("convention", 3))!;
 
-        var deal = _engine.DealForPractice(new PracticeRequest { Seed = "convention", Index = 3, Role = role, Convention = convention })!;
+        var deal = Engine.DealForPractice(new PracticeRequest { Seed = "convention", Index = 3, Role = role, Convention = convention })!;
         Assert.Equal(new PracticeDeal(found.Hands.ToContract(found.Dealer), PlayerPosition.South), deal);
 
         var bidder = role == PracticeRole.Opener ? PlayerPosition.South : PlayerPosition.North;
@@ -85,7 +82,7 @@ public class PracticeDealingTests : IDisposable {
     [Fact]
     public void Defence_is_made_by_the_practising_seat() {
         var defence = _model.Defences()!.Bids.First(node => _model.FindDefence(node.NodeId) != null);
-        var deal = _engine.DealForPractice(new PracticeRequest { Seed = "defence", DefenceId = defence.NodeId })!;
+        var deal = Engine.DealForPractice(new PracticeRequest { Seed = "defence", DefenceId = defence.NodeId })!;
 
         Assert.Contains(Seated(deal.Deal), entry => entry.Seat == PlayerPosition.South && entry.Call.NodeId == defence.NodeId);
     }
@@ -112,7 +109,7 @@ public class PracticeDealingTests : IDisposable {
         Refused(new PracticeRequest { Seats = [] }, "Nobody");
 
         void Refused(PracticeRequest request, string reason) {
-            var exception = Assert.Throws<EngineException>(() => _engine.DealForPractice(request));
+            var exception = Assert.Throws<EngineException>(() => Engine.DealForPractice(request));
             Assert.Equal(EngineError.InvalidRequest, exception.Error);
             Assert.Contains(reason, exception.Message);
         }
@@ -122,7 +119,7 @@ public class PracticeDealingTests : IDisposable {
     [Fact]
     public void System_says_what_can_be_practised() {
         var opening = Opening("1NT");
-        var system = _engine.System;
+        var system = Engine.System;
 
         Assert.Equal((opening.Condition, "1NT"), (system.FindOpening(opening.NodeId)!.Condition, system.FindOpening(opening.NodeId)!.Call.ToString()));
         Assert.Null(system.FindDefence(opening.NodeId));
@@ -143,7 +140,7 @@ public class PracticeDealingTests : IDisposable {
 
 
     private IEnumerable<(PlayerPosition Seat, CallDecision Call)> Seated(Deal deal) {
-        return _engine.BidOut(deal).Calls.Select((call, index) => (new Auction(deal.Dealer).SeatOf(index), call));
+        return Engine.BidOut(deal).Calls.Select((call, index) => (new Auction(deal.Dealer).SeatOf(index), call));
     }
 
 

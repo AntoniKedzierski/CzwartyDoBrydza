@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using Model.Bidding;
 using Model.Bidding.AI;
 using Model.Bidding.Bids;
@@ -30,22 +29,8 @@ public class AuctionSnapshotTests {
         var system = TestSystem.Seed(name);
         var deals = DealGenerator.Generate(Deals, Seed);
         var actual = deals.Select((deal, index) => Line(system, deal, index)).ToArray();
-        var path = SnapshotPath(name);
 
-        if (Environment.GetEnvironmentVariable("UPDATE_SNAPSHOTS") == "1") {
-            File.WriteAllText(path, string.Join('\n', actual) + "\n");
-            return;
-        }
-
-        var expected = File.ReadAllLines(path);
-        Assert.Equal(expected.Length, actual.Length);
-
-        var changed = Enumerable.Range(0, Deals).Where(index => expected[index] != actual[index]).ToList();
-        if (changed.Count > 0) {
-            var first = changed[0];
-            var hands = string.Join("  ", deals[first].Hands.Select(entry => $"{entry.Key} {Notation.Write(entry.Value)}"));
-            Assert.Fail($"{changed.Count} of {Deals} auctions changed. The first one:\n{hands}\nwas {expected[first]}\nis  {actual[first]}");
-        }
+        Snapshot.Matches(name, actual, index => string.Join("  ", deals[index].Hands.Select(entry => $"{entry.Key} {Notation.Write(entry.Value)}")));
     }
 
 
@@ -65,10 +50,5 @@ public class AuctionSnapshotTests {
 
         var bid = new Bid { Type = BidType.Submit, Value = contract.Value, Color = contract.Color };
         return $"{contract.Player.ToString()[0]} {Notation.Write(bid)}" + (contract.IsRedoubled ? " XX" : contract.IsDoubled ? " X" : "");
-    }
-
-
-    private static string SnapshotPath(string name, [CallerFilePath] string source = "") {
-        return Path.Combine(Path.GetDirectoryName(source)!, "..", "Snapshots", $"{name}.txt");
     }
 }

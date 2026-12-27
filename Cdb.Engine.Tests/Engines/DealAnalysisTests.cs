@@ -5,13 +5,13 @@ using Model.Helpers;
 using Model.Scoring;
 using Domain = Model.Enums;
 
-namespace Cdb.EngineTests.Legacy;
+namespace Cdb.EngineTests.Engines;
 
-public class DealAnalysisTests {
+public abstract class DealAnalysisTests(Func<SolverOptions, IEngineHost> open) {
 
     [Fact]
     public async Task Says_everything_model_says_about_a_deal() {
-        using var host = new EngineHost();
+        using var host = open(new SolverOptions());
         using var solver = new DoubleDummySolver(new DoubleDummyOptions());
 
         foreach (var deal in host.GenerateDeals(3, "analysis")) {
@@ -35,7 +35,7 @@ public class DealAnalysisTests {
 
     [Fact]
     public void Describes_hands_and_pairs_like_model() {
-        using var host = new EngineHost(new SolverOptions { Enabled = false });
+        using var host = open(new SolverOptions { Enabled = false });
 
         foreach (var deal in host.GenerateDeals(50, "strength")) {
             var hand = deal.North.ToModel();
@@ -56,7 +56,7 @@ public class DealAnalysisTests {
     [InlineData(true, false, 8, false, -300)]
     [InlineData(true, true, 8, true, -1000)]
     public void Scores_a_contract(bool doubled, bool redoubled, int tricks, bool vulnerable, int expected) {
-        using var host = new EngineHost(new SolverOptions { Enabled = false });
+        using var host = open(new SolverOptions { Enabled = false });
         Assert.Equal(expected, host.Score(new Contract(PlayerPosition.North, 4, BidColor.Spades, doubled, redoubled), tricks, vulnerable));
     }
 

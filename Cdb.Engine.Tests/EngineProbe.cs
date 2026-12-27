@@ -1,4 +1,5 @@
 using Cdb.Engine;
+using Cdb.EngineTests.Engines;
 using Model.Bidding;
 using Model.Bidding.AI;
 using Model.Bidding.AI.Engine;
@@ -42,19 +43,25 @@ public static class EngineProbe {
 
         try {
             var answer = engine.Get();
-            Assert.Equal(answer.ToDecision(), Stateless(system).NextCall(Notation.Hand(hand).ToContract(), auction.ToContract()));
+            Assert.All(Stateless(system, hand, auction), ask => Assert.Equal(answer.ToDecision(), ask()));
             return new Answer(answer, engine);
         }
         catch (Exception exception) when (exception is not Xunit.Sdk.XunitException) {
-            var failure = Assert.Throws<EngineException>(() => Stateless(system).NextCall(Notation.Hand(hand).ToContract(), auction.ToContract()));
-            Assert.Equal((EngineError.BiddingFailed, exception.Message), (failure.Error, failure.Message));
+            Assert.All(Stateless(system, hand, auction), ask => {
+                var failure = Assert.Throws<EngineException>(() => ask());
+                Assert.Equal((EngineError.BiddingFailed, exception.Message), (failure.Error, failure.Message));
+            });
             throw;
         }
     }
 
 
-    public static IBiddingEngine Stateless(BiddingSystem system) {
-        using var host = new EngineHost(new SolverOptions { Enabled = false });
-        return host.CreateEngine(host.LoadSystem(BiddingSystemJson.DumpSystem(system)));
+    /// <summary>The same question for every engine behind the contract.</summary>
+    private static IEnumerable<Func<CallDecision>> Stateless(BiddingSystem system, string hand, Model.Bidding.Auction auction) {
+        return TestHosts.All.Select(open => (Func<CallDecision>)(() => {
+            using var host = open(new SolverOptions { Enabled = false });
+            var engine = host.CreateEngine(host.LoadSystem(BiddingSystemJson.DumpSystem(system)));
+            return engine.NextCall(Notation.Hand(hand).ToContract(), auction.ToContract());
+        }));
     }
 }

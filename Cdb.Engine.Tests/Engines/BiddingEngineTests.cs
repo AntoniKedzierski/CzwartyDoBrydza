@@ -5,11 +5,11 @@ using Model.Dealing;
 using static Cdb.EngineTests.TestSystem;
 using Auction = Cdb.Engine.Auction;
 
-namespace Cdb.EngineTests.Legacy;
+namespace Cdb.EngineTests.Engines;
 
-public class BiddingEngineTests : IDisposable {
+public abstract class BiddingEngineTests(Func<SolverOptions, IEngineHost> open) : IDisposable {
 
-    private readonly EngineHost _host = new(new SolverOptions { Enabled = false });
+    private readonly IEngineHost _host = open(new SolverOptions { Enabled = false });
 
     public static TheoryData<string> Seeds => [.. SeedNames];
 

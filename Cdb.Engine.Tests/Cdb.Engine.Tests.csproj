@@ -4,6 +4,8 @@
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DefineConstants Condition="Exists('..\Cdb.Engine\target\release\cdb_engine.dll') Or Exists('..\Cdb.Engine\target\release\libcdb_engine.so')">$(DefineConstants);NATIVE_ENGINE</DefineConstants>
     <IsPackable>false</IsPackable>
     <RootNamespace>Cdb.EngineTests</RootNamespace>
   </PropertyGroup>
@@ -16,6 +18,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Cdb.EngineLegacy\Cdb.EngineLegacy.csproj" />
+    <ProjectReference Include="..\Cdb.EngineNative\Cdb.EngineNative.csproj" />
     <ProjectReference Include="..\Model\Model.csproj" />
   </ItemGroup>
 
@@ -26,6 +29,13 @@
   <!-- Frozen copies of the seed systems, so editing a system in the application does not move the snapshots. -->
   <ItemGroup>
     <EmbeddedResource Include="Systems\*.json.gz" LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- The Rust engine, when it has been built in the release profile. Without it its tests are skipped. -->
+  <ItemGroup>
+    <None Include="..\Cdb.Engine\target\release\cdb_engine.dll" Link="cdb_engine.dll" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\Cdb.Engine\target\release\cdb_engine.dll')" />
+    <None Include="..\Cdb.Engine\target\release\libcdb_engine.so" Link="libcdb_engine.so" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\Cdb.Engine\target\release\libcdb_engine.so')" />
+    <EmbeddedResource Include="..\Cdb.Engine\abi-layout.txt" LogicalName="abi-layout.txt" />
   </ItemGroup>
 
 </Project>

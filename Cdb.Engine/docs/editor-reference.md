@@ -171,15 +171,14 @@ path is the name of the root and the bids, joined with ` > `. Here the suits are
 elsewhere. An unnamed root is `<root>`. The convention context lists the conventions from the top down to this bid as `<bid>: <name>`,
 joined with ` | `. The messages are in the source; copy them exactly.
 
-## 5. Tests to write in C# first
+## 5. Tests
 
-There are none for either feature. Add them to `Cdb.Engine.Tests` before porting:
+The behaviour is pinned in `Cdb.Engine.Tests/Editor`:
 
-- **Validator, seeds.** The full list of issues for both frozen systems, recorded like the auction snapshots. Today `Naturalny` has none
-  and `WJ Jassem` has 13, of which 4 carry a `repair` and 5 a `conditionRepair`.
-- **Validator, cases.** One small tree for each issue in section 4, and for each text pattern.
-- **Generator, seed.** The tree generated from the rules of the frozen `Naturalny`, recorded as text. It differs from the stored system,
-  so do not compare the two with each other.
-- **Generator, cases.** Every kind of pattern, compacting, `higherFirst`, the generated texts, and the id of the example above.
-- **Regenerate.** A changed, a deleted and an added bid, each with rules that leave it alone and with rules that change it, and an
-  added bid that loses its parent.
+- `TreeValidatorTests`: one small tree for each kind of issue and each text pattern, and the issues of both frozen systems in
+  `Snapshots/<system> issues.txt`. `Naturalny` has none and `WJ Jassem` has 13. A line is `path | node id | conventions | message | range
+  repair | text repair`.
+- `SystemGeneratorTests`: patterns, contexts, compacting, ranges, texts, ids, and the tree generated from the rules of `Naturalny` in
+  `Snapshots/Naturalny generated.txt`. The stored system differs from that tree, because the author has changed it by hand.
+- `SystemRegenerationTests`: changed, deleted and added bids, with rules that leave them alone and rules that change them. Generating
+  again over the stored `Naturalny` with its own rules gives it back unchanged, except that four stops written `1.0` become `1`.

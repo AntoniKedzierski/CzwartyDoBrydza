@@ -698,7 +698,7 @@ The generator and the validator are described in the [editor reference](editor-r
 
 ## 9. How the server uses Model
 
-Everything that bids, deals or scores goes through the interfaces of `Cdb.EngineLegacy` (namespace `Cdb.Engine`), which is
+Everything that bids, deals or scores goes through the interfaces of `Cdb.EngineContract` (namespace `Cdb.Engine`), which is
 the surface the Rust engine has to offer:
 
 | Interface | What it does |
@@ -717,7 +717,7 @@ minutes after its last use.
 ## 10. Quirks to reproduce
 
 Each item is how the current code behaves, and most look unintended. The port reproduces all of them, because the only
-proof that it is right is that it gives the same auctions as C#. Fixing them is separate work for later. Tests in
+proof that it is right is that it gives the same auctions as C#. They are fixed afterwards, in Rust only. Tests in
 `Cdb.Engine.Tests/Engine/QuirkTests.cs` hold every item in place, numbered the same way.
 
 - Q1. `Bid.IsBidLegal` compares the colour with the last non-pass call instead of the last submit. After 1♥ X, any
@@ -802,7 +802,7 @@ a value, and the replay around it.
 
 ### 11.4 C# to Rust mapping
 
-The module layout of the crate (`Cdb.Engine/src`) follows this table. The modules `editor`, `host`, `engine::replay` and `ffi` do not
+The module layout of the crate (`Cdb.Engine/src`) follows this table. The modules `editor`, `host` and `engine::replay` do not
 exist yet.
 
 | Rust module | C# source |
@@ -831,5 +831,5 @@ exist yet.
 | `editor::condition` | `Bidding/Validation/ConditionReader.cs` |
 | `host` | `Cdb.EngineLegacy/EngineHost.cs`, `WorkQueue.cs`, `AnalysisMapping.cs` |
 | `engine::replay` | `Cdb.EngineLegacy/BiddingEngine.cs`, `PracticeDealing.cs` |
-| `error` | `Cdb.EngineLegacy/EngineException.cs` |
+| `error` | `Cdb.EngineContract/EngineException.cs` |
 | `ffi` | new, the C ABI of the contract |

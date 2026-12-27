@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- What the server knows about the engine. Implemented by Cdb.EngineLegacy in C# and by Cdb.EngineNative over the Rust one. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Cdb.Engine</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Cdb.EngineLegacy" />
+    <InternalsVisibleTo Include="Cdb.EngineNative" />
+    <InternalsVisibleTo Include="Cdb.Engine.Tests" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,4 @@
+[submodule "Cdb.Engine/vendor/dds"]
+	path = Cdb.Engine/vendor/dds
+	url = https://github.com/AntoniKedzierski/dds
+	shallow = true
