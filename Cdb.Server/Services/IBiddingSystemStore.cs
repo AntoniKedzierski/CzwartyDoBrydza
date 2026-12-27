@@ -1,4 +1,4 @@
-using Model.Bidding.AI;
+using Cdb.Engine.Documents;
 using Cdb.Server.Contracts;
 
 namespace Cdb.Server.Services;
@@ -11,7 +11,9 @@ public enum SystemAccessResult {
     Forbidden,
     NameTaken,
     /// <summary>Asked to take a seed's changes for a system that is not a fork, or whose seed is gone.</summary>
-    NotAFork
+    NotAFork,
+    /// <summary>The system is there and may be read, but nobody can bid with it: it has no openings or no defences.</summary>
+    Unplayable
 }
 
 
@@ -41,6 +43,9 @@ public interface IBiddingSystemStore {
     Task<IReadOnlyList<BiddingSystemSummary>> ListSeedsAsync(CancellationToken cancellationToken = default);
 
     Task<SystemOperation<BiddingSystem>> GetAsync(Guid id, Guid userId, bool isAdmin, CancellationToken cancellationToken = default);
+
+    /// <summary>When a system last changed, under the same rules as <see cref="GetAsync"/> but without reading the tree.</summary>
+    Task<SystemOperation<DateTimeOffset>> VersionAsync(Guid id, Guid userId, bool isAdmin, CancellationToken cancellationToken = default);
 
     /// <summary>Creates a system. An administrator's becomes a seed; anyone else's is their own.</summary>
     Task<SystemOperation<BiddingSystemSummary>> CreateAsync(string name, BiddingSystem system, Guid userId, bool isAdmin, CancellationToken cancellationToken = default);

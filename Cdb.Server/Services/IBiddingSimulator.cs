@@ -1,9 +1,9 @@
-using Model.Bidding.AI;
+using Cdb.Engine;
 using Cdb.Server.Contracts;
 
 namespace Cdb.Server.Services;
 
 public interface IBiddingSimulator {
 
-    SimulationResponse Simulate(BiddingSystem system, SimulationRequest request);
+    SimulationResponse Simulate(IBiddingEngine engine, SimulationRequest request);
 }

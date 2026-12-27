@@ -5,6 +5,8 @@ engine in Rust (`Cdb.Engine`) and get the same auctions out of it. It covers the
 format, the engine algorithm step by step, everything built around the engine (dealing, auction rules, scoring, double
 dummy), and the places where the current code behaves differently from what its comments say.
 
+The port is done and `Model` is no longer used. The document stays as the description of what the crate does and why.
+
 File paths are relative to `Model/`. Where a number, a sort order or a tie-break is given, it is the one the code uses.
 
 ## 1. Project layout
@@ -21,8 +23,8 @@ File paths are relative to `Model/`. Where a number, a sort order or a tie-break
 | `Dealing/` | the seeded generator, conditioned dealing, convention search | yes |
 | `Scoring/BridgeScoring.cs` | duplicate scoring | yes |
 | `DoubleDummy/` | DDS wrapper, par, post-mortem of an auction | yes, rebuilt on DDS linked into the crate |
-| `Bidding/Generator/` | builds a system tree from rules (editor feature) | later |
-| `Bidding/Validation/` | checks a system tree for contradictions (editor feature) | later |
+| `Bidding/Generator/` | builds a system tree from rules (editor feature) | yes, see the [editor reference](editor-reference.md) |
+| `Bidding/Validation/` | checks a system tree for contradictions (editor feature) | yes, see the [editor reference](editor-reference.md) |
 | `Player.cs`, `Points/IPoints.cs`, `Conventions/`, `Enums/GameMode.cs`, `ForcingStrategy.cs`, `ConventionLevel.cs`, `PlayerRole.cs` | leftovers, barely or not used | no |
 
 The only package dependency is Newtonsoft.Json, used by the legacy `BiddingSystem(string filePath)` constructor.
@@ -335,8 +337,8 @@ A node in a seed file looks like this (abridged):
 }
 ```
 
-Seed systems are in `Cdb.Server/Seed/` (`Naturalny.json`, `WJ Jassem.json` with about 3,000 nodes, `WJ Stary
-Duce.json`). They are the best test input for the port.
+Seed systems are in `Cdb.Server/Seed/` (`Naturalny.json`, `WJ Jassem.json` with about 3,000 nodes). They are the
+best test input for the port.
 
 ## 6. The engine (`Bidding/AI/Engine/`)
 
@@ -352,6 +354,19 @@ One `BidEngine` sits in one seat for one deal. It is created with the seat's `Ha
 `Get()` returns the next call. It throws `InvalidOperationException("The engine selected an illegal bid.")` when the
 chosen call is illegal, returns a pass explained as "no matching bid in the system or naturally" when nothing was
 chosen, and appends the result to `OwnBidsHistory`.
+
+`Observe(made)` tells the engine what its seat really said, between `Get()` and the call entering the auction. It does
+nothing when the call is the one `Get()` returned. Otherwise it takes the branches as they stood before the choice and
+follows the call that was made:
+
+- a call found among the children of the heads moves the branches there (only when partner has just bid, because after
+  partner's pass the children are his answers);
+- a pass the system does not describe leaves the branches where they were and does not count as an own bid;
+- any other call turns every branch into an `ExtendedSystemBranch`;
+- with no branches yet, the call is looked up among the openings and defences.
+
+`Cdb.EngineLegacy` keeps no engine between calls. For every request it replays the auction through a fresh `BidEngine`,
+calling `Get()` and `Observe()` at each earlier turn of the seat.
 
 ### 6.2 Choosing a call (`SelectOptimalBid`)
 
@@ -527,7 +542,8 @@ score = round(sqrt(1 / (1 - 0.95 * r) - 1), 4)
 ### 6.10 Explanations
 
 System calls are explained by the node's `Condition`. Natural calls carry a Polish sentence from the code
-("Zgłoszenie gry. ...", "Inwit do gry BA.", and so on). Engine exceptions are in English.
+("Inwit do gry BA.", and so on; the full list is in section 9 of the [contract](engine-contract.md)). Engine exceptions are
+in English.
 
 ## 7. Around the engine
 
@@ -678,37 +694,33 @@ rejection, up to 5,000,000 shuffles; deals in the seat order of `Pair.Seats()` t
 batch, and counts for every declarer, level and denomination how often the contract makes, or goes down doubled for at
 most `penaltyLimit`. Its seed is an integer used directly as the generator state.
 
-## 8. Editor features (not needed for the engine)
+## 8. Editor features
 
-- `Bidding/Generator/SystemGenerator.cs` with `SystemRule.cs`: builds a whole tree from rules (`Opening`, `Response`,
-  `Defence`, `InterjectedResponse`; bid patterns by kind, suit set, level and jump), and `Regenerate` merges a new
-  generation into an edited tree, reporting conflicts. Nodes that differ only by interjection are merged into one node
-  with a list of interjections.
-- `Bidding/Validation/TreeValidator.cs`: checks a tree and returns `ValidationIssue`s (severity, Polish message, path,
-  node id, an optional `RangeRepair` or `ConditionRepair`). It reads point and suit statements from the Polish
-  `Condition` text and compares them with the ranges, checks that minimum suit lengths fit in 13 cards, and tracks what
-  each partner has shown (`Constraints/`).
-- `Bidding/Validation/ConditionReader.cs`: the regular expressions that read suit lengths from a condition ("5+ kierów",
-  "brak 4 pików", "dokładnie 5 trefli").
+The generator and the validator are described in the [editor reference](editor-reference.md).
 
-## 9. How the server uses Model
+## 9. How the server uses the engine
 
-| Server code | Model calls |
+The server does not use Model. Everything goes through the interfaces of `Cdb.EngineStructure` (namespace `Cdb.Engine`), which is
+the surface the Rust engine offers:
+
+| Interface | What it does |
 |---|---|
-| `TableEngine` | `BotAuction.SeatBots`, `BidEngine.Get` through `Player.MakeBid`, `BidExplainer`, `AuctionRules` |
-| `PracticeService`, `DuoSession`, `TableHub` | `PracticeDealer`, `ConventionDealer`, `DealRandom.ForDeal`, `AuctionRules` |
-| `ReplayService` | `DealGenerator.Validate`, `AuctionRules` |
-| `BiddingSimulator` | `DealGenerator.Validate`, `BotAuction.Run` |
-| `DoubleDummyService`, `AnalysisController`, `DoubleDummyMapping` | `DoubleDummySolver` (one instance for the process), `DoubleDummyAnalysis`, `DealGenerator.Validate` |
-| `DatabaseInitializer`, `SeedExporter`, `BiddingSystemMapper` | `BiddingSystemJson.LoadSystem` / `DumpSystem`, `AssignParent`, `AssignContinuations` |
-| `BiddingSystemsController` | `SystemGenerator`, `TreeValidator` |
+| `IEngineHost` | one per process: loads systems, creates engines, owns the DDS pool, describes auctions and hands, scores, analyses |
+| `IBiddingSystem` | a loaded, immutable system: dump, lookups of openings, defences and conventions |
+| `IBiddingEngine` | stateless bidding with one system: next call, whole auction, meaning and check of a call, practice deals |
+| `ISystemEditor` | the generator and the validator, called from `BiddingSystemsController` |
 
-`ContractSimulation` has no caller in the server yet.
+The storage of trees (`BiddingSystemStore`, `BiddingSystemMapper`, `BidNodeRecord`) and the seed files (`DatabaseInitializer`,
+`SeedExporter`, `LegacyDatabaseUpgrader`) use the document types of `Cdb.Engine.Documents`, which are plain data. `EngineProvider` turns a stored tree into an engine and keeps it for five
+minutes after its last use.
 
-## 10. Behaviour to decide on before porting
+`ContractSimulation` has no caller.
 
-Each item is how the current code behaves. A faithful port reproduces it; a fix changes the auctions the bots produce.
-Decide per item, and change behaviour only after the port matches the C# auctions (section 11.3).
+## 10. Quirks to reproduce
+
+Each item is how the current code behaves, and most look unintended. The port reproduces all of them, because the only
+proof that it is right is that it gives the same auctions as C#. They are fixed afterwards, in Rust only. Tests in
+`Cdb.Engine.Tests/Engine/QuirkTests.cs` hold every item in place, numbered the same way.
 
 - Q1. `Bid.IsBidLegal` compares the colour with the last non-pass call instead of the last submit. After 1♥ X, any
   1-level suit counts as legal for the engine, and `Auction.Submit` accepts it.
@@ -744,55 +756,56 @@ Decide per item, and change behaviour only after the port matches the C# auction
   overwritten by any submit of the same player.
 - Q14. `Bid.Equals` treats a missing level on the other side as "any level". Tree lookups rely on it for passes and
   doubles.
+- Q15. `CanClaimNoTrumpContract` rejects a hand only when the upper bound of the points is at most 25. Opposite a bid
+  with no upper bound ("12+") four cards in every suit are enough, so a hand with no high cards bids 3NT.
+- Q16. `GoToOpenings` cannot lead to an opening. The engine tries a defence only after the openings gave nothing, so a
+  defence with this flag repeats the same failed search and the engine passes, even when another defence matches.
+- Q17. `GetSequenceHeads` searches openings and defences together. An enabled defence without interjections is therefore
+  read as a second meaning of partner's opening, and most answers then end in an exception. `WJ Jassem` has five such
+  defences (1♣ to 1NT, "Odzywka przeciwników."), all switched off.
+- Q18. When two branches choose the same node, which happens when two meanings of partner's bid continue in the same place
+  of the tree, `SystemBranchHelper` adds the node twice to a dictionary and fails with `An item with the same key has already
+  been added. Key: 1♢`. They agree, so nothing should be wrong. No auction of the seed systems runs into it.
 
 ## 11. Notes for the Rust port
 
-### 11.1 Shape of the crate
+The task, the decisions already made and the order of work are in [../AGENTS.md](../AGENTS.md). What the crate has to offer is in the
+[engine contract](engine-contract.md).
 
-The decisions already made for `Cdb.Engine`:
+### 11.1 Data model suggestions
 
-- The engine does not know the game loop. It answers "what would this seat call now" for a system, a hand and an
-  auction.
-- One engine instance holds one system. The system is loaded and linked once, kept immutable and shared (`Arc`), and
-  engines are cheap to create (one per table is fine).
-- DDS is compiled into the crate by `build.rs` with the `cc` crate, from our fork added as a git submodule. There is no
-  32-bit Android target.
-- The DDS solver contexts live in one process-wide pool created from configuration. Engines get a handle to it and
-  never own solvers, so a server can run thousands of engines on a few solvers.
-- The server calls the crate through a C ABI, the mobile app through flutter_rust_bridge.
-- System JSON goes in and out through `load_system` / `dump_system`, in the format of 5.4.
-- Exceptions are English. Polish text comes only from the system (conditions) and, for now, the natural bid texts.
+- Store the tree as a flat `Vec<Node>` with indices for parent, children and continuation, built once at load time. There
+  are no reference cycles, and the identity of a node is its index.
+- The engine's answer is a separate struct with the call, `node: Option<Uuid>` and the explanation. It replaces returning tree
+  nodes (Q9) and keeps the identity that `ConventionDealer` needs (7.7).
+- `NumberRange` becomes a struct with two `Option<i32>` bounds and named methods (`surely_at_least`, `surely_at_most`) in place of
+  operator overloads, because the C# operators do not mean ordinary comparison (2.5). Do not narrow the type to `u8`: the
+  validator reports bounds outside the domain, so it has to be able to read them.
+- The state of a seat (branches, own calls) is a plain value that lives as long as one request. `SystemBranch` and
+  `ExtendedSystemBranch` fit one struct with an optional off-system call.
 
-### 11.2 Data model suggestions
+### 11.2 How the C# engine became stateless
 
-- Store the tree as a flat `Vec<Node>` with indices for parent, children and continuation. `Parent` and
-  `Continuation` become plain indices, built once at load time, and there are no reference cycles.
-- A call is a small `Copy` value (`Pass`, `Double`, `Redouble`, `Bid { level, strain }`). The engine's answer is a
-  separate struct carrying the call, `node: Option<NodeId>` for a system call, and the explanation. This replaces
-  returning tree nodes (Q9) and keeps the identity that `ConventionDealer` needs (7.7).
-- `NumberRange` becomes `struct Range { lower: Option<u8>, upper: Option<u8> }` with named methods (`surely_at_least`,
-  `surely_at_most`) instead of operator overloads. The C# operators mean something different from normal comparison
-  (2.5), and named methods make that visible.
-- Natural bid explanations can become an enum of reasons plus parameters, rendered into Polish by the caller, so the
-  engine's output does not depend on a language.
+`BidEngine` still keeps state between calls. `BiddingEngine.NextCall` in `Cdb.EngineLegacy` rebuilds that state for every request by
+replaying the auction (6.1), and tests show that both give the same calls in 1,000 auctions. Port both: the state machine as
+a value, and the replay around it.
 
-### 11.3 Getting the same auctions
+### 11.3 Proving that the port is right
 
-The safest order is to port the engine as it is, including the branch state, and prove it matches the C# engine
-before changing anything:
+`Cdb.Engine.Tests` pins the C# behaviour: unit tests, scenarios on small systems, the quirks of section 10, and the auctions of
+500 deals for each frozen seed system.
 
-1. Export golden data from C#: for each seed system, a few thousand deals from `DealGenerator.Generate(n, seed)`,
-   each bid out with `BotAuction.Run`, written as JSON (hands, dealer, calls, explanations, error).
-2. Port `DealRandom` and `DealGenerator` first and check that Rust deals the same hands from the same seeds.
-3. Port the engine and compare auctions call by call against the golden data.
-4. Only then make the engine stateless. Its state (branch heads, `GameForcing` flags, own call count) can be rebuilt by
-   replaying the pair's calls from the auction on every request, or passed in and out explicitly. Rerun the
-   comparison after the change.
-5. Fix the quirks of section 10 one at a time, each with an updated golden set.
+- `Systems/*.json.gz` are the frozen systems, and `Snapshots/*.txt` the auctions. `Cdb.Engine/tests` has copies of both for the Rust tests. The deals come from
+  `generate_deals(500, "snapshot")`.
+- A snapshot line is `number|dealer|calls|contract`. A call is written `1C`, `3NT`, `p`, `X` or `XX`. A call from the system is followed by
+  a colon and the first eight characters of its node id. The contract is `S 4H X`, or `passed out`. A failed auction ends with `! `
+  and the error up to its first colon.
+- Compare whole lines and report the first call that differs, together with the four hands.
 
 ### 11.4 C# to Rust mapping
 
-The module layout of the crate (`Cdb.Engine/src`) follows this table.
+The module layout of the crate (`Cdb.Engine/src`) follows this table. The modules `editor`, `host` and `engine::replay` do not
+exist yet.
 
 | Rust module | C# source |
 |---|---|
@@ -815,4 +828,10 @@ The module layout of the crate (`Cdb.Engine/src`) follows this table.
 | `dealing::convention` | `Dealing/ConventionDealer.cs` |
 | `scoring` | `Scoring/BridgeScoring.cs` |
 | `dds` | `DoubleDummy/` |
-| `error` | the exception messages |
+| `editor::generator` | `Bidding/Generator/SystemGenerator.cs`, `SystemRule.cs` |
+| `editor::validator` | `Bidding/Validation/TreeValidator.cs`, `ValidationIssue.cs`, `RangeRepair.cs`, `Constraints/` |
+| `editor::condition` | `Bidding/Validation/ConditionReader.cs` |
+| `host` | `Cdb.EngineLegacy/EngineHost.cs`, `WorkQueue.cs`, `AnalysisMapping.cs` |
+| `engine::replay` | `Cdb.EngineLegacy/BiddingEngine.cs`, `PracticeDealing.cs` |
+| `error` | `Cdb.EngineStructure/EngineException.cs` |
+| `ffi` | new, the C ABI of the contract |

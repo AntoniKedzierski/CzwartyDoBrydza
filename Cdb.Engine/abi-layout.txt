@@ -1,0 +1,46 @@
+CdbText size 16 align 8
+  ptr at 0 size 8
+  len at 8 size 8
+CdbDeal size 40 align 8
+  hands at 0 size 32
+  dealer at 32 size 1
+CdbAuction size 64 align 1
+  dealer at 0 size 1
+  count at 1 size 1
+  calls at 2 size 62
+CdbContract size 12 align 4
+  score at 0 size 4
+  declarer at 4 size 1
+  level at 5 size 1
+  color at 6 size 1
+  doubling at 7 size 1
+  tricks at 8 size 1
+CdbStatus size 20 align 4
+  contract at 0 size 12
+  lowest_level at 12 size 5
+  completed at 17 size 1
+  can_double at 18 size 1
+  can_redouble at 19 size 1
+CdbDecision size 56 align 8
+  explanation at 0 size 16
+  convention at 16 size 16
+  node_id at 32 size 16
+  from_system at 48 size 1
+  call at 49 size 1
+CdbPractice size 80 align 8
+  seed at 0 size 16
+  convention at 16 size 16
+  opening_id at 32 size 16
+  defence_id at 48 size 16
+  index at 64 size 4
+  has_opening at 68 size 1
+  has_defence at 69 size 1
+  role at 70 size 1
+  seat_count at 71 size 1
+  seats at 72 size 4
+CdbAnalysis size 36 align 4
+  par_score at 0 size 4
+  lost at 4 size 8
+  miss at 12 size 2
+  par_count at 14 size 1
+  down at 15 size 20

@@ -15,12 +15,12 @@ namespace Cdb.Server.Controllers;
 [Produces("application/json")]
 public class ReplayController : ControllerBase {
 
-    private readonly IBiddingSystemStore _store;
+    private readonly IEngineProvider _engines;
     private readonly IReplayService _replay;
 
 
-    public ReplayController(IBiddingSystemStore store, IReplayService replay) {
-        _store = store;
+    public ReplayController(IEngineProvider engines, IReplayService replay) {
+        _engines = engines;
         _replay = replay;
     }
 
@@ -34,9 +34,9 @@ public class ReplayController : ControllerBase {
             return BadRequest("Wybierz system licytacyjny.");
         }
 
-        var operation = await _store.GetAsync(request.SystemId, User.RequireUserId(), User.IsAdmin(), cancellationToken);
+        var operation = await _engines.GetAsync(request.SystemId, User.RequireUserId(), User.IsAdmin(), cancellationToken);
         if (operation.Result != SystemAccessResult.Success) {
-            return NotFound("Nie znaleziono systemu licytacyjnego.");
+            return operation.Refusal();
         }
 
         return Answer(_replay.Start(operation.Value!, request));
@@ -53,9 +53,9 @@ public class ReplayController : ControllerBase {
             return BadRequest("Stan licytacji jest nieczytelny. Zacznij ją od nowa.");
         }
 
-        var operation = await _store.GetAsync(data.SystemId, User.RequireUserId(), User.IsAdmin(), cancellationToken);
+        var operation = await _engines.GetAsync(data.SystemId, User.RequireUserId(), User.IsAdmin(), cancellationToken);
         if (operation.Result != SystemAccessResult.Success) {
-            return NotFound("Nie znaleziono systemu licytacyjnego.");
+            return operation.Refusal();
         }
 
         return Answer(_replay.Bid(operation.Value!, data, new PracticeStoredBid(request.Type, request.Color, request.Value)));

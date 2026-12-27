@@ -1,5 +1,5 @@
 using Microsoft.Extensions.Options;
-using Model.Bidding.AI;
+using Cdb.Engine.Documents;
 using Cdb.Server.Configuration;
 using Cdb.Server.Contracts;
 

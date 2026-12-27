@@ -1,0 +1,500 @@
+0|N|2D:8e55b5a4 p 3D:e1420f1a p 4H:6f99dfb4 p p p|N 4H
+1|E|p 1C:0a655cd1 2D:8e55b5a4 p 2S:1c5367e5 p p:a0813b65 p|E 2S
+2|S|1NT:200efb5c p 2D:ce8549e8 p 3D p p p|N 3D
+3|W|3D:3c99e22f p 3H:873a31bf p p p|E 3H
+4|N|p p p 1NT:200efb5c p 2C:ff9f6c04 p 2H:b3a3467e p 3H:eb5a91f5 p 4H p p p|W 4H
+5|E|p p 1C:6632495f 1NT:200efb5c p p p|N 1NT
+6|S|1C:6632495f p 1S:3e5e616a X:8c4a17d1 1NT:b9a94c4e 2H:99b05f5d p p:378cc51b p|W 2H
+7|W|p 1S:4eb49eae p 2C:96c27b11 p 2S:daf6d2f8 p 2NT:2d5c616f p 3NT p p p|S 3NT
+8|N|3H:141e68ad p 3NT:60db9636 p 4H p p p|N 4H
+9|E|2D:8e55b5a4 p 3C:3c566537 3NT:6b5a2d0a p p p|N 3NT
+10|S|1C:f9f9357e p 1H:91b3af50 1S:4eb49eae 2C:f6167bff 3NT:e288a079 X 4S:671b5a74 p p p|E 4S
+11|W|p 1C:f9f9357e 1S:4eb49eae 2D:beab338e p 2NT:e079752d p 3C p 5C p p p|N 5C
+12|N|1C:f9f9357e X:def35eed 1S:3e5e616a 2NT:d7658890 p p p|W 2NT
+13|E|1NT:200efb5c p 2H:c3db2d4f p 2S:640586cb p 2NT:35de5ec6 p p p|E 2NT
+14|S|1C:f9f9357e 1S:4eb49eae p 2C:96c27b11 p 2S:daf6d2f8 p 2NT:2d5c616f p 4S p p p|W 4S
+15|W|p p 1NT:200efb5c 2S:85568168 2NT:8b1f24c8 p p p|E 2NT
+16|N|p p 1C:0a655cd1 p 1NT:c9befcdb p 3S:8e60892b p 3NT p p p|N 3NT
+17|E|p 1C:0a655cd1 p 1S:625e4f94 p 3H:74126144 p 3NT p p p|N 3NT
+18|S|1C:6632495f 1S:4eb49eae p 2S:70a38786 p p:04fbb3f3 p|W 2S
+19|W|1D:0a5b7409 p 4C:43581f27 p 4D p 5D p p p|W 5D
+20|N|p p 1D:0a5b7409 1NT:200efb5c 2H:54b57ac8 p 3D:b3eeeae8 p p p|S 3D
+21|E|1S:4eb49eae p 2C:96c27b11 p 2S:daf6d2f8 p 3S:e688c1d9 p 4S p p p|E 4S
+22|S|1H:b699db35 p 1S:6de66c37 p 2D:c9f36be0 p 3S:52c6383c p 4S p p p|N 4S
+23|W|p p 1H:b699db35 X:427af422 1S:6de66c37 p 3H:f8f46030 p p p|E 3H
+24|N|p 1NT:200efb5c p 2C:ff9f6c04 p 2D:d85feaf6 p 2H:e020c2b2 p p p|W 2H
+25|E|1D:0a5b7409 2C:1b66ba90 p 2S:2fd5f81a p p p|N 2S
+26|S|1H:b699db35 p 2H:eaba1ecb p 3H:e759676b p 4H:fb0af3b1 p p p|S 4H
+27|W|p 1C:6632495f X:def35eed 1H:91b3af50 p 1NT:2aa54eda p p p|N 1NT
+28|N|2D:cfca3f60 3NT:6b5a2d0a 4H:53498eff 5D p p p|W 5D
+29|E|1C:0a655cd1 p 1NT:c9befcdb p 3NT:ea0f3f57 p p p|W 3NT
+30|S|p p 1C:0a655cd1 2C:1b66ba90 3D:eedd2d0f 3S:9182f8fa X p p p|W 3S X
+31|W|p 2D:cfca3f60 p 3H:33399fd3 p p p|S 3H
+32|N|1C:f9f9357e p 1S:625e4f94 p 2H:325875ad p 4C:59cd9055 p 4S p p p|S 4S
+33|E|p 1D:0a5b7409 X:e983ac09 4D:1db5cdad p p p|S 4D
+34|S|2H:7cfef98e p|! Multiple tree branches possible
+35|W|p p 1C:0a655cd1 p 1H:91b3af50 p 1S:b658483b p 1NT:e340c04c p 2S:dc3b143b p 4S p p p|E 4S
+36|N|p 1C:6632495f p 1H:91b3af50 p 1NT:2aa54eda p 2D:6a80e3ac p 2H:4b480d41 p 4H p p p|W 4H
+37|E|1C:6632495f p 1D:c274f030 1NT:200efb5c p 2C:ff9f6c04 p 2D:d85feaf6 p 2H:e020c2b2 p p p|S 2H
+38|S|1D:0a5b7409 3H:141e68ad p p p|W 3H
+39|W|p p 1H:b699db35 p 1S:6de66c37 p 2C:eb0c14c4 p p p|E 2C
+40|N|1D:0a5b7409 p 1S:d2393d29 p 2S:98fe7e0b p 2NT p 5D p p p|N 5D
+41|E|p 2D:8e55b5a4 p 2H:9eefbd7b p 2S:c0c71374 p 4H p p p|N 4H
+42|S|1C:f9f9357e p 1D:c67d458f 2C:1b66ba90 p 2H:fb8e5989 p p p|W 2H
+43|W|p p 1C:6632495f 1D:0a5b7409 X:593af33c 1S:d2393d29 2H:641adf90 2NT:276609a4 p p p|S 2NT
+44|N|2C:1b66ba90 p 2D:f7753dc2 p 2H:8335f3ee p 3H:6f38d99a p p p|N 3H
+45|E|1C:0a655cd1 1D:0a5b7409 1H:cac26964 1S:7c1058e4 2S p p p|E 2S
+46|S|p p 1C:6632495f 2C:1b66ba90 p 3H:3b53f221 p p p|W 3H
+47|W|2D:8e55b5a4 3NT:6b5a2d0a 4H:53498eff 5D p p p|S 5D
+48|N|p 1C:6632495f X:def35eed 1D:c274f030 2NT:d7658890 p p p|N 2NT
+49|E|p 1S:4eb49eae X:8c4a17d1 2C:96c27b11 p 2D:5fbf4bef p 2H:bc1aea1f p 3H p 4H p p p|N 4H
+50|S|p 1C:6632495f 1NT:200efb5c p 2C:ff9f6c04 p 2D:d85feaf6 p 3NT:872a50eb p p p|N 3NT
+51|W|p 1S:4eb49eae X:0f299cb7 3S:85e9e98e p p p|N 3S
+52|N|p 1C:6632495f X:def35eed 1NT:c9befcdb p p p|W 1NT
+53|E|1NT:200efb5c p 2NT:8b1f24c8 p p p|E 2NT
+54|S|1H:b699db35 2D:cfca3f60 p 3D:e1420f1a p p p|W 3D
+55|W|p 1H:b699db35 1NT:200efb5c p 2C:b920b716 p 2S:78617c50 p 3S:d47c0cf1 p p p|E 3S
+56|N|1D:0a5b7409 2C:1b66ba90 3D:c2da9042 p p p|N 3D
+57|E|p 1C:f9f9357e 1S:4eb49eae p 2S:70a38786 p 3S:34dde429 p 4S:69e25865 p p p|W 4S
+58|S|1S:4eb49eae p 1NT:012bfcbc p 2C:bf258a95 p 3NT p p p|N 3NT
+59|W|1S:4eb49eae 1NT:200efb5c p 2H:c3db2d4f p 3D p p p|N 3D
+60|N|1C:f9f9357e p 1H:91b3af50 p 2C:f6167bff p 3NT p p p|S 3NT
+61|E|2C:1b66ba90 p 3D:d376f7f6 p p p|W 3D
+62|S|p 1S:4eb49eae X:8c4a17d1 3NT:e288a079 p 4S:671b5a74 p p p|W 4S
+63|W|1S:4eb49eae p 2S:70a38786 p 3S:34dde429 p p p|W 3S
+64|N|p 3S:777715c6 p p p|E 3S
+65|E|p p 1C:6632495f 1S:4eb49eae 1NT:c9befcdb p p p|E 1NT
+66|S|p 2C:1b66ba90 p 3C:cb30a28b p 3H p 4H p p p|W 4H
+67|W|1C:f9f9357e 1H:b699db35 2D:beab338e p 2S:6712b761 p 2NT p 5C p p p|W 5C
+68|N|p 1C:6632495f p 1S:625e4f94 p 1NT:b9a94c4e p 2D:970ba3de p 2S:c75433f1 p 2NT p 3NT p p p|E 3NT
+69|E|p 1H:b699db35 p 2C:c0843536 p 2H:ac155871 p 2NT:e188b454 p 3H p 3NT p p p|N 3NT
+70|S|2C:1b66ba90 p 3D:d376f7f6 p p p|N 3D
+71|W|1C:6632495f p 1H:91b3af50 p 1S:174b3e62 p 2D:a27ab6d7 p 2NT:b81b9d80 p 3NT p p p|W 3NT
+72|N|p 1C:6632495f 2D:cfca3f60 p 3H:33399fd3 p p p|N 3H
+73|E|1C:0a655cd1 p 1H:91b3af50 3C:2b9f2a45 p p p|N 3C
+74|S|2C:1b66ba90 p 3C:cb30a28b 3D:3c99e22f 3H p 4H p p p|S 4H
+75|W|p p p 1H:b699db35 p 1S:6de66c37 p 2C:eb0c14c4 p 2H:07103b3d p p p|S 2H
+76|N|p p 1NT:200efb5c p 2NT:8b1f24c8 p p p|S 2NT
+77|E|2C:1b66ba90 3NT:6b5a2d0a p p p|S 3NT
+78|S|1C:0a655cd1 p 1H:91b3af50 p 2D:4c4bc5c3 p 3D:ab606255 p 4H p p p|N 4H
+79|W|p p p p|passed out
+80|N|p 1C:0a655cd1 p 1S:3e5e616a p 2D:7c2ed986 p 4S p p p|W 4S
+81|E|p 1C:f9f9357e p 1H:91b3af50 p 2C:f6167bff p 2H:a458c1d0 p 2NT p p p|S 2NT
+82|S|1H:b699db35 1S:4eb49eae X:a8622015 p 2H:e0d3ab81 p 3H:46e8307f p 4H p p p|S 4H
+83|W|p 1S:4eb49eae p p p|N 1S
+84|N|1D:0a5b7409 2C:1b66ba90 2S:95db8161 3H:3b53f221 p p p|W 3H
+85|E|2C:1b66ba90 p 3H:3b53f221 p p p|W 3H
+86|S|p p 1C:0a655cd1 p 1S:625e4f94 p 2NT:a8c69810 p 3NT p p p|N 3NT
+87|W|1C:f9f9357e p 1S:3e5e616a p 2C:31a00016 p 4C:fb8b81a2 p 5C p p p|W 5C
+88|N|p p p 1H:b699db35 p 2NT:9e8f3ad5 p 3H:af24e52f p p p|W 3H
+89|E|p 1D:0a5b7409 1H:b699db35 X:40d419e1 1S:6de66c37 1NT:ace712d0 2S:cd85425f p p p|E 2S
+90|S|p p 1C:f9f9357e 1S:4eb49eae p 2S:70a38786 p 3S:34dde429 p 4S:198bca03 p p p|E 4S
+91|W|p p 1H:b699db35 p 1S:6de66c37 p 2C:eb0c14c4 p 2H:07103b3d p p p|E 2H
+92|N|1NT:200efb5c p 2H:c3db2d4f p 2S:640586cb p p p|N 2S
+93|E|p 1H:b699db35 X:427af422 1S:6de66c37 1NT:058b49f9 2C:eb0c14c4 2S:3f37476a p 4S p p p|W 4S
+94|S|1NT:200efb5c p p p|S 1NT
+95|W|p p p 1D:0a5b7409 p 1S:d2393d29 p 3S:b1bbd303 p p p|N 3S
+96|N|p 1C:0a655cd1 p 1H:91b3af50 p 2S:8b946005 p 4S p p p|E 4S
+97|E|2C:1b66ba90 p 2D:f7753dc2 p p p|W 2D
+98|S|2D:cfca3f60 p 3D:e1420f1a p 4D:a95b6cb9 p p p|S 4D
+99|W|p 1D:0a5b7409 2D:8e55b5a4 p 2H:9eefbd7b p 2S:c0c71374 3NT:6b5a2d0a X p p p|S 3NT X
+100|N|1D:0a5b7409 p 2S:13d148f6 p 3H:34433225 p 5D p p p|N 5D
+101|E|p p 1S:4eb49eae 1NT:200efb5c 2S:70a38786 3H:edeaa207 p:04fbb3f3 4D:8d2089be p 4NT p p p|N 4NT
+102|S|p p 1C:0a655cd1 p 1S:3e5e616a p 2D:7c2ed986 p 4S p p p|S 4S
+103|W|p p 1D:0a5b7409 p p p|E 1D
+104|N|1C:6632495f p 2C:58a47711 p 2D:6b48aa45 p 3C p 3NT p p p|N 3NT
+105|E|1C:f9f9357e 1S:4eb49eae 2D:beab338e 2S:70a38786 2NT:e079752d 3NT:af56ad0c X 4S p p p|S 4S
+106|S|1H:b699db35 p 1S:6de66c37 p 2H:cd4396b3 p 3H:61ba2f70 p p p|S 3H
+107|W|p p 1S:4eb49eae X:8c4a17d1 2S:70a38786 2NT:da2fb7ec 3S:34dde429 p 4S:69e25865 p p p|E 4S
+108|N|1H:b699db35 p 1S:6de66c37 p 2D:c9f36be0 p 3S:52c6383c p 4S p p p|S 4S
+109|E|p p 1S:4eb49eae p 1NT:012bfcbc p p p|E 1NT
+110|S|1C:6632495f 1D:0a5b7409 1H:cac26964 1S:7c1058e4 p 2D:2ff343f5 p p p|W 2D
+111|W|2H:7cfef98e p p 3NT:6b5a2d0a p p p|S 3NT
+112|N|p p p 1C:0a655cd1 p 1H:91b3af50 p 2D:4c4bc5c3 p 2H:79cefd6b p 4H p p p|E 4H
+113|E|1C:f9f9357e p 1H:91b3af50 1S:4eb49eae 2C:f6167bff 2S:70a38786 3H:791987e3 3S:34dde429 p 4S:69e25865 p p p|N 4S
+114|S|1C:0a655cd1 p 1NT:c9befcdb p 2D:5118ccfd p 5D p p p|S 5D
+115|W|p p 1C:0a655cd1 1S:4eb49eae p 2S:70a38786 p 3S:34dde429 p 4S:69e25865 p p p|S 4S
+116|N|1D:0a5b7409 2D:8e55b5a4 p 3C:48db814c p 3H:b6150a06 p 4H p p p|E 4H
+117|E|1C:6632495f X:def35eed 1S:625e4f94 p 1NT:b9a94c4e p p p|E 1NT
+118|S|p 1H:b699db35 p 2C:c0843536 p 2H:ac155871 p 2NT:e188b454 p 3H p 4C p p p|E 4C
+119|W|p p 1S:4eb49eae X:0f299cb7 3S:85e9e98e p p p|E 3S
+120|N|2C:1b66ba90 p 2NT:4eb5d453 p 3NT:9c530bc0 p 4D:49b66608 p 4S p p p|N 4S
+121|E|1C:0a655cd1 X:def35eed 1NT:c9befcdb p 2H:8dadc918 p 2NT p 4H p p p|E 4H
+122|S|1C:6632495f p 1D:c274f030 X:70af90e5 1S:fa396e8a 2H:d2934417 X p:b98f4c2b p p|W 2H X
+123|W|2C:1b66ba90 p 2NT:4eb5d453 p 3H:fa5f684b p 3NT p p p|E 3NT
+124|N|1C:f9f9357e p 1H:91b3af50 1S:4eb49eae 2C:f6167bff p 2NT p 5C p p p|N 5C
+125|E|p 1C:6632495f p 1S:3e5e616a p 1NT:b9a94c4e p 2D:9a46f2e0 p 2NT:addb859b p 3NT p p p|S 3NT
+126|S|p 1C:0a655cd1 p 1NT:c9befcdb p 3S:8e60892b p 3NT p p p|E 3NT
+127|W|p p p 1C:0a655cd1 p 1S:3e5e616a p 2D:7c2ed986 p 4S p p p|N 4S
+128|N|1H:b699db35 p 1S:6de66c37 p 2H:cd4396b3 p 2S:b20819b8 p p p|S 2S
+129|E|1H:b699db35 X:427af422 1S:6de66c37 2C:887728a8 3H:f8f46030 p p p|E 3H
+130|S|2D:cfca3f60 p 2S:1c5367e5 3NT:6b5a2d0a p p p|E 3NT
+131|W|1D:0a5b7409 p 1S:d2393d29 p 1NT:aed69151 p 3S:5c37891b p p p|E 3S
+132|N|p 1C:0a655cd1 p 2S:2165f2a5 p 2NT:8e0326b8 p 3NT p p p|E 3NT
+133|E|1S:4eb49eae p 2C:96c27b11 p 2S:daf6d2f8 p 3H:2ef270bc p 4H p p p|W 4H
+134|S|1S:4eb49eae p 2C:96c27b11 p p p|N 2C
+135|W|1S:4eb49eae p 2NT:c452a8b4 p 4S:6056dc8a p p p|W 4S
+136|N|p 1NT:200efb5c p 2H:c3db2d4f p 2S:640586cb p 2NT:35de5ec6 p 4S p p p|E 4S
+137|E|1C:6632495f X:def35eed 1H:91b3af50 p 1NT:2aa54eda p 2D:6a80e3ac p 2H:4b480d41 p 4H p p p|W 4H
+138|S|p p 1C:0a655cd1 2D:8e55b5a4 p 2H:9eefbd7b p 2S:c0c71374 p p p|E 2S
+139|W|p 1H:b699db35 p 1S:6de66c37 p 3S:a6e8f497 p p p|S 3S
+140|N|1C:f9f9357e X:def35eed 1H:91b3af50 2NT:d7658890 p p p|W 2NT
+141|E|1NT:200efb5c p 2C:b920b716 p 2D:d85feaf6 p 2S:8a2b59fd p 2NT p p p|E 2NT
+142|S|1H:b699db35 2D:8e55b5a4 p 2H:9eefbd7b p 2S:c0c71374 p 4H p p p|E 4H
+143|W|1D:0a5b7409 2C:1b66ba90 2S:95db8161 p p p|E 2S
+144|N|p 1H:b699db35 1S:4eb49eae X:85028835 3NT:e288a079 p 4S:671b5a74 p p p|S 4S
+145|E|p 1C:6632495f X:def35eed XX:af3f8d53 p 1NT:8e02ef5c p 2NT p 3NT p p p|S 3NT
+146|S|1C:f9f9357e 2C:1b66ba90 p 2D:f7753dc2 p 2H:8335f3ee 2S:444f3ee8 3H:6f38d99a p p p|W 3H
+147|W|1H:b699db35 1S:4eb49eae 1NT:402d8652 2NT:c452a8b4 p 4S:6056dc8a p p p|N 4S
+148|N|p p 1D:0a5b7409 1S:4eb49eae 2S:72aa7db4 p p p|N 2S
+149|E|p 1H:b699db35 p 1S:6de66c37 p 2D:c9f36be0 p 2NT:ed392203 p p p|N 2NT
+150|S|p 1NT:200efb5c p 2H:c3db2d4f p 2S:640586cb p p p|W 2S
+151|W|p p 1NT:200efb5c p p p|E 1NT
+152|N|p p 1D:0a5b7409 1H:b699db35 X:40d419e1 1NT:402d8652 2H:6e698343 p:cdf51531 4S p p p|N 4S
+153|E|1C:0a655cd1 p 1H:91b3af50 2S:85568168 p p p|N 2S
+154|S|1S:4eb49eae p 1NT:012bfcbc p p:123e56d1 p|N 1NT
+155|W|1C:0a655cd1 p 1S:625e4f94 X:8c4a17d1 2D:7c2ed986 p 2H:f7ef8784 p 2S p p p|E 2S
+156|N|1S:4eb49eae p 1NT:012bfcbc 2C:1b66ba90 3S:b2428939 p 4S p p p|N 4S
+157|E|p 1S:4eb49eae X:8c4a17d1 1NT:012bfcbc 2C:c8f97c54 2D:4e880189 p:7753b511 p p|S 2D
+158|S|p 1C:6632495f p 1H:91b3af50 p 1NT:2aa54eda p 2NT p 3NT p p p|W 3NT
+159|W|p 1D:0a5b7409 1S:4eb49eae 2S:72aa7db4 p p p|S 2S
+160|N|p 1C:0a655cd1 1NT:200efb5c p 2D:ce8549e8 p 2H:a8c5840c p p p|S 2H
+161|E|p 1C:6632495f p 1S:3e5e616a p 1NT:b9a94c4e p 2D:9a46f2e0 p 2S:c75433f1 p 4S p p p|N 4S
+162|S|p 1S:4eb49eae X:8c4a17d1 3NT:e288a079 X 4S:671b5a74 p p p|W 4S
+163|W|p p 1S:4eb49eae p 1NT:012bfcbc p 2D:4e880189 p 2NT p 4S p p p|E 4S
+164|N|p p p 1S:4eb49eae p 3NT:e288a079 p 4S:671b5a74 p p p|W 4S
+165|E|p 1H:b699db35 p 1S:6de66c37 p 2S:cd85425f p 4S p p p|N 4S
+166|S|p 1C:6632495f X:def35eed 1S:625e4f94 2D:3b717f6a p 2H:857990b7 p p p|N 2H
+167|W|1H:b699db35 p 2C:c0843536 p 2D:928fee47 p 2NT:674046c5 p p p|E 2NT
+168|N|1D:0a5b7409 X:e983ac09 4H:ea321e72 p p p|S 4H
+169|E|p p p 1C:0a655cd1 p 1D:c274f030 p 3C:d01e02b2 p 4C p 5C p p p|N 5C
+170|S|p 1S:4eb49eae p 1NT:012bfcbc p 3S:b2428939 p p p|W 3S
+171|W|1C:0a655cd1 p 1H:91b3af50 p 1S:b658483b p 2C:92f5b25b p 2NT:3de230e5 p 3NT p p p|W 3NT
+172|N|p 2C:1b66ba90 p p p|E 2C
+173|E|1C:6632495f 1H:b699db35 1NT:c9befcdb 2H:eaba1ecb p p:822c72ad p|S 2H
+174|S|p 1C:0a655cd1 p 1NT:c9befcdb p 2S:c4e4bbbd p 4S p p p|W 4S
+175|W|p p 1C:f9f9357e p 1H:91b3af50 p 2C:f6167bff p 2D:be6a24e7 p 3C p p p|E 3C
+176|N|p p 1C:0a655cd1 2D:8e55b5a4 2NT:c241314a 3H:33399fd3 3NT:09a53b62 p p p|N 3NT
+177|E|p p p p|passed out
+178|S|p 1C:f9f9357e p 2D:beab338e p 2H:314765aa p 2NT p 5C p p p|W 5C
+179|W|p 1D:0a5b7409 X:70af90e5 1S:d2393d29 2H:d2934417 p 3H:8b553a63 p p p|W 3H
+180|N|1C:0a655cd1 X:def35eed 1H:91b3af50 2C:955525f7 2D:4c4bc5c3 p 3D:ab606255 p 4H p p p|S 4H
+181|E|1C:0a655cd1 3S:777715c6 p p p|S 3S
+182|S|p p 1H:b699db35 p 1S:6de66c37 p 2H:cd4396b3 p 2NT:6ddf3443 p 3H:9ce3f8d8 p p p|N 3H
+183|W|1NT:200efb5c p 2D:ce8549e8 p 3D p p p|E 3D
+184|N|p 2D:8e55b5a4 p 2NT:44bf19cf p 3H:dd39d7ab p 3NT p p p|W 3NT
+185|E|p 2D:cfca3f60 p 3C:3c566537 p 3D:3a822300 p p p|S 3D
+186|S|p 1C:0a655cd1 p 1S:3e5e616a p 2D:7c2ed986 p 3D:9d4abd88 p 4S p p p|E 4S
+187|W|1S:4eb49eae p 3NT:e288a079 p 4S:671b5a74 p p p|W 4S
+188|N|p 1S:4eb49eae 1NT:200efb5c 3NT:e288a079 p 4S:671b5a74 p p p|E 4S
+189|E|2C:1b66ba90 p 2NT:4eb5d453 p 3S:440a4212 p 4C:3e815624 p 4H p p p|E 4H
+190|S|1C:0a655cd1 2C:1b66ba90 p 3S:9182f8fa p p p|E 3S
+191|W|p 1S:4eb49eae p 1NT:012bfcbc p 2C:bf258a95 p 2S:da660626 p 5C p p p|N 5C
+192|N|1D:0a5b7409 X:e983ac09 1S:d2393d29 2H:d2934417 p 3C:d1839056 p 5C p p p|E 5C
+193|E|1D:0a5b7409 p 1S:d2393d29 p 2C:ca4311dd p 2H:5b2df277 p 2NT:86020da3 p 3D p 5D p p p|E 5D
+194|S|p p 1C:0a655cd1 p 1D:c274f030 p 1H:aa655a1a p 1NT:15da878a p p p|S 1NT
+195|W|p 1C:6632495f X:b7b70b67 1H:91b3af50 p 1S:174b3e62 p 1NT:e340c04c p p p|S 1NT
+196|N|1C:f9f9357e p 1S:3e5e616a p 2C:31a00016 p 3S:11380457 p p p|S 3S
+197|E|1C:f9f9357e p 1H:91b3af50 p 2C:f6167bff p 5C p p p|E 5C
+198|S|2C:1b66ba90 p 2H:fb8e5989 p p p|N 2H
+199|W|1H:b699db35 p 1S:6de66c37 p 2C:eb0c14c4 p 2H:07103b3d p 2NT p p p|W 2NT
+200|N|p 1C:f9f9357e p 1H:91b3af50 p 2C:f6167bff p 2D:be6a24e7 p 4H p p p|W 4H
+201|E|1H:b699db35 p 1S:6de66c37 p 3H:f8f46030 p p p|E 3H
+202|S|1H:b699db35 p 1S:6de66c37 1NT:200efb5c 2H:cd4396b3 2NT:8b1f24c8 p p p|E 2NT
+203|W|p 1S:4eb49eae p 1NT:012bfcbc p 2C:bf258a95 p 3NT p p p|S 3NT
+204|N|1S:4eb49eae p 2C:96c27b11 p 3C:9707cdc6 p 5C p p p|S 5C
+205|E|p 1H:b699db35 X:427af422 2S:0b9870df p p p|N 2S
+206|S|1NT:200efb5c p 2C:ff9f6c04 2S:444f3ee8 p p p|E 2S
+207|W|p 3D:3c99e22f 3S:777715c6 4D:446257d9 p p p|N 4D
+208|N|2C:1b66ba90 p 3H:3b53f221 p p p|S 3H
+209|E|1S:4eb49eae p 2C:96c27b11 p 2D:5fbf4bef p 3D:ce394908 p 4D p 5D p p p|E 5D
+210|S|1C:f9f9357e p 1H:91b3af50 p 2C:f6167bff p 2H:a458c1d0 p 2NT p p p|S 2NT
+211|W|1H:b699db35 p 2H:eaba1ecb p 3H:e759676b p 4H:fb0af3b1 p p p|W 4H
+212|N|p 1C:f9f9357e p 1S:3e5e616a p 2C:31a00016 p 3S:11380457 p 3NT p p p|E 3NT
+213|E|p 1D:0a5b7409 X:e983ac09 p 1H:313cf1dd p 2NT:a8729e7a p p p|W 2NT
+214|S|1NT:200efb5c p 4NT:1146b150 p p p|S 4NT
+215|W|1C:f9f9357e 1NT:200efb5c p 2H:c3db2d4f p 2S:640586cb p 2NT:35de5ec6 p p p|N 2NT
+216|N|1C:f9f9357e 2C:1b66ba90 p 2D:245d7881 p p p|W 2D
+217|E|p p p 1NT:200efb5c p 3NT:52cd2799 p p p|N 3NT
+218|S|1C:0a655cd1 p 1D:c67d458f 2D:cfca3f60 X 2S:1c5367e5 p p p|W 2S
+219|W|p p p 1NT:200efb5c p 3NT:52cd2799 p p p|S 3NT
+220|N|1C:0a655cd1 p 1S:3e5e616a p 3H:74126144 p 4H p p p|N 4H
+221|E|p 1S:4eb49eae p 3S:85e9e98e p p p|S 3S
+222|S|1H:b699db35 1S:4eb49eae 3NT:939edf27 p 4H p p p|S 4H
+223|W|1C:f9f9357e p 1H:91b3af50 p 2C:f6167bff p 5C p p p|W 5C
+224|N|p 1S:4eb49eae p 2H:778fe4ff p 2S:a7a06d6b p 3S:817cefa2 p 4S p p p|E 4S
+225|E|1C:f9f9357e p 1H:91b3af50 2D:8e55b5a4 p 2H:9eefbd7b p 2S:c0c71374 p p p|N 2S
+226|S|p p 1C:f9f9357e p 1H:91b3af50 p 2C:f6167bff p 2H:a458c1d0 p 3H p p p|S 3H
+227|W|1H:b699db35 p 1S:6de66c37 p 3H:f8f46030 p p p|W 3H
+228|N|1C:0a655cd1 p 1D:c274f030 1S:4eb49eae p 2NT:c452a8b4 p 4S:6056dc8a p p p|W 4S
+229|E|1NT:200efb5c p 2NT:8b1f24c8 p p p|E 2NT
+230|S|p 1S:4eb49eae p 1NT:012bfcbc p 2H:1239f3d3 p 2NT:069a289f p p p|E 2NT
+231|W|p 1NT:200efb5c p 2H:c3db2d4f p 2S:640586cb p p p|N 2S
+232|N|1H:b699db35 p 1S:6de66c37 p 1NT:f8feab43 p 2D:adee22db p 2H:14466572 p 4S p p p|S 4S
+233|E|1H:b699db35 p 2C:c0843536 p 2D:928fee47 p 2H:6d0a4fed p 4H p p p|E 4H
+234|S|p 1C:0a655cd1 1S:4eb49eae p p p|N 1S
+235|W|p 1S:4eb49eae p 2S:70a38786 p 3S:34dde429 p p p|N 3S
+236|N|p 1C:f9f9357e 1H:b699db35 1S:625e4f94 2D:ef950ecf p 3D:2a10e1c1 p p p|N 3D
+237|E|1C:6632495f 1D:0a5b7409 1S:7470ac40 2S:72aa7db4 p p p|N 2S
+238|S|2C:1b66ba90 p 3H:3b53f221 p p p|N 3H
+239|W|1NT:200efb5c p 2NT:8b1f24c8 p p p|W 2NT
+240|N|p p 1H:b699db35 1S:4eb49eae 3NT:939edf27 p 4H p p p|S 4H
+241|E|1S:4eb49eae p 3NT:e288a079 p 4S:671b5a74 p p p|E 4S
+242|S|1C:0a655cd1 p 1NT:c9befcdb p 3NT:ea0f3f57 p p p|N 3NT
+243|W|p p p 1H:b699db35 p 3NT:939edf27 p 4H p p p|S 4H
+244|N|1C:6632495f p 1H:91b3af50 X:818f2405 1S:174b3e62 2S:90bcb463 2NT:50705e50 p:e9e1fc71 p:329afcb3 p|S 2NT
+245|E|p 1D:0a5b7409 X:70af90e5 1S:d2393d29 2NT:7ae31999 p p p|E 2NT
+246|S|3S:777715c6 p p p|S 3S
+247|W|p 1S:4eb49eae p 2C:96c27b11 p 2H:ccddd602 p 2NT:79cafe01 p 3NT p p p|S 3NT
+248|N|1C:0a655cd1 1D:0a5b7409 p 1S:d2393d29 p 2D:627de4f7 p 2S:7342e785 p 4S:ee354e1c p p p|W 4S
+249|E|1H:b699db35 p 2C:c0843536 p 2H:ac155871 p 2NT:e188b454 p 3H p 4D p p p|W 4D
+250|S|1C:0a655cd1 p 1H:91b3af50 p 1S:b658483b p 2D:a27ab6d7 p 3NT p p p|S 3NT
+251|W|2NT:b242cf0c p 3D:1a109319 p p p|E 3D
+252|N|1C:6632495f p 1S:3e5e616a X:8c4a17d1 1NT:b9a94c4e 2H:99b05f5d 3S:8a21d62e p:378cc51b p p|S 3S
+253|E|1C:f9f9357e p 1H:91b3af50 2C:1b66ba90 p 3S:9182f8fa p p p|S 3S
+254|S|p 1D:0a5b7409 1H:b699db35 X:40d419e1 1S:6de66c37 1NT:ace712d0 3H:f8f46030 p p p|N 3H
+255|W|p 2D:8e55b5a4 p 2NT:44bf19cf p 3C:f2f25389 p 3H:1b3a68e9 p 4H p p p|S 4H
+256|N|p 1H:b699db35 X:818f2405 1S:6de66c37 1NT:058b49f9 2H:cd4396b3 p 2NT:6ddf3443 p 3S:0c61ebee p p p|W 3S
+257|E|p 1NT:200efb5c p 2NT:8b1f24c8 p p p|S 2NT
+258|S|2H:f2a31fbc p 3D:f72ef09f p 3H:58c39051 p p p|S 3H
+259|W|1C:6632495f 2C:1b66ba90 p p p|N 2C
+260|N|p 1S:4eb49eae 1NT:200efb5c 2S:70a38786 p 3NT:af56ad0c p p p|E 3NT
+261|E|1C:6632495f 1H:b699db35 p 1S:6de66c37 p 2D:c9f36be0 p 3S:52c6383c p 3NT p p p|S 3NT
+262|S|1H:b699db35 X:427af422 p 2S:90bcb463 p 4S p p p|E 4S
+263|W|1D:0a5b7409 p 1H:6f0d16fb 2C:1b66ba90 2D:3d27a5b7 2S:2fd5f81a p:a158c568 p p|N 2S
+264|N|p 2D:8e55b5a4 3NT:6b5a2d0a 4H:53498eff p 4S p p p|E 4S
+265|E|1C:0a655cd1 1H:b699db35 1S:3e5e616a p 2D:7c2ed986 p 4S p p p|W 4S
+266|S|1S:4eb49eae p 2C:96c27b11 p 2S:daf6d2f8 p 3S:e688c1d9 p 4S p p p|S 4S
+267|W|1NT:200efb5c p 3D:0bc05c53 p p p|E 3D
+268|N|2D:8e55b5a4 p 3H:33399fd3 p p p|S 3H
+269|E|1C:f9f9357e p 1S:625e4f94 1NT:200efb5c 2H:325875ad 3NT:52cd2799 p p p|N 3NT
+270|S|1C:0a655cd1 p 1D:c274f030 1S:4eb49eae p 2NT:c452a8b4 p 3D:e99ca5f0 p 4S p p p|E 4S
+271|W|1C:f9f9357e 2C:1b66ba90 2S:2165f2a5 3H:3b53f221 p p p|S 3H
+272|N|1C:0a655cd1 p 2D:beab338e p 2H:7b4a20c8 p 2NT p 4H p p p|N 4H
+273|E|p 1S:4eb49eae p 2C:96c27b11 p 2D:5fbf4bef p 3D:ce394908 p 4D p p p|S 4D
+274|S|1NT:200efb5c p 2D:ce8549e8 p 2H:a8c5840c p 3D:2aa53e0a p 5D p p p|N 5D
+275|W|p 2D:8e55b5a4 3NT:6b5a2d0a 4D:75f05d47 p p p|N 4D
+276|N|1C:0a655cd1 p 1S:625e4f94 X:0f299cb7 2D:7c2ed986 p 2H:f7ef8784 p 4S p p p|S 4S
+277|E|p 1C:f9f9357e X:b7b70b67 1D:c274f030 2D:3b717f6a p 3H:2f9af817 p 4H p p p|W 4H
+278|S|1C:f9f9357e p 1S:625e4f94 p 2C:31a00016 p 2S:8abfcd54 p p p|N 2S
+279|W|p p 1C:0a655cd1 3S:777715c6 p p p|S 3S
+280|N|2C:1b66ba90 p 2H:fb8e5989 p p p|S 2H
+281|E|1S:4eb49eae 1NT:200efb5c 2C:96c27b11 2NT:8b1f24c8 p p p|S 2NT
+282|S|1C:0a655cd1 p 1S:3e5e616a p 3H:74126144 p 3NT p p p|N 3NT
+283|W|1C:f9f9357e 1D:0a5b7409 p 1S:d2393d29 p 4C:6f9c0f99 p p p|N 4C
+284|N|1C:f9f9357e p 1D:c274f030 X:e983ac09 1H:1ddab680 2S:a8cc27fa 2NT p 5C p p p|N 5C
+285|E|1H:b699db35 X:427af422 1S:6de66c37 2S:90bcb463 p 3C:c71ff91e p 4C p 5C p p p|S 5C
+286|S|p p 1S:4eb49eae p 1NT:012bfcbc p 2NT:c019b793 p 3D:0e15c149 p 4D p p p|S 4D
+287|W|p 1C:f9f9357e X:def35eed 1S:625e4f94 2H:b4882729 p 2S:bd45b742 p p p|E 2S
+288|N|p 1S:4eb49eae p 2NT:c452a8b4 p 4S:6056dc8a p p p|E 4S
+289|E|p p 1NT:200efb5c 2C:1b66ba90 2NT:8b1f24c8 3H:3b53f221 p p p|S 3H
+290|S|3C:2b9f2a45 p 3S:59b2e912 p p p|N 3S
+291|W|1H:b699db35 X:818f2405 1S:6de66c37 2H:631aa0cd p p p|S 2H
+292|N|1H:b699db35 p 1NT:402d8652 2C:1b66ba90 2NT:4cce323c p p p|S 2NT
+293|E|1NT:200efb5c p 4NT:1146b150 p p p|E 4NT
+294|S|1S:4eb49eae p 2C:96c27b11 p p p|N 2C
+295|W|2D:8e55b5a4 p 3D:e1420f1a p 4H:6f99dfb4 p p p|W 4H
+296|N|1D:0a5b7409 2C:1b66ba90 2H:0ecec371 p 3H p 4H p p p|S 4H
+297|E|p 1C:0a655cd1 p 1S:3e5e616a p 2NT:a8c69810 p 3NT p p p|S 3NT
+298|S|1C:f9f9357e X:def35eed XX:af3f8d53 2C:955525f7 p 2D:cfd8bbef p p p|W 2D
+299|W|1H:b699db35 p 2C:c0843536 p 2H:ac155871 p 3H:ec91a23a p 4H p p p|W 4H
+300|N|1D:0a5b7409 p 1H:6f0d16fb 2C:1b66ba90 2D:3499e67a p 2NT:da75e289 p 3D:d4d3b9b6 p p p|N 3D
+301|E|p 1D:0a5b7409 2D:cfca3f60 3H:806b1453 4H:53498eff X p p p|E 4H X
+302|S|p 1D:0a5b7409 1S:4eb49eae 2S:72aa7db4 p p p|E 2S
+303|W|p 1D:0a5b7409 p 1S:d2393d29 p 2D:627de4f7 p 2NT:515ec6cd p 4D:5d9ce33d p 4S p p p|S 4S
+304|N|p p 1H:b699db35 3S:777715c6 p p p|W 3S
+305|E|p 1S:4eb49eae p p X:8c4a17d1 p 2S:f8765058 p 3C:d95ef7cb p 3NT p p p|W 3NT
+306|S|1H:b699db35 1S:4eb49eae 2H:eaba1ecb 2NT:c452a8b4 3H:e759676b 4S:6056dc8a p p p|W 4S
+307|W|1C:6632495f 1S:4eb49eae p 2S:70a38786 p 3S:34dde429 p 4S:198bca03 p p p|N 4S
+308|N|1D:0a5b7409 1H:b699db35 X:40d419e1 2C:c0843536 p 2H:ac155871 p 2NT:e188b454 p 3H p 4C p p p|W 4C
+309|E|p 1S:4eb49eae p 3NT:e288a079 p 4S:671b5a74 p p p|S 4S
+310|S|1C:6632495f p 1H:91b3af50 p 1S:174b3e62 p 2D:a27ab6d7 p 2NT:b81b9d80 p 3NT p p p|S 3NT
+311|W|p p 2H:f2a31fbc p p p|E 2H
+312|N|3H:141e68ad 3NT:6b5a2d0a p p p|E 3NT
+313|E|2D:8e55b5a4 p 2H:9eefbd7b 3NT:6b5a2d0a p p p|N 3NT
+314|S|p 1C:f9f9357e p 1H:91b3af50 p 2C:f6167bff p p p|W 2C
+315|W|1D:0a5b7409 X:70af90e5 1S:d2393d29 2H:d2934417 3D:4da1f8c4 p:b98f4c2b 4D p 5D p p p|W 5D
+316|N|1C:6632495f 1D:0a5b7409 p 1S:d2393d29 p 2H:bdc1c0bd p 2NT:5a7abde2 p 3C:dc0e323f p 3NT p p p|W 3NT
+317|E|p p 1H:b699db35 1S:4eb49eae 2H:eaba1ecb 2S:70a38786 p:822c72ad 3S:34dde429 p 4S:69e25865 p p p|N 4S
+318|S|1C:0a655cd1 p 1H:91b3af50 p 2D:4c4bc5c3 p 2H:79cefd6b p 3NT p p p|S 3NT
+319|W|1C:f9f9357e p 1NT:c9befcdb p 2C:21871470 p p p|W 2C
+320|N|1C:f9f9357e X:def35eed 1H:91b3af50 2C:955525f7 p 2D:cfd8bbef p p p|E 2D
+321|E|p 1S:4eb49eae p 3NT:e288a079 p 4S:671b5a74 p p p|S 4S
+322|S|1C:6632495f 1H:b699db35 1S:3e5e616a 2C:899b5b5a p 2H:fca78dcb p p p|W 2H
+323|W|1C:f9f9357e p 1D:c274f030 1H:b699db35 p 3NT:939edf27 p 4H p p p|S 4H
+324|N|p 1C:0a655cd1 1NT:200efb5c p 2C:ff9f6c04 p 2H:b3a3467e p 3H:eb5a91f5 p p p|S 3H
+325|E|1H:b699db35 1S:4eb49eae X:a8622015 3NT:e288a079 p 4S:671b5a74 p p p|S 4S
+326|S|p 2C:1b66ba90 p 2D:245d7881 p 2H:8335f3ee p 2S:5d3365f5 p 3S p p p|E 3S
+327|W|p p 1S:4eb49eae 2C:1b66ba90 p 2H:fb8e5989 p p p|N 2H
+328|N|p p 2H:7cfef98e p p p|S 2H
+329|E|1C:0a655cd1 X:def35eed 1D:c274f030 X:67728fad 2D:9742ac32 p 3NT p p p|W 3NT
+330|S|1S:4eb49eae 1NT:200efb5c p 2C:ff9f6c04 p 2H:b3a3467e p 3H:eb5a91f5 p p p|W 3H
+331|W|p 1C:f9f9357e 2D:cfca3f60 p 3H:33399fd3 p p p|W 3H
+332|N|1D:0a5b7409 1NT:200efb5c p 2C:ff9f6c04 p 2S:78617c50 p p p|E 2S
+333|E|p p 1C:0a655cd1 X:def35eed 1D:c274f030 p 1H:aa655a1a p 1S:8a4a08e3 p 2S p p p|E 2S
+334|S|p 1D:0a5b7409 2C:1b66ba90 p 3H:3b53f221 p p p|S 3H
+335|W|p p 1H:b699db35 p 1S:6de66c37 p 3H:f8f46030 p 4H p p p|E 4H
+336|N|1H:b699db35 X:427af422 p 2H:631aa0cd p 3S:28fd3a96 p 3NT p p p|W 3NT
+337|E|1C:f9f9357e 1H:b699db35 p 2C:c0843536 p 2H:ac155871 p 2NT:e188b454 p 3H p 4C p p p|N 4C
+338|S|p p 1C:0a655cd1 p 1D:c274f030 p 1S:66750b52 p 1NT:2574840a p p p|S 1NT
+339|W|1S:4eb49eae p 2D:4cd8e6f8 p 3C:296cbdaa p 3S:88430565 p 4S p p p|W 4S
+340|N|p 1NT:200efb5c p 4NT:1146b150 p p p|E 4NT
+341|E|p p 1C:0a655cd1 X:def35eed 1H:91b3af50 p 2D:4c4bc5c3 p 2H:79cefd6b p 2NT p p p|W 2NT
+342|S|1C:f9f9357e X:def35eed 1S:625e4f94 2D:3b717f6a p 2H:857990b7 p 2NT p 3NT p p p|E 3NT
+343|W|p 1C:0a655cd1 2S:85568168 p p p|E 2S
+344|N|p 1C:6632495f 1D:0a5b7409 1H:cac26964 1S:7c1058e4 p p p|N 1S
+345|E|1C:f9f9357e X:b7b70b67 1H:91b3af50 2NT:d7658890 p 3NT p p p|N 3NT
+346|S|p 1H:b699db35 p 1S:6de66c37 p 2C:eb0c14c4 p 2NT:73050f13 p p p|E 2NT
+347|W|p p p 1C:0a655cd1 p 1S:625e4f94 p 2D:7c2ed986 p 2H:f7ef8784 p 2NT p p p|S 2NT
+348|N|p 2D:8e55b5a4 p 3H:33399fd3 p p p|W 3H
+349|E|p p 2C:1b66ba90 3NT:6b5a2d0a p p p|N 3NT
+350|S|1C:0a655cd1 p 1H:91b3af50 p 2D:4c4bc5c3 p 2S:a7e481cf p 3NT p p p|S 3NT
+351|W|1NT:200efb5c p 2D:ce8549e8 p 2H:a8c5840c p 3C:82882100 p 4H p p p|W 4H
+352|N|p 1C:f9f9357e X:def35eed 1H:91b3af50 p 2C:f6167bff p 2D:be6a24e7 p 3C p p p|E 3C
+353|E|p p 1S:4eb49eae p 1NT:012bfcbc p 3S:b2428939 p p p|W 3S
+354|S|1C:0a655cd1 p 1D:c274f030 p 2D:9742ac32 p 3NT p p p|N 3NT
+355|W|1C:6632495f X:def35eed 1H:91b3af50 2H:b4882729 p p p|S 2H
+356|N|p p 1C:0a655cd1 X:def35eed 1S:625e4f94 p 2D:7c2ed986 p 2H:f7ef8784 p 2NT p p p|S 2NT
+357|E|1C:0a655cd1 p 1S:3e5e616a p 3C:2f790710 p 5C p p p|E 5C
+358|S|p 1C:6632495f 2C:1b66ba90 2S:2165f2a5 3S:9182f8fa 3NT:ec813b4d p p p|W 3NT
+359|W|1S:4eb49eae p 3NT:e288a079 p 4S:671b5a74 p p p|W 4S
+360|N|1NT:200efb5c p 2D:ce8549e8 p 2H:a8c5840c p p p|N 2H
+361|E|1H:b699db35 p 1S:6de66c37 p 2C:eb0c14c4 p 3S:876e4206 p 4S p p p|W 4S
+362|S|p 1C:0a655cd1 1S:4eb49eae 1NT:c9befcdb 2S:70a38786 p p:04fbb3f3 p|N 2S
+363|W|1C:f9f9357e p 1H:91b3af50 p 2C:f6167bff p 2H:a458c1d0 p 3H p p p|E 3H
+364|N|1C:6632495f p 1S:3e5e616a X:8c4a17d1 1NT:b9a94c4e 2S:f8765058 p 3H:a4fa3520 p 3NT p p p|E 3NT
+365|E|2C:1b66ba90 p 3H:3b53f221 p p p|W 3H
+366|S|1H:b699db35 X:818f2405 p 3NT p p p|E 3NT
+367|W|1C:f9f9357e p 1S:625e4f94 p 2H:325875ad p 4C:59cd9055 p 5C p p p|W 5C
+368|N|2D:cfca3f60 3NT:6b5a2d0a 4H:53498eff 4S p p p|W 4S
+369|E|p p 1C:0a655cd1 p 1D:c67d458f p 1S:66750b52 p 2D:b29c6513 p 2S:9a24121b p 2NT p 4S p p p|W 4S
+370|S|p 1S:4eb49eae X:8c4a17d1 3NT:e288a079 p 4S:671b5a74 p p p|W 4S
+371|W|1S:4eb49eae p 1NT:012bfcbc p p p|E 1NT
+372|N|p 1D:0a5b7409 X:e983ac09 1H:6f0d16fb 1S:bc80e226 1NT:c9263b5a 3H:b9cd9088 p p p|S 3H
+373|E|p 1C:0a655cd1 2C:1b66ba90 p 2S:2fd5f81a p p p|E 2S
+374|S|2D:8e55b5a4 p 2H:9eefbd7b p 2S:c0c71374 p p p|S 2S
+375|W|p 1C:f9f9357e 1H:b699db35 X:4d9b8173 1S:6de66c37 2C:f6167bff 2D:c9f36be0 2H:a458c1d0 2NT:ed392203 p p p|W 2NT
+376|N|p 1C:6632495f p 1S:625e4f94 p 2S:2d34e22d p 2NT:f77663fa p 3C:6a02512b p 4S p p p|W 4S
+377|E|1D:0a5b7409 1S:4eb49eae p 3NT:e288a079 p 4S:671b5a74 p p p|S 4S
+378|S|p 1H:b699db35 p 3NT:939edf27 p 4H p p p|W 4H
+379|W|p 1C:6632495f 1NT:200efb5c p 2C:b920b716 p 2D:d85feaf6 p 3C:96925324 p 5C p p p|W 5C
+380|N|2C:1b66ba90 p 2H:fb8e5989 p p p|S 2H
+381|E|p 2C:1b66ba90 p 2D:245d7881 p p p|N 2D
+382|S|p 1C:6632495f X:b7b70b67 1D:c274f030 X:67728fad 1H:139e98ea 1NT:13d1372d p 3NT p p p|N 3NT
+383|W|p 1D:0a5b7409 p 1H:6f0d16fb p 2H:e44f6e1e p 3NT p p p|S 3NT
+384|N|p 1D:0a5b7409 1S:4eb49eae X:06853909 2S:70a38786 p 3S:34dde429 p p p|S 3S
+385|E|p 2D:cfca3f60 p 3D:e1420f1a p 4D:a95b6cb9 p 4H p p p|N 4H
+386|S|p p 1C:f9f9357e 1D:0a5b7409 1H:cac26964 1S:7c1058e4 p p p|W 1S
+387|W|p 1D:0a5b7409 p p p|N 1D
+388|N|1D:0a5b7409 3H:141e68ad 3S:f5769adb p 4D p 5D p p p|N 5D
+389|E|1C:f9f9357e X:b7b70b67 1S:3e5e616a p 2C:31a00016 p 2H:bd86225d p p p|W 2H
+390|S|p 3H:141e68ad p p p|W 3H
+391|W|p 1C:6632495f X:b7b70b67 1D:c274f030 X:67728fad 1S:fa396e8a 1NT:13d1372d p 3NT p p p|E 3NT
+392|N|1S:4eb49eae p 1NT:012bfcbc p 2S:15b05db0 p p p|N 2S
+393|E|p p 1S:4eb49eae X:0f299cb7 3S:85e9e98e p p p|W 3S
+394|S|1C:0a655cd1 1S:4eb49eae p 1NT:012bfcbc p 2H:1239f3d3 p 3H:ba863777 p p p|W 3H
+395|W|1C:f9f9357e p 1H:91b3af50 p 2C:f6167bff p 5C p p p|W 5C
+396|N|1C:6632495f 1H:b699db35 1NT:c9befcdb p p p|S 1NT
+397|E|p 2D:8e55b5a4 p 3D:e1420f1a p 3H:7013e730 p p p|S 3H
+398|S|1H:b699db35 1S:4eb49eae X:a8622015 p 1NT:3d87532e p 2H:073428b8 p 4H p p p|S 4H
+399|W|2C:1b66ba90 p 2S:2fd5f81a p p p|E 2S
+400|N|p p 1C:6632495f X:def35eed XX:af3f8d53 1D:bc23e31f 1NT:8e02ef5c p 2NT p 3NT p p p|S 3NT
+401|E|p p 1S:4eb49eae p 1NT:012bfcbc p 2D:4e880189 p 3NT p p p|E 3NT
+402|S|1C:0a655cd1 1H:b699db35 p 1S:6de66c37 p 2C:eb0c14c4 p 3H:eaf9d402 p p p|W 3H
+403|W|p 1NT:200efb5c p 2H:c3db2d4f p 3H p p p|S 3H
+404|N|p 1C:6632495f 1H:b699db35 1S:625e4f94 p 1NT:b9a94c4e p p p|E 1NT
+405|E|p 1C:6632495f 1S:4eb49eae p 1NT:012bfcbc p 2NT:c019b793 p p p|E 2NT
+406|S|1C:0a655cd1 p 1H:91b3af50 p 3C:a97d99ed p p p|S 3C
+407|W|1C:0a655cd1 p 1D:c274f030 1H:b699db35 1S:66750b52 2H:eaba1ecb p p:822c72ad p|S 2H
+408|N|1C:f9f9357e 1S:4eb49eae 3D:eedd2d0f p p:fd1f925f p|S 3D
+409|E|p p 1C:0a655cd1 p 1H:91b3af50 p 2D:4c4bc5c3 p 2S:a7e481cf p 4H p p p|E 4H
+410|S|p p 1C:0a655cd1 p 1S:625e4f94 p 2D:7c2ed986 p 2H:f7ef8784 p 2NT p p p|N 2NT
+411|W|p 1S:4eb49eae X:0f299cb7 p 2NT:da2fb7ec p 3NT p p p|W 3NT
+412|N|1NT:200efb5c p 2H:c3db2d4f p 2S:640586cb p p p|N 2S
+413|E|p 1NT:200efb5c p 2C:ff9f6c04 p 2H:b3a3467e p 2S:ec9d2100 p 3H p p p|S 3H
+414|S|p 2C:1b66ba90 p 2NT:4eb5d453 p 3C:58b882b9 p 3D:ad1c885e p 3H:3cbe9040 p 3S:cf4338c9 p 4S p p p|E 4S
+415|W|2D:cfca3f60 p 2H:9eefbd7b p p:50d379c3 p|E 2H
+416|N|2D:cfca3f60 p 2NT:44bf19cf p 3D:db2b8f0a p 3NT p p p|S 3NT
+417|E|1S:4eb49eae p 2S:70a38786 p p:04fbb3f3 p|E 2S
+418|S|p 1C:0a655cd1 p 1H:91b3af50 p 2D:4c4bc5c3 p 2H:79cefd6b p 4H p p p|E 4H
+419|W|p 1C:f9f9357e 1NT:200efb5c p 2C:ff9f6c04 p 2S:78617c50 p 2NT:ca7bf32c p p p|E 2NT
+420|N|2C:1b66ba90 p 2NT:4eb5d453 p 3S:440a4212 p 3NT p p p|S 3NT
+421|E|1C:0a655cd1 p 1H:91b3af50 p 2D:4c4bc5c3 p 2H:79cefd6b p 3H p p p|W 3H
+422|S|1C:6632495f X:def35eed 1S:3e5e616a 2C:955525f7 p 2D:cfd8bbef p 3NT p p p|E 3NT
+423|W|1H:b699db35 2D:8e55b5a4 p 2H:9eefbd7b p 2S:c0c71374 p p p|N 2S
+424|N|1C:0a655cd1 2D:8e55b5a4 p 2H:9eefbd7b p 2S:c0c71374 p 3D:9bcf5ca6 p 3S p p p|E 3S
+425|E|p 1C:f9f9357e p 1H:91b3af50 X:818f2405 2C:f6167bff p 3NT p p p|N 3NT
+426|S|1D:0a5b7409 p 2C:7db926e8 p 3C:1d125136 p 5D p p p|S 5D
+427|W|1C:0a655cd1 p 1S:625e4f94 p 2NT:a8c69810 p 3NT p p p|W 3NT
+428|N|p 1H:b699db35 X:427af422 1S:6de66c37 2D:5541fa5a p 2NT:361cf6a6 p p p|S 2NT
+429|E|1NT:200efb5c p 2C:ff9f6c04 p 2H:b3a3467e p 3S:2a3d94e5 p 4H p p p|E 4H
+430|S|p 2C:1b66ba90 p 2D:f7753dc2 p 2H:8335f3ee p 3H:6f38d99a p p p|W 3H
+431|W|p 1S:4eb49eae p 2S:70a38786 p 3S:34dde429 p 4S:198bca03 p p p|N 4S
+432|N|p p p 1S:4eb49eae p 2NT:c452a8b4 p 3D:e99ca5f0 p 4S p p p|W 4S
+433|E|p p 2D:8e55b5a4 3NT:6b5a2d0a 4H:53498eff X 4S p p p|W 4S
+434|S|p 1H:b699db35 p 1S:6de66c37 p p p|E 1S
+435|W|1C:0a655cd1 p 1S:3e5e616a p 2D:7c2ed986 p 3C:1c8eb85d p 4S p p p|E 4S
+436|N|1C:f9f9357e p 1H:91b3af50 1S:4eb49eae 2C:f6167bff 3NT:e288a079 p 4S:671b5a74 p p p|W 4S
+437|E|1S:4eb49eae p p p|E 1S
+438|S|p p 1NT:200efb5c p p p|N 1NT
+439|W|1S:4eb49eae p 3H:cf82c93e p 4H p p p|E 4H
+440|N|1NT:200efb5c p 3NT:52cd2799 p p p|N 3NT
+441|E|1D:0a5b7409 3C:2b9f2a45 p 3NT:8eaf89f1 p 5C p p p|S 5C
+442|S|1C:6632495f p 1H:91b3af50 p 1S:174b3e62 p 2C:92f5b25b p 2D:c7dda3d9 p 2NT:404fed93 p p p|N 2NT
+443|W|1S:4eb49eae X:8c4a17d1 2C:96c27b11 2D:6019a9f3 3C:9707cdc6 p:5a21140e 3S:5600d586 p 4S p p p|W 4S
+444|N|1C:f9f9357e 1NT:200efb5c p 2C:b920b716 p 2H:b3a3467e p 3C:cf8333c0 p 4S p p p|E 4S
+445|E|p p 1D:0a5b7409 p 1NT:967e48d9 p 2S:505ae46b p 2NT p 5D p p p|W 5D
+446|S|1S:4eb49eae p 2S:70a38786 p 3S:34dde429 p 4S:69e25865 p p p|S 4S
+447|W|2D:cfca3f60 p 3C:3c566537 p 3D:3a822300 p p p|W 3D
+448|N|1S:4eb49eae p 2C:96c27b11 p 2S:daf6d2f8 p 3H:2ef270bc p 3S p 4H p p p|S 4H
+449|E|1D:0a5b7409 p 1S:d2393d29 p 1NT:aed69151 p 2D:58b96de7 p 2NT:b4e1a7a6 p 3D p 5D p p p|E 5D
+450|S|1C:f9f9357e X:b7b70b67 1D:c274f030 p 1H:1ddab680 p p p|S 1H
+451|W|p 1S:4eb49eae X:8c4a17d1 3NT:e288a079 p 4S:671b5a74 p p p|N 4S
+452|N|p p 1C:6632495f p 1NT:c9befcdb p p p|N 1NT
+453|E|1H:b699db35 p 2C:c0843536 p 2S:f2efc652 p 4H p p p|E 4H
+454|S|1C:6632495f X:def35eed 1D:c274f030 2NT:d7658890 p p p|E 2NT
+455|W|p p 1C:6632495f 1D:0a5b7409 X:593af33c 1S:d2393d29 2H:641adf90 2S:98fe7e0b p p p|N 2S
+456|N|1H:b699db35 1S:4eb49eae 3NT:939edf27 p 4H p p p|N 4H
+457|E|2C:1b66ba90 3NT:6b5a2d0a p p p|S 3NT
+458|S|1C:6632495f X:def35eed 1H:91b3af50 p 1S:174b3e62 p 2D:a27ab6d7 p 2NT:b81b9d80 p 3NT p p p|S 3NT
+459|W|1C:f9f9357e p 2D:beab338e p 2S:6712b761 p 2NT p 5C p p p|W 5C
+460|N|p 1S:4eb49eae 2NT:b242cf0c 3NT:e288a079 4C:c73c6933 4S:671b5a74 p p p|E 4S
+461|E|p 1S:4eb49eae 2D:cfca3f60 p 3H:33399fd3 p p p|E 3H
+462|S|p p p 1C:6632495f X:def35eed 1S:3e5e616a 2NT:d7658890 p p p|N 2NT
+463|W|1H:b699db35 p 1S:6de66c37 p 3H:f8f46030 p 4H p p p|W 4H
+464|N|1C:f9f9357e X:def35eed 1S:3e5e616a 2NT:d7658890 p p p|W 2NT
+465|E|1S:4eb49eae p 2C:96c27b11 p 2S:daf6d2f8 p 3S:e688c1d9 p 4S p p p|E 4S
+466|S|2C:1b66ba90 3NT:6b5a2d0a p p p|W 3NT
+467|W|p p 1C:0a655cd1 1H:b699db35 p 1S:6de66c37 p 2H:cd4396b3 p p p|S 2H
+468|N|p 1C:f9f9357e 1D:0a5b7409 1H:cac26964 1S:7c1058e4 1NT p p p|E 1NT
+469|E|p 1C:0a655cd1 p 1H:91b3af50 p 2D:4c4bc5c3 p 2H:79cefd6b p 3H p p p|N 3H
+470|S|p 1C:0a655cd1 p 1D:c274f030 p 1S:66750b52 p 1NT:2574840a p p p|E 1NT
+471|W|p 1NT:200efb5c p 4NT:1146b150 p p p|N 4NT
+472|N|1H:b699db35 3S:777715c6 p p p|E 3S
+473|E|1S:4eb49eae 1NT:200efb5c p 2D:ce8549e8 p 2H:a8c5840c p 3H:a1c73b21 p 4H p p p|S 4H
+474|S|p p 1H:b699db35 p 1S:6de66c37 p 4C:babcf78c p 4S p p p|S 4S
+475|W|1NT:200efb5c 2C:1b66ba90 p 2H:fb8e5989 p p p|S 2H
+476|N|p p 1C:6632495f 1S:4eb49eae p 1NT:012bfcbc p p:123e56d1 p|E 1NT
+477|E|p 1H:b699db35 p 1S:6de66c37 p 2S:cd85425f p 4S p p p|N 4S
+478|S|1NT:200efb5c p 2D:ce8549e8 p 2H:a8c5840c p 2NT:a5403528 p p p|S 2NT
+479|W|1C:6632495f 3C:2b9f2a45 p 3S:59b2e912 p 4S p p p|S 4S
+480|N|1C:6632495f 1S:4eb49eae p 2S:70a38786 p p:04fbb3f3 p|E 2S
+481|E|p p 1C:0a655cd1 p 1D:c274f030 p 1H:aa655a1a p 1NT:15da878a p p p|E 1NT
+482|S|p 1S:4eb49eae p 2C:96c27b11 p 2NT:76f4ab82 p 3H:ef009ec8 p 4H p p p|E 4H
+483|W|p 1D:0a5b7409 X:70af90e5 1S:d2393d29 p 3NT:0b7500b3 p p p|N 3NT
+484|N|1C:f9f9357e X:def35eed 1D:c67d458f 2NT:d7658890 p p p|W 2NT
+485|E|p 1NT:200efb5c p 2H:c3db2d4f p 2S:640586cb p 3S:8fc3f88f p p p|S 3S
+486|S|1C:0a655cd1 p 1H:91b3af50 p 2D:4c4bc5c3 p 2S:a7e481cf p 4H p p p|N 4H
+487|W|p 1C:6632495f p 1S:625e4f94 p 1NT:b9a94c4e p 2NT p 3NT p p p|N 3NT
+488|N|p 3H:141e68ad p 3NT:60db9636 p 4H p p p|E 4H
+489|E|1C:6632495f 1H:b699db35 1S:3e5e616a 3NT:939edf27 p 4H p p p|S 4H
+490|S|1C:6632495f p 2C:58a47711 p 2D:6b48aa45 p 3NT p p p|N 3NT
+491|W|p p p 1H:b699db35 p 2NT:9e8f3ad5 p 4H:355afdbc p p p|S 4H
+492|N|1C:0a655cd1 p 1S:625e4f94 p 2D:7c2ed986 p 2H:f7ef8784 p 3NT p p p|N 3NT
+493|E|1C:0a655cd1 2C:1b66ba90 p 2H:fb8e5989 p p p|N 2H
+494|S|1S:4eb49eae p 1NT:012bfcbc p 2S:15b05db0 p 2NT p 4S p p p|S 4S
+495|W|p p 1C:f9f9357e p 1H:91b3af50 p 2C:f6167bff p 2D:be6a24e7 p 3NT p p p|E 3NT
+496|N|p p 1S:4eb49eae X:8c4a17d1 2S:70a38786 X p:04fbb3f3 p p|S 2S X
+497|E|1H:b699db35 X:818f2405 2H:eaba1ecb 2S:90bcb463 3H:e759676b p:e9e1fc71 p p|E 3H
+498|S|p 2NT:b242cf0c p 3S:9b95fc4a p 3NT:df16a3d2 p 5C:c4eed6fd p p p|E 5C
+499|W|2S:444f3ee8 p p p|W 2S

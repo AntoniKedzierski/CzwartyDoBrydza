@@ -104,6 +104,21 @@ public class SystemBranch {
     }
 
 
+    public SystemBranch Clone() => (SystemBranch)MemberwiseClone();
+
+
+    /// <summary>The branches this one becomes when its own seat makes the given call. None when the call is not in the system here.</summary>
+    public List<SystemBranch> FollowOwnBid(InterruptedBid bid) {
+        if (!OnlySystem) {
+            return [];
+        }
+
+        return BidNode.FilterByInterjection(Head.GetNextBids().Where(e => e.Equals(bid)), bid.Interjection)
+            .Select(head => new SystemBranch(this) { Head = head, GameForcing = GameForcing || head.GameForcing })
+            .ToList();
+    }
+
+
     private List<BidNode> GetMatchingBids() {
         // Najpierw wtrącenie, potem ręka - wtrącenie decyduje, który wariant odzywki w ogóle obowiązuje.
         return BidNode.FilterByInterjection(Head.GetNextBids(), Auction.GetInterjection())

@@ -1,21 +1,21 @@
-using Model.Bidding.AI;
 using System.Collections.Concurrent;
+using Cdb.Engine;
 using Cdb.Server.Contracts;
 
 namespace Cdb.Server.Services;
 
 /// <summary>
-/// An invitation together with the tree it was issued against. The system is resolved while the host - who owns it, and whose
+/// An invitation together with the engine of the system it was issued against. The system is resolved while the host - who owns it, and whose
 /// rights decide whether it may be read at all - is the one making the request, and then travels with the invitation: the
 /// guest never has to be able to read it himself, and never sees it.
 /// </summary>
-public record DuoOffer(DuoInvitation Invitation, BiddingSystem System);
+public record DuoOffer(DuoInvitation Invitation, IBiddingEngine Engine);
 
 
 public interface IDuoSessionService {
 
     /// <summary>Records an invitation to a table, replacing any the same pair already had outstanding.</summary>
-    DuoInvitation Invite(Guid fromId, string fromName, Guid toId, string toName, BiddingSystem system, string systemName, string? openingLabel, DuoSettings settings);
+    DuoInvitation Invite(Guid fromId, string fromName, Guid toId, string toName, IBiddingEngine engine, DuoSettings settings);
 
     /// <summary>Takes an invitation off the board. Only the two accounts it names may do so, which is what makes it theirs to answer.</summary>
     DuoOffer? TakeInvitation(Guid invitationId, Guid userId);
@@ -56,22 +56,25 @@ public class DuoSessionService : IDuoSessionService {
     private readonly ConcurrentDictionary<Guid, Guid> _seated = new();
 
     private readonly IPresenceTracker _presence;
+    private readonly IEngineHost _host;
 
 
-    public DuoSessionService(IPresenceTracker presence) {
+    public DuoSessionService(IPresenceTracker presence, IEngineHost host) {
         _presence = presence;
+        _host = host;
     }
 
 
-    public DuoInvitation Invite(Guid fromId, string fromName, Guid toId, string toName, BiddingSystem system, string systemName, string? openingLabel, DuoSettings settings) {
+    public DuoInvitation Invite(Guid fromId, string fromName, Guid toId, string toName, IBiddingEngine engine, DuoSettings settings) {
         // Asking again replaces the earlier ask rather than piling up: the settings may well have changed in between.
         foreach (var stale in _invitations.Values.Where(candidate => candidate.Invitation.FromUserId == fromId && candidate.Invitation.ToUserId == toId)) {
             _invitations.TryRemove(stale.Invitation.Id, out _);
         }
 
-        var defenceLabel = DuoSession.DescribeDefence(system.FindDefence(settings.DefenceNodeId));
-        var invitation = new DuoInvitation(Guid.NewGuid(), fromId, fromName, toId, toName, systemName, openingLabel, settings, defenceLabel);
-        _invitations[invitation.Id] = new DuoOffer(invitation, system);
+        var openingLabel = DuoSession.DescribeOpening(engine.System, settings.OpeningNodeId);
+        var defenceLabel = DuoSession.DescribeDefence(engine.System, settings.DefenceNodeId);
+        var invitation = new DuoInvitation(Guid.NewGuid(), fromId, fromName, toId, toName, engine.System.Name, openingLabel, settings, defenceLabel);
+        _invitations[invitation.Id] = new DuoOffer(invitation, engine);
 
         return invitation;
     }
@@ -104,13 +107,13 @@ public class DuoSessionService : IDuoSessionService {
 
     public DuoSession? Start(DuoOffer offer) {
         var invitation = offer.Invitation;
-        var deal = DuoSession.Deal(offer.System, invitation.Settings, 0);
+        var deal = DuoSession.Deal(offer.Engine, invitation.Settings, 0);
 
         if (deal == null) {
             return null;
         }
 
-        var session = new DuoSession(Guid.NewGuid(), offer.System, invitation.SystemName, invitation.OpeningLabel, invitation.Settings, invitation.FromUserId, invitation.FromName, invitation.ToUserId, invitation.ToName, deal);
+        var session = new DuoSession(Guid.NewGuid(), _host, offer.Engine, invitation.SystemName, invitation.OpeningLabel, invitation.Settings, invitation.FromUserId, invitation.FromName, invitation.ToUserId, invitation.ToName, deal);
         _sessions[session.Id] = session;
 
         foreach (var member in session.Members) {

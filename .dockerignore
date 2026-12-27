@@ -2,8 +2,17 @@
 *
 !Cdb.Server/
 !Cdb.WebClient/
-!Model/
-!Cdb.DoubleDummySolver/solver-libs/
+!Cdb.Engine/
+!Cdb.EngineStructure/
+!Cdb.EngineNative/
+
+# The toolchain file asks for every platform, the image needs one.
+Cdb.Engine/rust-toolchain.toml
+Cdb.Engine/target/
+Cdb.Engine/docs/
+Cdb.Engine/vendor/dds/
+!Cdb.Engine/vendor/dds/LICENSE
+!Cdb.Engine/vendor/dds/library/src/
 
 **/bin/
 **/obj/

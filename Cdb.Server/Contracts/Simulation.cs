@@ -1,8 +1,8 @@
-using Model.Enums;
+using Cdb.Engine;
 
 namespace Cdb.Server.Contracts;
 
-/// <summary>A single card as transported over the wire. The client generates deals, the server only rebuilds <see cref="Model.Card"/> instances.</summary>
+/// <summary>A single card as transported over the wire. The client generates deals, the server only rebuilds <see cref="Card"/> instances.</summary>
 public record SimulationCard(CardValue Value, CardColor Color, string Label);
 
 /// <summary>One of the four hands sent by the client for a deal.</summary>

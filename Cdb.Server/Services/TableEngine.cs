@@ -1,8 +1,4 @@
-using Model;
-using Model.Bidding;
-using Model.Bidding.AI;
-using Model.Bidding.Bids;
-using Model.Enums;
+using Cdb.Engine;
 using Cdb.Server.Contracts;
 
 namespace Cdb.Server.Services;
@@ -15,20 +11,26 @@ internal sealed record SeatedWarning(PlayerPosition Seat, PracticeWarning Warnin
 /// table is here: who is waiting, what the engine would say in that seat, and - once it is over - the finished deal.
 /// </summary>
 internal sealed record TableReplay(
-    Auction Auction,
-    Player[] Players,
-    IReadOnlyDictionary<PlayerPosition, Hand> Hands,
+    Deal Deal,
     IReadOnlyList<SimulationBid> Bidding,
     IReadOnlyList<SeatedWarning> Warnings,
     PlayerPosition? Waiting,
-    Bid? Advice,
-    PracticeLegalBids Legal,
-    bool Finished,
+    CallDecision? Advice,
+    AuctionStatus Status,
     string? Error) {
+
+    public bool Finished => Error != null || Status.Completed;
+
 
     /// <summary>Every warning raised against one seat, which is the only part of them that seat may see.</summary>
     public IReadOnlyList<PracticeWarning> WarningsFor(PlayerPosition seat) {
         return [.. Warnings.Where(entry => entry.Seat == seat).Select(entry => entry.Warning)];
+    }
+
+
+    /// <summary>Whether a bid may be made now. One that is no call at all, like an eighth level, may not either.</summary>
+    public bool Allows(PracticeStoredBid bid) {
+        return TableEngine.ToCall(bid) is Call call && Status.Legal.Allows(call);
     }
 }
 
@@ -43,109 +45,71 @@ internal sealed record TableReplay(
 /// </remarks>
 internal static class TableEngine {
 
-    public static TableReplay Replay(BiddingSystem system, IReadOnlyDictionary<PlayerPosition, Hand> hands, PlayerPosition dealer, IReadOnlyCollection<PlayerPosition> humanSeats, IReadOnlyList<PracticeStoredBid> bids, bool checkBids, int dealIndex) {
-        var auction = new Auction();
-        var players = BotAuction.SeatBots(system, hands, auction, dealIndex);
-
-        auction.Start(dealer);
-
-        var pending = new Queue<PracticeStoredBid>(bids);
+    public static TableReplay Replay(IEngineHost host, IBiddingEngine engine, Deal deal, IReadOnlyCollection<PlayerPosition> humanSeats, IReadOnlyList<PracticeStoredBid> bids, bool checkBids) {
+        var auction = new Auction(deal.Dealer);
+        var status = host.DescribeAuction(auction);
+        var bidding = new List<SimulationBid>();
         var warnings = new List<SeatedWarning>();
-        PlayerPosition? waiting = null;
-        Bid? pendingAdvice = null;
-        string? error = null;
+        var pending = new Queue<PracticeStoredBid>(bids);
 
-        try {
-            while (!auction.IsCompleted()) {
-                if (auction.AuctionHistory.Count >= BotAuction.MaxBids) {
-                    error = BotAuction.TooLongError;
-                    break;
+        while (!status.Completed) {
+            var seat = auction.Turn;
+            var index = auction.Calls.Count;
+
+            if (humanSeats.Contains(seat) && pending.TryDequeue(out var bid) && index < IBiddingEngine.MaxCalls) {
+                if (ToCall(bid) is not Call call || !status.Legal.Allows(call)) {
+                    return Stopped("Illegal bid!");
                 }
 
-                var seat = auction.CurrentBidder;
+                auction = auction.With(call);
+                bidding.Add(AuctionMapping.MapBid(index, seat, call, engine.Explain(auction)));
 
-                if (humanSeats.Contains(seat)) {
-                    // Always asked, and asked before the human speaks: the engine reasons from its own bids, so skipping a turn
-                    // would leave it out of step with the auction. Whether anyone gets to read the answer is decided elsewhere.
-                    var advice = Advice(players[(int)seat]);
-
-                    if (pending.Count == 0) {
-                        waiting = seat;
-                        pendingAdvice = advice;
-                        break;
-                    }
-
-                    var bid = ToBid(pending.Dequeue());
-                    auction.Submit(bid);
-
-                    // Explained only after it is in the history: what a bid means follows from the sequence it belongs to.
-                    var matches = BidExplainer.Explain(system, auction, seat, bid);
-
-                    if (checkBids) {
-                        var warning = BidExplainer.Check(bid, matches, hands[seat], advice, auction.AuctionHistory.Count - 1);
-                        if (warning != null) {
-                            warnings.Add(new SeatedWarning(seat, AuctionMapping.Map(warning)));
-                        }
-                    }
-                }
-                else {
-                    auction.Submit(players[(int)seat].MakeBid());
+                if (checkBids && engine.Check(deal[seat], auction) is CallWarning warning) {
+                    warnings.Add(new SeatedWarning(seat, AuctionMapping.Map(index, call, warning)));
                 }
             }
-        }
-        catch (Exception exception) {
-            error = exception.Message;
+            else {
+                CallDecision? decision = null;
+                try {
+                    decision = engine.NextCall(deal[seat], auction);
+                }
+                catch (EngineException exception) when (exception.Error == EngineError.BiddingFailed) {
+                    // A bot with no answer ends the deal. A person can bid without the advice, unless the auction has run too long.
+                    if (!humanSeats.Contains(seat) || index >= IBiddingEngine.MaxCalls) {
+                        return Stopped(exception.Message);
+                    }
+                }
+
+                if (humanSeats.Contains(seat)) {
+                    return new TableReplay(deal, bidding, warnings, seat, decision, status, null);
+                }
+
+                auction = auction.With(decision!.Call);
+                bidding.Add(AuctionMapping.MapBid(index, seat, decision));
+            }
+
+            status = host.DescribeAuction(auction);
         }
 
-        var finished = error != null || auction.IsCompleted();
+        return new TableReplay(deal, bidding, warnings, null, null, status, null);
 
-        return new TableReplay(
-            auction,
-            players,
-            hands,
-            AuctionMapping.MapBidding(auction),
-            warnings,
-            finished ? null : waiting,
-            pendingAdvice,
-            AuctionMapping.Map(AuctionRules.Describe(auction)),
-            finished,
-            error);
+        TableReplay Stopped(string error) => new(deal, bidding, warnings, null, null, status, error);
     }
 
 
     /// <summary>The finished deal in exactly the shape the batch simulator produces, which is what reveals every hand at once.</summary>
-    public static SimulationDealResult Result(TableReplay replay, int dealIndex, PlayerPosition dealer) {
-        var contract = AuctionMapping.PassedOut();
-        var error = replay.Error;
-
-        if (error == null) {
-            try {
-                contract = AuctionMapping.MapContract(replay.Auction, replay.Players, replay.Hands);
-            }
-            catch (Exception exception) {
-                error = exception.Message;
-            }
-        }
-
-        return new SimulationDealResult(dealIndex, dealer, AuctionMapping.MapHands(replay.Hands), replay.Bidding, contract, error);
+    public static SimulationDealResult Result(IEngineHost host, TableReplay replay, int dealIndex) {
+        var contract = replay.Error == null ? AuctionMapping.MapContract(host, replay.Deal, replay.Status.Contract) : AuctionMapping.PassedOut();
+        return new SimulationDealResult(dealIndex, replay.Deal.Dealer, AuctionMapping.MapHands(host, replay.Deal), replay.Bidding, contract, replay.Error);
     }
 
 
-    public static Bid ToBid(PracticeStoredBid bid) {
-        return new Bid { Type = bid.Type, Color = bid.Color, Value = bid.Value };
-    }
-
-
-    /// <summary>
-    /// What the engine would have said in a human seat, or null when it cannot answer here. Asking it moves its own line of
-    /// thought forward, so it must be asked at every turn of that seat rather than only at the interesting ones.
-    /// </summary>
-    private static Bid? Advice(Player player) {
+    /// <summary>Null when there is no such call. The color and level only mean something on a bid, whatever a client sends with a pass.</summary>
+    public static Call? ToCall(PracticeStoredBid bid) {
         try {
-            return player.MakeBid();
+            return bid.Type == BidType.Submit ? new Call(bid.Type, bid.Color, bid.Value) : new Call(bid.Type);
         }
-        catch (Exception) {
-            // A system that leads the engine into an illegal bid is a fault of the tree, not something to fail the deal over.
+        catch (EngineException) {
             return null;
         }
     }

@@ -134,8 +134,8 @@ public sealed class SavedDealArchive : ISavedDealArchive {
         string Tags,
         string? Comment,
         string Contract,
-        Model.Enums.PlayerPosition Dealer,
-        Model.Enums.Vulnerability Vulnerability,
+        Cdb.Engine.PlayerPosition Dealer,
+        Cdb.Engine.Vulnerability Vulnerability,
         DateTimeOffset SavedUtc,
         JsonElement Deal);
 }

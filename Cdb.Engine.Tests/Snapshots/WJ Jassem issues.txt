@@ -1,0 +1,13 @@
+Otwarcia > 1♣ > 1♦ > 1♥ > 3♣ > 4♦ | 42e97a74-10f8-41d6-a100-61a1d85df986 |  | Ręka niemożliwa (otwierający): minimalne długości kolorów sumują się do 14, a ręka ma 13 kart. trefle 5-13, kara 5-13, kiery 4-4, piki 0-13. |  | 
+Otwarcia > 1♣ > 1♦ > 1♥ > 3♦ > 4♣ | fa9da29f-f71b-4fcc-9ddc-6f926bd25c62 |  | Ręka niemożliwa (otwierający): minimalne długości kolorów sumują się do 14, a ręka ma 13 kart. trefle 5-13, kara 5-13, kiery 4-4, piki 0-13. |  | 
+Otwarcia > 1♠ > 2♦ > 3♦ > 4NT | 133a6481-a6f1-436f-978b-c46726c3ff40 | 4NT: Blackwood | Znaczenie podaje dolny limit 14 PC, ale z dotychczasowej licytacji wynika 12-40. | pointsRange lower 14 | 
+Otwarcia > 1NT > 2♣ > 2♦ > 3♥ | ed7deab7-d7c0-4b55-ab1e-777f27a79663 | 2♣: Stayman | 3♥: Smoleń | Odzywka niemożliwa przez długość koloru (odpowiadający), piki. Warunek: 5-5, dotychczas: 0-4. |  | 
+Otwarcia > 1NT > 2♣ > 2♦ > 3♠ | 90d44c4f-cfdd-48b3-8291-753055e62d8c | 2♣: Stayman | 3♠: Smoleń | Odzywka niemożliwa przez długość koloru (odpowiadający), kiery. Warunek: 5-5, dotychczas: 4-4. |  | 
+Otwarcia > 2♣ > 2♦ | f7753dc2-0f38-4878-b64b-58a5461427a7 | 2♣: Precision | 2♦: Pytanie o kolor - Precision | Znaczenie podaje dolny limit 12 PC, ale z dotychczasowej licytacji wynika 13-16. |  | 13-16 PC, dokładnie 3 kiery, inwit
+Otwarcia > 2♣ > 2♦ | 245d7881-8a5c-44a9-8511-2964174f1bc8 | 2♣: Precision | 2♦: Pytanie o kolor - Precision | Znaczenie podaje dolny limit 12 PC, ale z dotychczasowej licytacji wynika 13-16. |  | 13-16 PC, dokładnie 3 piki, inwit
+Otwarcia > 2♣ > 2NT > 3♠ | 440a4212-ab3c-4696-a48e-d78683d1909c | 2♣: Precision | 2NT: Pytanie o skład - Precision | Znaczenie podaje górny limit 9 PC, ale z dotychczasowej licytacji wynika 7-11. | pointsRange upper 9 | 
+Otwarcia > 2♣ > 3♣ | cb30a28b-3c21-46d5-abed-b3f806d42dcf | 2♣: Precision | Znaczenie podaje dolny limit 12 PC, ale z dotychczasowej licytacji wynika 13-16. |  | 13-16 PC, 4+ kierów
+Otwarcia > 2♥ > 2♠ | e2d66f7a-2bea-4430-ad89-6c8a55d2b40f |  | Znaczenie podaje dolny limit 7 PC, ale z dotychczasowej licytacji wynika 13-40. |  | 13-40 PC, 5+ pików, 0-2 kierów, 
+Otwarcia > 2♥ > 2♠ | e2d66f7a-2bea-4430-ad89-6c8a55d2b40f |  | Znaczenie podaje górny limit 12 PC, ale z dotychczasowej licytacji wynika 13-40. | pointsRange upper 12 | 
+Otwarcia > 2♥ > 2♠ | 57c9a324-8117-4d52-8259-8f763c3ec6ec |  | Znaczenie podaje dolny limit 7 PC, ale z dotychczasowej licytacji wynika 13-40. |  | 13-40 PC, 5+ pików, 0-2 kierów, 
+Otwarcia > 2♥ > 2♠ | 57c9a324-8117-4d52-8259-8f763c3ec6ec |  | Znaczenie podaje górny limit 12 PC, ale z dotychczasowej licytacji wynika 13-40. | pointsRange upper 12 | 

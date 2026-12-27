@@ -1,6 +1,4 @@
-using Model;
-using Model.DoubleDummy;
-using Model.Enums;
+using Cdb.Engine;
 using Cdb.Server.Contracts;
 
 namespace Cdb.Server.Services;
@@ -26,14 +24,10 @@ public interface IDoubleDummySolver {
     /// <summary>
     /// Solves the deal and works out par for the given dealer and vulnerability.
     /// </summary>
-    /// <param name="hands">All four hands. Anything less is not a deal the solver can be asked about.</param>
+    /// <param name="contract">The contract the auction reached, null to leave out what the bidding cost.</param>
     /// <param name="cancellationToken">
     /// Honoured while queueing for a solver and before the native call starts. Once that call is under way it cannot be
     /// interrupted - it is a single call into C++ - so a cancelled request stops being waited on rather than stopping the work.
     /// </param>
-    Task<DoubleDummyAnalysis> AnalyseAsync(
-        IReadOnlyDictionary<PlayerPosition, Hand> hands,
-        PlayerPosition dealer,
-        Vulnerability vulnerability,
-        CancellationToken cancellationToken);
+    Task<DealAnalysis> AnalyseAsync(Deal deal, Vulnerability vulnerability, Contract? contract, CancellationToken cancellationToken);
 }

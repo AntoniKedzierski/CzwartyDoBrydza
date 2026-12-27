@@ -1,15 +1,12 @@
-using Model;
-using Model.Bidding;
-using Model.Bidding.AI;
-using Model.Bidding.Bids;
-using Model.Bidding.Generator;
+using Cdb.Engine;
+using Cdb.Engine.Documents;
 using System.Text.Json;
 
 namespace Cdb.Server.Data;
 
 /// <summary>
-/// Translates between the domain tree from the <c>Model</c> project and the flat rows stored in the database.
-/// Keeping the translation here is what lets the domain model stay persistence ignorant while the schema stays normalised.
+/// Translates between the document of a system and the flat rows stored in the database.
+/// Keeping the translation here is what lets the document stay persistence ignorant while the schema stays normalised.
 /// </summary>
 public static class BiddingSystemMapper {
 
@@ -39,8 +36,6 @@ public static class BiddingSystemMapper {
             system.Roots.Add(root);
         }
 
-        system.AssignParent();
-        system.AssignContinuations();
         return system;
     }
 
@@ -223,7 +218,7 @@ public static class BiddingSystemMapper {
 
 
     /// <summary>A range with neither bound set carries no information, so it is stored - and returned - as no range at all.</summary>
-    private static NumberRange? ToRange(int? lower, int? upper) => lower == null && upper == null ? null : new NumberRange(lower, upper);
+    private static NumberRange? ToRange(int? lower, int? upper) => lower == null && upper == null ? null : new NumberRange { Lower = lower, Upper = upper };
 
 
     /// <summary>An empty list is stored as no list at all, the same way <see cref="SerializeFigures"/> treats missing requirements.</summary>
@@ -245,7 +240,7 @@ public static class BiddingSystemMapper {
 
         return [new Bid {
             Type = record.InterjectionType.Value,
-            Color = record.InterjectionColor ?? Model.Enums.BidColor.NoColor,
+            Color = record.InterjectionColor ?? BidColor.NoColor,
             Value = record.InterjectionValue,
             IsFromSystem = record.InterjectionIsFromSystem ?? false,
             Explanation = record.InterjectionExplanation

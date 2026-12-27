@@ -32,6 +32,17 @@ public class BidEngine {
 
     public int DealNumber { get; private set; }
 
+    /// <summary>The branches as they stood before the last <see cref="Get"/> chose a call.</summary>
+    private List<SystemBranch> _undecided = [];
+
+    /// <summary>What the last <see cref="Get"/> answered, null when it threw.</summary>
+    private Bid? _answer;
+
+    private int _bidsBeforeAnswer;
+
+    /// <summary>Whether the branches end with partner's bid, so that what comes next in them is this seat's.</summary>
+    private bool _answersPartner;
+
     /// <summary>
     /// Creates an engine on top of an already loaded system, so hosts (server simulation) do not depend on the file system.
     /// </summary>
@@ -46,6 +57,57 @@ public class BidEngine {
 
 
     public Bid Get() {
+        _answer = null;
+        _bidsBeforeAnswer = OwnBidsHistory.Count;
+        _answersPartner = false;
+        KeepUndecided();
+
+        return _answer = Choose();
+    }
+
+
+    /// <summary>
+    /// Tells the engine what its seat really said, after <see cref="Get"/> and before the call goes into the auction. Needed when a
+    /// person sits there: the engine would otherwise go on reasoning from the call it advised.
+    /// </summary>
+    public void Observe(Bid made) {
+        if (_answer != null && AuctionRules.Same(made, _answer)) {
+            return;
+        }
+
+        OwnBidsHistory.RemoveRange(_bidsBeforeAnswer, OwnBidsHistory.Count - _bidsBeforeAnswer);
+        if (made.Type != BidType.Pass) {
+            OwnBidsHistory.Add(made);
+        }
+
+        Branches = Follow(new InterruptedBid(made) { Interjection = Auction.GetInterjection() });
+    }
+
+
+    private List<SystemBranch> Follow(InterruptedBid made) {
+        if (_undecided.Count == 0) {
+            return made.Type == BidType.Pass
+                ? []
+                : BiddingSystem.GetSequenceHeads([made]).Select(head => BiddingSystem.CreateOwnBranch(head, Hand, Auction, Position)).ToList();
+        }
+
+        var inSystem = _answersPartner ? _undecided.SelectMany(branch => branch.FollowOwnBid(made)).ToList() : [];
+        if (inSystem.Count > 0) {
+            return inSystem;
+        }
+
+        // A pass the system does not describe says nothing, so the pair stays where partner left it.
+        return made.Type == BidType.Pass
+            ? _undecided
+            : _undecided.Select(branch => (SystemBranch)new ExtendedSystemBranch(made, branch)).ToList();
+    }
+
+
+    /// <summary>Copies, because choosing a call changes the branches themselves.</summary>
+    private void KeepUndecided() => _undecided = Branches.Select(branch => branch.Clone()).ToList();
+
+
+    private Bid Choose() {
         var selectedBidNode = SelectOptimalBid();
         if (selectedBidNode?.IsBidLegal(Auction) == false) {
             throw new InvalidOperationException("The engine selected an illegal bid.");
@@ -136,6 +198,8 @@ public class BidEngine {
         // Utwórz zbiór wszystkich możliwych gałęzi w sekwensie odzywek.
         // To zadziała na podstawie odzywki partnera.
         UpdateBranches(lastPartnerBid);
+        KeepUndecided();
+        _answersPartner = true;
         Branches = Branches.GetNextBid(out var result);
         return result;
     }

@@ -1,10 +1,4 @@
-using Model;
-using Model.Bidding;
-using Model.Dealing;
-using Model.Bidding.AI;
-using Model.Bidding.Bids;
-using Model.Enums;
-using Model.Helpers;
+using Cdb.Engine;
 using Cdb.Server.Contracts;
 
 namespace Cdb.Server.Services;
@@ -43,15 +37,13 @@ internal sealed class DuoDeal {
 
     public required int Index { get; init; }
 
-    public required PlayerPosition Dealer { get; init; }
-
     /// <summary>
     /// The seat that was dealt the practised opening - or, when a convention is practised, the one who gets to bid it. Drawn
     /// afresh every deal, which is what rotates the roles.
     /// </summary>
     public required PlayerPosition Opener { get; init; }
 
-    public required Dictionary<PlayerPosition, Hand> Hands { get; init; }
+    public required Deal Deal { get; init; }
 
     /// <summary>Every human bid in the order it was made. Both seats share the list: their turns come round in a fixed order.</summary>
     public List<PracticeStoredBid> Bids { get; } = [];
@@ -73,7 +65,8 @@ public sealed class DuoSession {
     private static readonly PlayerPosition[] Seats = [PlayerPosition.North, PlayerPosition.South];
 
     private readonly Lock _gate = new();
-    private readonly BiddingSystem _system;
+    private readonly IEngineHost _host;
+    private readonly IBiddingEngine _engine;
     private readonly Guid[] _users;
     private readonly string[] _names;
     private readonly bool[] _connected;
@@ -81,12 +74,13 @@ public sealed class DuoSession {
     private DuoDeal _deal;
 
 
-    internal DuoSession(Guid id, BiddingSystem system, string systemName, string? openingLabel, DuoSettings settings, Guid hostId, string hostName, Guid guestId, string guestName, DuoDeal deal) {
+    internal DuoSession(Guid id, IEngineHost host, IBiddingEngine engine, string systemName, string? openingLabel, DuoSettings settings, Guid hostId, string hostName, Guid guestId, string guestName, DuoDeal deal) {
         Id = id;
-        _system = system;
+        _host = host;
+        _engine = engine;
         SystemName = systemName;
         OpeningLabel = openingLabel;
-        DefenceLabel = DescribeDefence(system.FindDefence(settings.DefenceNodeId));
+        DefenceLabel = DescribeDefence(engine.System, settings.DefenceNodeId);
         Settings = settings;
         HostId = hostId;
         GuestId = guestId;
@@ -176,7 +170,7 @@ public sealed class DuoSession {
                 return DuoResult.WrongMoment;
             }
 
-            if (!AuctionRules.IsLegal(replay.Auction, TableEngine.ToBid(bid))) {
+            if (!replay.Allows(bid)) {
                 return DuoResult.IllegalBid;
             }
 
@@ -199,12 +193,7 @@ public sealed class DuoSession {
 
         lock (_gate) {
             var replay = Replay();
-            if (replay.Waiting != seat) {
-                return (DuoResult.WrongMoment, null);
-            }
-
-            var advice = replay.Advice;
-            return (DuoResult.Success, advice == null ? new PracticeHint(null, null) : new PracticeHint(AuctionMapping.Label(advice), advice.Explanation));
+            return replay.Waiting == seat ? (DuoResult.Success, AuctionMapping.MapHint(replay.Advice)) : (DuoResult.WrongMoment, null);
         }
     }
 
@@ -220,7 +209,7 @@ public sealed class DuoSession {
                 return DuoResult.WrongMoment;
             }
 
-            var next = Deal(_system, Settings, _deal.Index + 1);
+            var next = Deal(_engine, Settings, _deal.Index + 1);
             if (next == null) {
                 return FailureOf(Settings);
             }
@@ -249,15 +238,15 @@ public sealed class DuoSession {
             return new DuoTableState(
                 Id,
                 _deal.Index + 1,
-                _deal.Dealer,
-                BoardHelper.VulnerabilityOf(_deal.Index),
-                AuctionMapping.MapHand(position, _deal.Hands[position]),
+                _deal.Deal.Dealer,
+                Board.VulnerabilityOf(_deal.Index),
+                AuctionMapping.MapHand(_host, position, _deal.Deal[position]),
                 replay.Bidding,
                 replay.WarningsFor(position),
                 replay.Waiting == position,
-                replay.Legal,
+                AuctionMapping.Map(replay.Status.Legal),
                 replay.Finished,
-                replay.Finished ? TableEngine.Result(replay, _deal.Index, _deal.Dealer) : null,
+                replay.Finished ? TableEngine.Result(_host, replay, _deal.Index) : null,
                 replay.Error,
                 Settings,
                 Describe(position),
@@ -275,7 +264,7 @@ public sealed class DuoSession {
 
 
     private TableReplay Replay() {
-        return TableEngine.Replay(_system, _deal.Hands, _deal.Dealer, Seats, _deal.Bids, Settings.CheckBids, _deal.Index);
+        return TableEngine.Replay(_host, _engine, _deal.Deal, Seats, _deal.Bids, Settings.CheckBids);
     }
 
 
@@ -286,32 +275,17 @@ public sealed class DuoSession {
     /// Which of the two partners gets the opening hand is drawn from the same generator as the cards, so a named seed still
     /// reproduces the whole session - including who was the opener in each deal of it.
     /// </remarks>
-    internal static DuoDeal? Deal(BiddingSystem system, DuoSettings settings, int index) {
-        var opening = system.FindOpening(settings.OpeningNodeId);
-        var defence = system.FindDefence(settings.DefenceNodeId);
-        var random = DealRandom.ForDeal(settings.Seed, index);
-        var opener = Seats[random.Next(Seats.Length)];
+    internal static DuoDeal? Deal(IBiddingEngine engine, DuoSettings settings, int index) {
+        var dealt = engine.DealForPractice(new PracticeRequest {
+            Seed = settings.Seed,
+            Index = index,
+            Seats = Seats,
+            OpeningId = settings.OpeningNodeId,
+            DefenceId = settings.DefenceNodeId,
+            Convention = settings.Convention
+        });
 
-        // A convention or a defence is found by bidding whole deals out, the way the solo table does it. The drawn seat is the one
-        // who bids it, and the deal found decides who deals. Practised alone, the defence is the very bid looked for; with a
-        // convention, the convention is, and it has to follow the defence.
-        if (!string.IsNullOrWhiteSpace(settings.Convention) || defence != null) {
-            var targets = string.IsNullOrWhiteSpace(settings.Convention)
-                ? new HashSet<BidNode>(ReferenceEqualityComparer.Instance) { defence! }
-                : ConventionDealer.NodesOf(system, ConventionDealer.Key(settings.Convention));
-            var found = targets.Count == 0 ? null : ConventionDealer.Find(system, targets, opening, defence, PracticeRole.Opener, random, opener);
-
-            return found == null ? null : new DuoDeal { Index = index, Dealer = found.Dealer, Opener = opener, Hands = found.Hands };
-        }
-
-        var hands = PracticeDealer.Deal(random, opening, opener);
-
-        if (hands == null) {
-            return null;
-        }
-
-        // Every deal is started by the next player round the table, so the pair bids from different positions each time.
-        return new DuoDeal { Index = index, Dealer = (PlayerPosition)(((index % 4) + 4) % 4), Opener = opener, Hands = hands };
+        return dealt == null ? null : new DuoDeal { Index = index, Opener = dealt.Seat, Deal = dealt.Deal };
     }
 
 
@@ -326,28 +300,21 @@ public sealed class DuoSession {
 
 
     /// <summary>How a defence reads in the invitation and on the table: the bid, the opponents' bids it answers, and its meaning.</summary>
-    internal static string? DescribeDefence(BidNode? node) {
-        if (node == null) {
-            return null;
-        }
-
-        var after = string.Join(", ", node.Interjections.Select(bid => bid.ToString()));
-        return $"{node.ToString()} po {after} · {MeaningOf(node)}";
+    internal static string? DescribeDefence(IBiddingSystem system, Guid? nodeId) {
+        var bid = nodeId == null ? null : system.FindDefence(nodeId.Value);
+        return bid == null ? null : $"{bid.Call} po {string.Join(", ", bid.Interjections)} · {MeaningOf(bid)}";
     }
 
 
     /// <summary>How an opening reads in the invitation and on the table, so the guest sees what he agreed to practise.</summary>
-    internal static string? DescribeOpening(BidNode? node) {
-        if (node == null) {
-            return null;
-        }
-
-        return $"{node.ToString()} · {MeaningOf(node)}";
+    internal static string? DescribeOpening(IBiddingSystem system, Guid? nodeId) {
+        var bid = nodeId == null ? null : system.FindOpening(nodeId.Value);
+        return bid == null ? null : $"{bid.Call} · {MeaningOf(bid)}";
     }
 
 
-    private static string MeaningOf(BidNode node) {
-        var meaning = new[] { node.Condition, node.Convention == null ? null : $"⟨{node.Convention}⟩", node.Description }
+    private static string MeaningOf(SystemBid bid) {
+        var meaning = new[] { bid.Condition, bid.Convention == null ? null : $"⟨{bid.Convention}⟩", bid.Description }
             .FirstOrDefault(part => !string.IsNullOrWhiteSpace(part));
 
         return meaning?.Trim() ?? "bez opisu";

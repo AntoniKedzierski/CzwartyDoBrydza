@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using Model.Bidding.AI;
+using Cdb.Engine.Documents;
 using Cdb.Server.Contracts;
 using Cdb.Server.Data;
 
@@ -43,6 +43,18 @@ public class BiddingSystemStore : IBiddingSystemStore {
         }
 
         return SystemOperation<BiddingSystem>.Ok(BiddingSystemMapper.ToDomain(record));
+    }
+
+
+    public async Task<SystemOperation<DateTimeOffset>> VersionAsync(Guid id, Guid userId, bool isAdmin, CancellationToken cancellationToken = default) {
+        var record = await _db.BiddingSystems.AsNoTracking().FirstOrDefaultAsync(system => system.Id == id, cancellationToken);
+        if (record == null) {
+            return SystemOperation<DateTimeOffset>.Fail(SystemAccessResult.NotFound);
+        }
+
+        return CanWrite(record, userId, isAdmin)
+            ? SystemOperation<DateTimeOffset>.Ok(record.ModifiedUtc)
+            : SystemOperation<DateTimeOffset>.Fail(SystemAccessResult.Forbidden);
     }
 
 

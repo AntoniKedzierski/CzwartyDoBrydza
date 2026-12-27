@@ -1,3 +1,6 @@
+using Cdb.Engine;
+using Cdb.Engine.Documents;
+
 namespace Cdb.Server.Contracts;
 
 /// <summary>
@@ -20,7 +23,7 @@ public record BiddingSystemSummary(
 
 
 /// <summary>Body for creating a system or replacing the tree of an existing one.</summary>
-public record SaveSystemRequest(string Name, Model.Bidding.AI.BiddingSystem System);
+public record SaveSystemRequest(string Name, BiddingSystem System);
 
 
 /// <summary>Body for renaming a system from the manage page.</summary>
@@ -28,8 +31,8 @@ public record RenameSystemRequest(string Name);
 
 
 /// <summary>Body for generating a tree from rules: the system as it stands, with the rules it was last generated from, and the new rules.</summary>
-public record GenerateSystemRequest(Model.Bidding.AI.BiddingSystem System, List<Model.Bidding.Generator.SystemRule> Rules);
+public record GenerateSystemRequest(BiddingSystem System, List<SystemRule> Rules);
 
 
 /// <param name="Conflicts">Bids changed by hand in the tree that the new rules overwrote.</param>
-public record GenerateSystemResponse(Model.Bidding.AI.BiddingSystem System, IReadOnlyList<Model.Bidding.Generator.GeneratorConflict> Conflicts);
+public record GenerateSystemResponse(BiddingSystem System, IReadOnlyList<GeneratorConflict> Conflicts);

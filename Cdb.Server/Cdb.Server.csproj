@@ -50,7 +50,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Model\Model.csproj" />
+    <!-- Builds the Rust engine too, and brings its library along. -->
+    <ProjectReference Include="..\Cdb.EngineNative\Cdb.EngineNative.csproj" />
 
     <!-- Left out with SkipSpaBuild=true, for builds that bring their own SPA output and have no JavaScript SDK. -->
     <ProjectReference Include="..\Cdb.WebClient\Cdb.WebClient.esproj" Condition="'$(SkipSpaBuild)' != 'true'" />

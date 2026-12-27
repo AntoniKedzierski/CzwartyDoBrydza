@@ -1,15 +1,14 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Model.Bidding.AI;
-using Model.Bidding.Generator;
-using Model.Bidding.Validation;
+using Cdb.Engine;
+using Cdb.Engine.Documents;
 using Cdb.Server.Contracts;
 using Cdb.Server.Services;
 
 namespace Cdb.Server.Controllers;
 
 /// <summary>
-/// CRUD over bidding systems authored in the web Bidding Browser. The request/response types come straight from the shared <c>Model</c> project,
+/// CRUD over bidding systems authored in the web Bidding Browser. The request/response types are the documents of the engine contract,
 /// so the OpenAPI document is the single source of truth for the TypeScript models.
 /// </summary>
 /// <remarks>
@@ -24,11 +23,13 @@ public class BiddingSystemsController : ControllerBase {
 
     private readonly IBiddingSystemStore _store;
     private readonly ISeedExporter _seedExporter;
+    private readonly ISystemEditor _editor;
 
 
-    public BiddingSystemsController(IBiddingSystemStore store, ISeedExporter seedExporter) {
+    public BiddingSystemsController(IBiddingSystemStore store, ISeedExporter seedExporter, ISystemEditor editor) {
         _store = store;
         _seedExporter = seedExporter;
+        _editor = editor;
     }
 
 
@@ -172,7 +173,7 @@ public class BiddingSystemsController : ControllerBase {
     [HttpPost("validate")]
     [ProducesResponseType<IReadOnlyList<ValidationIssue>>(StatusCodes.Status200OK)]
     public ActionResult<IReadOnlyList<ValidationIssue>> Validate([FromBody] BiddingSystem system) {
-        return Ok(new TreeValidator().Validate(system));
+        return Edited(() => _editor.Validate(system));
     }
 
 
@@ -180,8 +181,21 @@ public class BiddingSystemsController : ControllerBase {
     [HttpPost("generate")]
     [ProducesResponseType<GenerateSystemResponse>(StatusCodes.Status200OK)]
     public ActionResult<GenerateSystemResponse> Generate([FromBody] GenerateSystemRequest request) {
-        var system = SystemGenerator.Regenerate(request.System, request.Rules, out var conflicts);
-        return Ok(new GenerateSystemResponse(system, conflicts));
+        return Edited(() => {
+            var generated = _editor.Generate(request.System, request.Rules);
+            return new GenerateSystemResponse(generated.System, generated.Conflicts);
+        });
+    }
+
+
+    /// <summary>A null inside a list of the document gets past the model binding, and the engine is the one to refuse it.</summary>
+    private ActionResult<T> Edited<T>(Func<T> edit) {
+        try {
+            return Ok(edit());
+        }
+        catch (EngineException exception) when (exception.Error == EngineError.InvalidSystem) {
+            return Problem("Dokument systemu jest uszkodzony.", statusCode: StatusCodes.Status400BadRequest);
+        }
     }
 
 
