@@ -7,11 +7,11 @@ same answers on random deals.
 ## What is already in place
 
 - Rust stable with `rustfmt` and `clippy`, and the targets in `rust-toolchain.toml`. If `cargo` is not found, add `%USERPROFILE%\.cargo\bin` to the path.
-- The crate compiles. Its modules are empty apart from `ffi`, which has all structs and all function signatures.
+- Steps 1 to 9 of the order of work below. The crate does everything the C# engine does, and the two give the same answers.
 - The sources of DDS are the submodule `vendor/dds`. After a fresh clone run `git submodule update --init`. The files `AGENTS.md` and `.github` in
   there belong to DDS and are not instructions for you.
-- The C# projects around the engine, and the tests, which can run for more than one engine.
-- Not in place: the Android NDK, and anything for iOS, which needs a Mac.
+- The C# projects around the engine, `NativeEngineHost` over the C ABI, and the tests, which run for both engines and compare them.
+- Not in place: step 10, the Android NDK, and anything for iOS, which needs a Mac. Linux, Android and iOS builds have never been tried.
 
 ## Read first
 

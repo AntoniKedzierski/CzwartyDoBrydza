@@ -7,24 +7,23 @@ statically, on every platform. The C# engine uses a prebuilt `dds.dll` or `libdd
 
 - The fork is https://github.com/AntoniKedzierski/dds. Its branch `main` is at `cd953c24a68cb8117bff4fcfd1807ad18a197f6c`, which is the
   commit of tag `v3.1.1`, the latest release of https://github.com/dds-bridge/dds as of 27 December 2026.
-- It is the git submodule `Cdb.Engine/vendor/dds`, which points at that commit today.
-- [dds-ios.patch](dds-ios.patch) still has to go in. It belongs on a branch of the fork, `cdb/v3.1.1`, as one commit on top of the release, so that
-  later releases can be merged. The submodule then points at that commit. This needs a push to the fork: ask the user first.
+- It is the git submodule `Cdb.Engine/vendor/dds`, at commit `7bfd6997f9ef679bcb630f6d20402565abc61e44` of the branch `cdb/v3.1.1` of the fork. The branch is the
+  release with [dds-ios.patch](dds-ios.patch) as one commit on top, so that later releases can be merged.
 - Keep the license of DDS next to every binary that contains it.
 - Everything that clones the repository to build the crate needs `--recurse-submodules`. The production image is still built from the C#
   projects, so `Dockerfile` does not change in this port.
 
 ## 2. Building with `cc`
 
-This was checked on 27 December 2026 with MSVC 14.44 on Windows x64: the sources compile without any generated file, and a test program
-solved deals correctly on five threads. Linux, Android and iOS have not been tried yet.
+`build.rs` does this. It was checked on 27 December 2026 with MSVC 14.44 on Windows x64: the sources compile without any generated file, and the tables are
+those of the C# solver. Linux, Android and iOS have not been tried yet.
 
 - Compile every `library/src/**/*.cpp` except `library/src/dds.cpp`. That is 38 files.
 - The only include directory is `library/src`.
 - The language is C++20, with optimisation on also in debug builds of the crate. An unoptimised solver is many times slower.
 - MSVC needs `/EHsc`. Do not turn warnings into errors, since the upstream flags are tuned for other compilers.
 - Leave the threading macros undefined.
-- `cc` links the C++ runtime. On Android choose `c++_static`, so that the application has no extra library to ship.
+- `cc` links the C++ runtime. On Android it is `c++_static` with `c++abi`, so that the application has no extra library to ship.
 
 **Why `dds.cpp` is left out.** It only holds code that runs when a shared library is loaded: `DllMain` on Windows and constructor functions
 on Apple. Inside a static library `DllMain` would clash with the host's or never run, and a constructor in an object nobody refers to is
@@ -79,8 +78,8 @@ DDS numbers things in its own way:
 
 ## 4. The pool
 
-The contract describes the behaviour (section 8). Every worker creates its context when it gets its first deal and keeps it. Memory is
-bounded by the number of workers times `maximumTranspositionTableMb`. On a phone use one worker and small tables. The host takes
+The contract describes the behaviour (section 8). A worker takes an idle context for every deal, or creates one when there is
+none, and gives it back. There are never more contexts than workers, so memory is bounded by the number of workers times `maximumTranspositionTableMb`. On a phone use one worker and small tables. The host takes
 these values from its options and does not decide for itself.
 
 ## 5. The iOS patch

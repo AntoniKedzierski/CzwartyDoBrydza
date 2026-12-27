@@ -73,6 +73,7 @@ Messages of `BiddingFailed` reach the players and are compared by the tests, so 
 | `Multiple tree branches possible: ` + one `<call>: <condition>` per branch, joined with `\n\r` | `SystemBranchHelper` |
 | `Some branches are system, some are natural: ` + calls joined with `·`, natural ones in parentheses | `SystemBranchHelper` |
 | `Invalid path length.` | `SystemBranchHelper` |
+| ``Paths: <list> and <list> are different at <n> position.``, where a list is ``System.Collections.Generic.List`1[Model.Bidding.Bids.InterruptedBid]`` | `SystemBranchHelper` |
 | `Invalid color` | a color conversion of NoTrump or NoColor (Q10) |
 | `An item with the same key has already been added. Key: <call>` | two branches that chose the same node (Q18) |
 
@@ -98,6 +99,7 @@ left out without an error, and the id stays in the dump.
 
 The replay uses `Bid.IsBidLegal` with quirks Q1 and Q2. The first refused call gives InvalidAuction with the message
 `Call <n> of the auction, <call>, cannot be made: <reason>`, where the reason is `Illegal bid!` or `Auction is already completed!`.
+A bid after a double that nobody had bid before, `X 1C`, makes C# fail with a NullReferenceException. Rust refuses it as an illegal bid.
 
 **generate_deals(count, seed)**: `DealGenerator.Generate`. A null or empty seed deals at random.
 
@@ -310,7 +312,7 @@ of the validator, the conflicts of the generator.
   more than six tricks; the side favoured by par follows from the sign of `par_score`. `score` is the score for the pair in `best`, for the
   declaring side in `played`, and 0 in the par contracts.
 - **`cdb_load_system`** also returns the name of the system.
-- **`cdb_find_bid`** returns the bid as a JSON object in the format of section 7, without `nextBids`, and a null text when there is none. `node_id` points
+- **`cdb_find_bid`** returns the bid as a JSON object in the format of section 7, with an empty `nextBids`, and a null text when there is none. `node_id` points
   to 16 bytes.
 - **`cdb_next_call`** and **`cdb_explain`** fill one decision. For `cdb_explain` only `from_system` and `explanation` have a meaning.
 - **`cdb_bid_out`** fills up to 60 decisions. A failed auction is still a success of the function: `failure` has the message, and the contract has
@@ -321,7 +323,7 @@ of the validator, the conflicts of the generator.
 - **`cdb_generate_system`** takes and returns documents. `conflicts` is a JSON list of `{nodeId, path}`. **`cdb_validate_system`** returns a JSON list of issues with
   the properties `severity`, `message`, `path`, `nodeId`, `conventionContext`, `conditionRepair` and `repair` (`field`, `bound`, `value`), nulls left out.
 
-The bodies in `src/ffi/mod.rs` are placeholders that return 199. Replace them as the operations appear.
+A bid of a system that does not exist, such as a double with a level, gives InvalidCall with the message of `Call` when the engine chooses it.
 
 `crate-type` stays `rlib`, `cdylib` and `staticlib`. The staticlib is for iOS.
 
@@ -333,8 +335,7 @@ The bodies in `src/ffi/mod.rs` are placeholders that return 199. Replace them as
 | `Cdb.EngineLegacy` | the C# engine behind them, built on Model |
 | `Cdb.EngineNative` | the Rust engine behind them, namespace `Cdb.Engine.Native` |
 
-What is left to write in `Cdb.EngineNative` is the class `NativeEngineHost`, with its system and engine, on top of the structs and functions that are
-already there:
+`Cdb.EngineNative` holds `NativeEngineHost`, with its system and engine, on top of the structs and functions:
 
 - `SafeHandle` for the host, the system and the engine. The memory handle is freed in a `finally` right after its texts have been copied.
 - `SolveAsync` wraps the callback in a `TaskCompletionSource` created with `RunContinuationsAsynchronously`, passed through a `GCHandle`. Status 102
@@ -343,6 +344,15 @@ already there:
 - An auction of more than 62 calls cannot be passed on. Refuse it with BiddingFailed and the message for an auction that is too long.
 - Nothing is decided in C#. If the wrapper needs a rule of bridge, the crate is missing an operation.
 
-To run the tests against it, add `Cdb.Engine.Tests/Engines/NativeEngine.cs` under `#if NATIVE_ENGINE`: the partial method `TestHosts.AddNative`, and one
-derived class for each test class in that folder, like those in `TestHosts.cs`. No existing test has to change. The project defines `NATIVE_ENGINE`
+`Cdb.Engine.Tests/Engines/NativeEngine.cs` runs the tests of that folder against it, under `#if NATIVE_ENGINE`. The project defines `NATIVE_ENGINE`
 when `target/release` holds the library, so the solution still builds on a machine without Rust, and `AbiTests` reports a skipped test there.
+
+`LiveComparisonTests.cs` asks both engines the same questions: whole auctions, every call, explanation and warning in them and in random auctions,
+practice deals, trick tables, analyses, and the editor. It uses the two frozen systems and copies of them changed at random. The normal suite takes 2,000 deals
+per system. `LIVE_DEALS=100000` makes the long run, and `LIVE_SEED` gives other deals:
+
+```
+LIVE_DEALS=100000 dotnet test ../Cdb.Engine.Tests --filter "FullyQualifiedName~LiveComparison"
+```
+
+One difference is accepted: the search for a practice deal stops after 4 seconds, so the faster engine may find a deal where the other gave up.

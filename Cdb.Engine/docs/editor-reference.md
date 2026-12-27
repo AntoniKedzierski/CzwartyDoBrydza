@@ -112,7 +112,7 @@ generated from the new rules.
 
 - The user changed a bid when it is in `previous` and is missing from `own` or has a different content.
 - The rules changed a bid when it is in only one of `previous` and `next`, or its content differs between them.
-- The content is every field except the id, the children, `aiSource`, `realizedGoal`, `isFromSystem` and `explanation`. Interjections
+- The content is every field except the id, the children, `aiSource`, `realizedGoal`, `isFromSystem`, `explanation` and the single `interjection`. Interjections
   are compared by their labels, in any order. An empty range equals an absent one, and stops are compared by value, so `1.0` equals `1`.
 
 The new tree is `next`, with these exceptions, applied recursively:

@@ -5,7 +5,7 @@ namespace Cdb.Engine.Native;
 
 /// <summary>
 /// The functions of the Rust engine, in the order of <c>Cdb.Engine/src/ffi/mod.rs</c>. The rules are in section 10 of
-/// <c>Cdb.Engine/docs/engine-contract.md</c>. Hosts, systems, engines and memory are opaque pointers.
+/// <c>Cdb.Engine/docs/engine-contract.md</c>. A handle passed as an argument is kept open for the length of the call.
 /// </summary>
 internal static unsafe partial class NativeMethods {
 
@@ -18,7 +18,6 @@ internal static unsafe partial class NativeMethods {
     public const int BadArgument = 101;
     public const int Cancelled = 102;
     public const int HostClosed = 103;
-    public const int NotImplemented = 199;
 
 
     [LibraryImport(Library), UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
@@ -61,16 +60,16 @@ internal static unsafe partial class NativeMethods {
     // --- Double dummy ---
 
     [LibraryImport(Library), UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    public static partial int cdb_describe_solver(nint host, int* bits, int* cores, CdbText* version, CdbText* platform, CdbText* details, nint* memory);
+    public static partial int cdb_describe_solver(HostHandle host, int* bits, int* cores, CdbText* version, CdbText* platform, CdbText* details, nint* memory);
 
     [LibraryImport(Library), UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    public static partial int cdb_solve(nint host, CdbDeal* deal, void* context, delegate* unmanaged[Cdecl]<void*, int, byte*, CdbText, void> solved, ulong* ticket, nint* memory);
+    public static partial int cdb_solve(HostHandle host, CdbDeal* deal, void* context, delegate* unmanaged[Cdecl]<void*, int, byte*, CdbText, void> solved, ulong* ticket, nint* memory);
 
     [LibraryImport(Library), UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    public static partial int cdb_cancel(nint host, ulong ticket);
+    public static partial int cdb_cancel(HostHandle host, ulong ticket);
 
     [LibraryImport(Library), UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    public static partial int cdb_analyse(nint host, byte* tricks, byte dealer, byte vulnerability, CdbContract* contract, CdbContract* contracts, CdbAnalysis* analysis, nint* memory);
+    public static partial int cdb_analyse(HostHandle host, byte* tricks, byte dealer, byte vulnerability, CdbContract* contract, CdbContract* contracts, CdbAnalysis* analysis, nint* memory);
 
 
     // --- System ---
@@ -82,37 +81,37 @@ internal static unsafe partial class NativeMethods {
     public static partial int cdb_close_system(nint system);
 
     [LibraryImport(Library), UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    public static partial int cdb_dump_system(nint system, byte indented, CdbText* document, nint* memory);
+    public static partial int cdb_dump_system(SystemHandle system, byte indented, CdbText* document, nint* memory);
 
     [LibraryImport(Library), UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    public static partial int cdb_find_bid(nint system, byte defence, byte* nodeId, CdbText* node, nint* memory);
+    public static partial int cdb_find_bid(SystemHandle system, byte defence, byte* nodeId, CdbText* node, nint* memory);
 
     [LibraryImport(Library), UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    public static partial int cdb_has_convention(nint system, CdbText name, byte* found, nint* memory);
+    public static partial int cdb_has_convention(SystemHandle system, CdbText name, byte* found, nint* memory);
 
 
     // --- Engine ---
 
     [LibraryImport(Library), UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    public static partial int cdb_open_engine(nint host, nint system, nint* engine, nint* memory);
+    public static partial int cdb_open_engine(HostHandle host, SystemHandle system, nint* engine, nint* memory);
 
     [LibraryImport(Library), UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial int cdb_close_engine(nint engine);
 
     [LibraryImport(Library), UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    public static partial int cdb_next_call(nint engine, ulong hand, CdbAuction* auction, CdbDecision* decision, nint* memory);
+    public static partial int cdb_next_call(EngineHandle engine, ulong hand, CdbAuction* auction, CdbDecision* decision, nint* memory);
 
     [LibraryImport(Library), UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    public static partial int cdb_bid_out(nint engine, CdbDeal* deal, CdbDecision* decisions, int* count, CdbContract* contract, CdbText* failure, nint* memory);
+    public static partial int cdb_bid_out(EngineHandle engine, CdbDeal* deal, CdbDecision* decisions, int* count, CdbContract* contract, CdbText* failure, nint* memory);
 
     [LibraryImport(Library), UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    public static partial int cdb_explain(nint engine, CdbAuction* auction, CdbDecision* meaning, nint* memory);
+    public static partial int cdb_explain(EngineHandle engine, CdbAuction* auction, CdbDecision* meaning, nint* memory);
 
     [LibraryImport(Library), UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    public static partial int cdb_check(nint engine, ulong hand, CdbAuction* auction, byte* wrong, CdbText* promised, CdbDecision* suggested, nint* memory);
+    public static partial int cdb_check(EngineHandle engine, ulong hand, CdbAuction* auction, byte* wrong, CdbText* promised, CdbDecision* suggested, nint* memory);
 
     [LibraryImport(Library), UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    public static partial int cdb_deal_for_practice(nint engine, CdbPractice* practice, byte* found, CdbDeal* deal, byte* seat, nint* memory);
+    public static partial int cdb_deal_for_practice(EngineHandle engine, CdbPractice* practice, byte* found, CdbDeal* deal, byte* seat, nint* memory);
 
 
     // --- Editor ---
