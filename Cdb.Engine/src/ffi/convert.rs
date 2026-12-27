@@ -206,7 +206,7 @@ fn call(code: u8) -> Checked<Bid> {
     }
 }
 
-/// A system may hold bids that do not exist, and the engine may choose one. C#: `Cdb.EngineContract/Call.cs`.
+/// A system may hold bids that do not exist, and the engine may choose one. C#: `Cdb.EngineStructure/Call.cs`.
 fn write_call(bid: Bid) -> Result<u8, EngineError> {
     match (bid.kind, bid.level, bid.color) {
         (BidType::Pass, None, BidColor::NoColor) => Ok(0),
@@ -290,6 +290,7 @@ pub fn write_decision(decision: CallDecision, texts: &mut Texts) -> Result<CdbDe
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::dealing::generator::generate;
 
     #[test]
     fn every_call_has_one_number() {
@@ -312,5 +313,29 @@ mod tests {
             "There is no call of type Double with level 6 and color Clubs.",
             write_call(double).unwrap_err().message
         );
+    }
+
+    #[test]
+    fn there_is_no_number_for_an_impossible_call() {
+        let bid = |kind, color, level| Bid { kind, color, level };
+        let cases = [
+            bid(BidType::Submit, BidColor::Spades, None),
+            bid(BidType::Submit, BidColor::Spades, Some(0)),
+            bid(BidType::Submit, BidColor::Spades, Some(8)),
+            bid(BidType::Submit, BidColor::NoColor, Some(1)),
+            bid(BidType::Pass, BidColor::Spades, None),
+            bid(BidType::Double, BidColor::NoColor, Some(1)),
+        ];
+        for bid in cases {
+            assert_eq!(ErrorKind::InvalidCall, write_call(bid).unwrap_err().kind, "{bid:?}");
+        }
+        assert!(call(38).is_err() && seat(4).is_err());
+    }
+
+    #[test]
+    fn deals_survive_the_way_there_and_back() {
+        for generated in generate(200, Some("mapping")) {
+            assert_eq!(Some(generated), deal(&write_deal(&generated)).ok());
+        }
     }
 }

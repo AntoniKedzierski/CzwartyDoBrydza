@@ -1,10 +1,10 @@
-//! The scenarios of `Cdb.Engine.Tests/Engine` and `Engines`, and the recorded auctions.
+//! Scenarios of the engine, the recorded auctions and the recorded practice deals.
 
 use std::sync::Arc;
 
 use super::bot_auction;
 use super::*;
-use crate::bidding::call::BidColor;
+use crate::bidding::call::{BidColor, DENOMINATIONS};
 use crate::dealing::convention;
 use crate::dealing::generator::{Deal, generate};
 use crate::dealing::random::DealRandom;
@@ -380,10 +380,12 @@ fn q04_no_trump_invitation_out_of_reach_ends_in_a_pass() {
 
 #[test]
 fn q06_after_partner_leaves_the_system_own_promises_are_counted_as_his() {
-    let system = build([node("1S").pts("12-17").s("5+").next([node("2S").pts("6-9")])], []);
-    let answer = ask(system, "AQ752.K83.Q83.64", "1S p 3S p");
-    assert_eq!("4S", natural(&answer));
-    assert!(matches!(answer.branches[..], [Branch { off_system: Some(_), .. }]));
+    for cards in ["AQ752.K83.Q83.64", "AQJ52.K83.K83.64"] {
+        let system = build([node("1S").pts("12-17").s("5+").next([node("2S").pts("6-9")])], []);
+        let answer = ask(system, cards, "1S p 3S p");
+        assert_eq!("4S", natural(&answer));
+        assert!(matches!(answer.branches[..], [Branch { off_system: Some(_), .. }]));
+    }
 }
 
 #[test]
@@ -519,6 +521,18 @@ fn player_who_passed_an_opening_may_still_come_in() {
 }
 
 #[test]
+fn player_who_passed_partners_opening_still_knows_what_it_was() {
+    let responses = [node("2H").pts("6-9"), node("2S").next([node("4S")])];
+    let engine = engine(
+        [node("1H").pts("12-17").next(responses), node("2S").pts("6-10").next([node("3S")])],
+        [],
+    );
+    let cards = "K74.Q83.J9432.64";
+    assert_eq!("2H", next(&engine, cards, "1H p"));
+    assert_ne!("3S", next(&engine, cards, "1H p p 2C 2S p"));
+}
+
+#[test]
 fn own_bid_after_partners_pass_is_not_looked_up_among_his_answers() {
     let engine = engine([node("1H").next([node("2S").next([node("3C").next([node("3H")])])])], []);
     let hint = engine
@@ -581,6 +595,73 @@ fn warns_about_a_bid_the_hand_cannot_make() {
 }
 
 #[test]
+fn natural_bid_the_engine_would_make_is_no_reason_for_a_warning() {
+    let response = node("1S").pts("8-10").s("4+");
+    let engine = engine([node("1H").pts("12-17").h("5+").next([response])], []);
+    let check = |text| engine.check(hand(HEARTS_16), Seat::North, &calls(text)).unwrap();
+    assert_eq!(None, check("1H p 1S p 2S"));
+    assert!(check("1H p 1S p 3S").is_some());
+}
+
+/// One seat says anything the rules allow, the others bid with the engine. It may lose its way, but only in the agreed manner.
+#[test]
+fn hints_survive_a_player_who_bids_at_random() {
+    for name in SEEDS {
+        let engine = Engine::new(Arc::new(seed(name)));
+        let mut hints = 0;
+
+        for (index, deal) in generate(300, Some("random player")).iter().enumerate() {
+            let mut random = DealRandom::for_deal(Some("random calls"), index as i32);
+            let mut auction = Auction::new(deal.dealer);
+
+            while !auction.is_completed() && auction.calls().len() < bot_auction::MAX_CALLS {
+                let seat = auction.turn();
+                let mut call = match engine.next_call(deal.hand(seat), deal.dealer, auction.calls()) {
+                    Ok(decision) => decision.call,
+                    Err(error) => {
+                        assert_eq!(ErrorKind::BiddingFailed, error.kind);
+                        Bid::PASS
+                    }
+                };
+                if seat == Seat::South {
+                    hints += 1;
+                    let levels = DENOMINATIONS.map(|color| Bid::submit(auction.lowest_level(color), color));
+                    let legal: Vec<_> = levels.into_iter().filter(|bid| bid.level <= Some(7)).collect();
+                    if !legal.is_empty() && random.next(3) > 0 {
+                        call = legal[random.next(legal.len())];
+                    }
+                }
+
+                auction.submit(call).unwrap();
+                engine.explain(deal.dealer, auction.calls()).unwrap();
+                engine.check(deal.hand(seat), deal.dealer, auction.calls()).unwrap();
+            }
+        }
+        assert!(hints > 300);
+    }
+}
+
+#[test]
+fn system_shared_by_many_tables_bids_the_same_and_stays_as_loaded() {
+    for name in SEEDS {
+        let system = Arc::new(seed(name));
+        let engine = Engine::new(system.clone());
+        assert!(Arc::ptr_eq(&system, engine.system()));
+
+        let deals = generate(300, Some("shared"));
+        let bid_all = |engine: &Engine| deals.iter().map(|deal| engine.bid_out(deal)).collect::<Vec<_>>();
+        let expected = bid_all(&Engine::new(Arc::new(seed(name))));
+        std::thread::scope(|scope| {
+            let tables: Vec<_> = (0..8).map(|_| scope.spawn(|| bid_all(&engine))).collect();
+            for table in tables {
+                assert_eq!(expected, table.join().unwrap());
+            }
+        });
+        assert!(seed_json(name) == system.dump(true), "{name}");
+    }
+}
+
+#[test]
 fn refuses_a_finished_auction() {
     let error = engine([node("1H")], [])
         .next_call(hand(HEARTS_14), Seat::North, &calls("p p p p"))
@@ -624,6 +705,67 @@ fn practice_deal_uses_the_convention_from_the_practising_seat() {
     }
 }
 
+/// Players share seeds, so a seed has to go on giving the deals it gave so far.
+#[test]
+fn practice_deals_are_the_recorded_ones() {
+    let system = Arc::new(seed("WJ Jassem"));
+    let engine = Engine::new(system.clone());
+    let seat = |letter: char| *Seat::ALL.iter().find(|seat| seat.name().starts_with(letter)).unwrap();
+
+    for line in snapshot("Practice").lines() {
+        let (request, expected) = line.split_once('|').unwrap();
+        let [seed, index, role, seats, wanted] = request.splitn(5, ' ').collect::<Vec<_>>()[..] else {
+            panic!("{line}");
+        };
+        let value = |kind: &str| wanted.strip_prefix(kind).and_then(|rest| rest.strip_prefix(':'));
+        let request = PracticeRequest {
+            seed: Some(seed.to_string()),
+            index: index.parse().unwrap(),
+            seats: seats.chars().map(seat).collect(),
+            role: *PracticeRole::ALL.iter().find(|known| known.name() == role).unwrap(),
+            opening_id: value("opening").map(|id| id.parse().unwrap()),
+            defence_id: value("defence").map(|id| id.parse().unwrap()),
+            convention: value("convention").map(str::to_string),
+        };
+
+        let found = engine.deal_for_practice(&request).unwrap().unwrap();
+        let hands = found.deal.hands.map(write_hand).join(" ");
+        let dealt = format!("{} {} {hands}", &found.seat.name()[..1], &found.deal.dealer.name()[..1]);
+        assert_eq!(expected, dealt, "{line}");
+
+        let bidder = if request.role == PracticeRole::Opener {
+            found.seat
+        } else {
+            found.seat.partner()
+        };
+        let practised = |choice: &Choice, maker: Seat| {
+            let node = choice.node.filter(|_| maker == bidder);
+            node.is_some_and(|node| match &request.convention {
+                Some(name) => system.convention_bids(name).contains(&node),
+                None => Some(system.node(node).written.node_id) == request.defence_id,
+            })
+        };
+        if let Some(opening) = request.opening_id {
+            let opening = system.node(system.find_opening(opening).unwrap());
+            assert!(opening.written.matches(found.deal.hand(bidder)));
+        } else if wanted != "-" {
+            let choices = bot_auction::run(&system, &found.deal).choices;
+            let mut made = choices.iter().enumerate();
+            assert!(made.any(|(index, choice)| practised(choice, found.deal.dealer.plus(index))));
+        }
+    }
+}
+
+#[test]
+fn hand_nobody_can_hold_gives_no_deal() {
+    let engine = engine([node("1S").s("7+").h("7+")], []);
+    let request = PracticeRequest {
+        opening_id: Some(engine.system().node(0).written.node_id),
+        ..practice("")
+    };
+    assert_eq!(Ok(None), engine.deal_for_practice(&request));
+}
+
 #[test]
 fn practice_request_the_system_cannot_meet_is_refused() {
     let engine = engine([node("1H")], [node("X").after("1H")]);
@@ -631,31 +773,42 @@ fn practice_request_the_system_cannot_meet_is_refused() {
     let id = |index| Some(system.node(index).written.node_id);
 
     let requests = [
-        PracticeRequest {
-            seats: vec![],
-            ..practice("")
-        },
-        PracticeRequest {
-            opening_id: id(0),
-            defence_id: id(1),
-            ..practice("")
-        },
-        PracticeRequest {
-            opening_id: id(1),
-            ..practice("")
-        },
-        PracticeRequest {
-            defence_id: id(0),
-            ..practice("")
-        },
-        practice("Stayman"),
+        (
+            PracticeRequest {
+                seats: vec![],
+                ..practice("")
+            },
+            "Nobody",
+        ),
+        (
+            PracticeRequest {
+                opening_id: id(0),
+                defence_id: id(1),
+                ..practice("")
+            },
+            "cannot be practised in one deal",
+        ),
+        (
+            PracticeRequest {
+                opening_id: id(1),
+                ..practice("")
+            },
+            "opening",
+        ),
+        (
+            PracticeRequest {
+                defence_id: id(0),
+                ..practice("")
+            },
+            "defence",
+        ),
+        (practice("Stayman"), "'Stayman'"),
+        (practice("?!"), "'?!'"),
     ];
-    for request in requests {
-        assert_eq!(
-            ErrorKind::InvalidRequest,
-            engine.deal_for_practice(&request).unwrap_err().kind,
-            "{request:?}"
-        );
+    for (request, reason) in requests {
+        let error = engine.deal_for_practice(&request).unwrap_err();
+        assert_eq!(ErrorKind::InvalidRequest, error.kind, "{request:?}");
+        assert!(error.message.contains(reason), "{}", error.message);
     }
 }
 

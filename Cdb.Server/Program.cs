@@ -8,6 +8,7 @@ using Microsoft.Extensions.Options;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Cdb.Engine;
+using Cdb.Engine.Native;
 using Cdb.Server.Configuration;
 using Cdb.Server.Data;
 using Cdb.Server.Filters;
@@ -61,7 +62,8 @@ public partial class Program {
         builder.Services.Configure<SolverOptions>(builder.Configuration.GetSection(AnalysisOptions.SectionName));
 
         // One for the process: it owns the pool of native solvers, which it does not load until a deal is actually sent to it.
-        builder.Services.AddSingleton<IEngineHost>(services => new EngineHost(services.GetRequiredService<IOptions<SolverOptions>>().Value));
+        builder.Services.AddSingleton<IEngineHost>(services => new NativeEngineHost(services.GetRequiredService<IOptions<SolverOptions>>().Value));
+        builder.Services.AddSingleton<ISystemEditor, NativeSystemEditor>();
         builder.Services.AddSingleton<EngineCache>();
         builder.Services.AddScoped<IEngineProvider, EngineProvider>();
 

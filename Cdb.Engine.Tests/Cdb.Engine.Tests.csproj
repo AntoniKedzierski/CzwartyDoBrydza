@@ -35,7 +35,6 @@
   <ItemGroup>
     <None Include="..\Cdb.Engine\target\release\cdb_engine.dll" Link="cdb_engine.dll" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\Cdb.Engine\target\release\cdb_engine.dll')" />
     <None Include="..\Cdb.Engine\target\release\libcdb_engine.so" Link="libcdb_engine.so" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\Cdb.Engine\target\release\libcdb_engine.so')" />
-    <EmbeddedResource Include="..\Cdb.Engine\abi-layout.txt" LogicalName="abi-layout.txt" />
   </ItemGroup>
 
 </Project>

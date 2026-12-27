@@ -1,5 +1,5 @@
 //! Short text for hands (`AKQ32.K54.762.J8`, spades first), calls (`1H 2NT p X XX`) and ranges, and small systems written inside a
-//! test. The same notation as `Cdb.Engine.Tests`.
+//! test.
 
 use std::io::Read;
 use std::ops::Deref;
@@ -173,19 +173,19 @@ pub fn build_roots(roots: Vec<(&str, Vec<TestNode>)>) -> System {
 }
 
 pub fn tests_file(path: &str) -> Vec<u8> {
-    let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../Cdb.Engine.Tests");
+    let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/tests");
     std::fs::read(format!("{folder}/{path}")).unwrap()
 }
 
 pub fn snapshot(name: &str) -> String {
-    String::from_utf8(tests_file(&format!("Snapshots/{name}.txt")))
+    String::from_utf8(tests_file(&format!("snapshots/{name}.txt")))
         .unwrap()
         .replace("\r\n", "\n")
 }
 
 pub fn seed_json(name: &str) -> String {
     let mut text = String::new();
-    GzDecoder::new(&tests_file(&format!("Systems/{name}.json.gz"))[..])
+    GzDecoder::new(&tests_file(&format!("systems/{name}.json.gz"))[..])
         .read_to_string(&mut text)
         .unwrap();
     text.replace("\r\n", "\n")

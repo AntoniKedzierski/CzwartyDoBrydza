@@ -60,3 +60,37 @@ macro_rules! numbered {
 }
 
 pub(crate) use numbered;
+
+#[cfg(test)]
+mod tests {
+    use crate::bidding::call::{BidColor, BidType};
+    use crate::cards::{CardColor, CardValue};
+    use crate::dds::analysis::BiddingMiss;
+    use crate::dealing::request::PracticeRole;
+    use crate::seats::{Pair, Seat, Vulnerability};
+
+    /// Documents and the C ABI rely on both the names and the numbers.
+    #[test]
+    fn enums_keep_their_names_and_numbers() {
+        macro_rules! check {
+            ($name:ident, $expected:literal) => {
+                let names: Vec<_> = $name::ALL.iter().map(|value| value.name()).collect();
+                assert_eq!($expected, names.join(" "));
+                for (number, &value) in $name::ALL.iter().enumerate() {
+                    assert_eq!((number, Some(value)), (value as usize, $name::from_number(number as u64)));
+                    assert_eq!(format!("\"{}\"", value.name()), serde_json::to_string(&value).unwrap());
+                }
+            };
+        }
+
+        check!(CardColor, "Clubs Diamonds Hearts Spades");
+        check!(CardValue, "Two Three Four Five Six Seven Eight Nine Ten Jack Queen King Ace");
+        check!(Seat, "North East South West");
+        check!(BidType, "Pass Submit Double Redouble");
+        check!(BidColor, "NoColor Clubs Diamonds Hearts Spades NoTrump");
+        check!(Pair, "NorthSouth EastWest");
+        check!(Vulnerability, "None NorthSouth EastWest Both");
+        check!(PracticeRole, "Opener Responder");
+        check!(BiddingMiss, "None CouldHaveBid Overbid CouldHaveDoubled ShouldNotHaveDoubled");
+    }
+}

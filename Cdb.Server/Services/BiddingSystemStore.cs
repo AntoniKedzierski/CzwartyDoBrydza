@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using Model.Bidding.AI;
+using Cdb.Engine.Documents;
 using Cdb.Server.Contracts;
 using Cdb.Server.Data;
 

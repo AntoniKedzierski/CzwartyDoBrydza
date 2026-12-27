@@ -65,7 +65,10 @@ pub(super) fn shuffled(random: &mut DealRandom) -> [Hand; 4] {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::testing::write_hand;
+    use crate::bidding::call::DENOMINATIONS;
+    use crate::cards::CardColor;
+    use crate::scoring::Doubling;
+    use crate::testing::{snapshot, write_hand};
 
     #[test]
     fn boards_match_the_clients() {
@@ -89,5 +92,26 @@ mod tests {
 
         let error = Deal::new(Seat::North, [hands[0], hands[1], hands[2], hands[0]]).unwrap_err();
         assert_eq!(ErrorKind::InvalidDeal, error.kind);
+    }
+
+    #[test]
+    fn hands_and_pairs_are_described_as_recorded() {
+        let deals = generate(50, Some("strength"));
+        let lines = deals.iter().map(|deal| {
+            let hand = deal.hand(Seat::North);
+            let lengths = [3, 2, 1, 0].map(|color| hand.count(CardColor::ALL[color]).to_string()).join(" ");
+            let pairs = DENOMINATIONS.map(|color| {
+                let contract = Contract {
+                    declarer: Seat::West,
+                    level: 2,
+                    color,
+                    doubling: Doubling::None,
+                };
+                let (points, trumps) = deal.pair_strength(&contract);
+                format!("{points}/{}", trumps.map_or(String::new(), |trumps| trumps.to_string()))
+            });
+            format!("{} {} {lengths}|{}", hand.points(), hand.high_card_points(), pairs.join(" "))
+        });
+        assert_eq!(snapshot("Strength").lines().collect::<Vec<_>>(), lines.collect::<Vec<_>>());
     }
 }

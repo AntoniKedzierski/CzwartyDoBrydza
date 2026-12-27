@@ -1,7 +1,7 @@
 # DDS inside the crate
 
 DDS is the double dummy solver, a C++ library under the Apache License 2.0. The crate compiles it from source and links it
-statically, on every platform. The C# engine uses a prebuilt `dds.dll` or `libdds.so` of version 3.1.0 through P/Invoke.
+statically, on every platform. The old C# engine uses a prebuilt `dds.dll` or `libdds.so` of version 3.1.0 through P/Invoke.
 
 ## 1. Sources
 
@@ -10,13 +10,12 @@ statically, on every platform. The C# engine uses a prebuilt `dds.dll` or `libdd
 - It is the git submodule `Cdb.Engine/vendor/dds`, at commit `7bfd6997f9ef679bcb630f6d20402565abc61e44` of the branch `cdb/v3.1.1` of the fork. The branch is the
   release with [dds-ios.patch](dds-ios.patch) as one commit on top, so that later releases can be merged.
 - Keep the license of DDS next to every binary that contains it.
-- Everything that clones the repository to build the crate needs `--recurse-submodules`. The production image is still built from the C#
-  projects, so `Dockerfile` does not change in this port.
+- Everything that clones the repository to build the server needs `--recurse-submodules`. The workflow that builds the image checks submodules out.
 
 ## 2. Building with `cc`
 
 `build.rs` does this. It was checked on 27 December 2026 with MSVC 14.44 on Windows x64: the sources compile without any generated file, and the tables are
-those of the C# solver. Linux, Android and iOS have not been tried yet.
+those of the C# solver. `Dockerfile` compiles it with GCC on Debian 12. Android and iOS have not been tried yet.
 
 - Compile every `library/src/**/*.cpp` except `library/src/dds.cpp`. That is 38 files.
 - The only include directory is `library/src`.
@@ -92,7 +91,8 @@ does. It applies cleanly to `v3.1.1`. It has not been compiled for iOS, which ne
 
 ## 6. Tests
 
-- The deal of `EngineHostTests.Solves_a_deal_whose_answer_is_plain_to_see`.
+- A deal whose answer is plain to see, in `dds::solver`.
+- Four deals solved side by side and analysed for all vulnerabilities, compared with what the C# engine said about them (`tests/snapshots/Analysis.txt`).
 - Random deals against the C# solver, through the live comparison. C# has DDS 3.1.0 and Rust 3.1.1. A trick table is a fact about the deal,
   so any difference is a bug.
-- Par for all four vulnerabilities, compared field by field, as in `DealAnalysisTests`.
+- Par for all four vulnerabilities, compared field by field, in the C# `DealAnalysisTests`.

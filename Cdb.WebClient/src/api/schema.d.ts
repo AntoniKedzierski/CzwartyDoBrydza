@@ -2612,7 +2612,7 @@ export interface components {
             /** Format: uuid */
             nodeId?: null | string;
             conventionContext?: null | string;
-            repair?: components["schemas"]["RangeRepair"];
+            repair?: null | components["schemas"]["RangeRepair"];
             conditionRepair?: null | string;
         };
         /** @enum {unknown} */

@@ -7,20 +7,26 @@ RUN npm ci
 COPY Cdb.WebClient/ ./
 RUN npm run build
 
+# Debian 12 has an older glibc than the Ubuntu under aspnet:10.0, so the library loads there. The tests run here because this is the only
+# place where the engine is built for Linux.
+FROM rust:1-bookworm AS engine
+WORKDIR /src
+COPY Cdb.Engine/ ./
+RUN cargo test --release --locked && cargo build --release --locked
+
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS server
 WORKDIR /src
 COPY Cdb.Server/Cdb.Server.csproj Cdb.Server/
-COPY Cdb.EngineContract/Cdb.EngineContract.csproj Cdb.EngineContract/
-COPY Cdb.EngineLegacy/Cdb.EngineLegacy.csproj Cdb.EngineLegacy/
-COPY Model/Model.csproj Model/
+COPY Cdb.EngineStructure/Cdb.EngineStructure.csproj Cdb.EngineStructure/
+COPY Cdb.EngineNative/Cdb.EngineNative.csproj Cdb.EngineNative/
 RUN dotnet restore Cdb.Server/Cdb.Server.csproj -p:SkipSpaBuild=true
-COPY Model/ Model/
-COPY Cdb.EngineContract/ Cdb.EngineContract/
-COPY Cdb.EngineLegacy/ Cdb.EngineLegacy/
+COPY Cdb.EngineStructure/ Cdb.EngineStructure/
+COPY Cdb.EngineNative/ Cdb.EngineNative/
 COPY Cdb.Server/ Cdb.Server/
-COPY Cdb.DoubleDummySolver/solver-libs/ Cdb.DoubleDummySolver/solver-libs/
+COPY Cdb.Engine/vendor/dds/LICENSE Cdb.Engine/vendor/dds/
+COPY --from=engine /src/target/release/libcdb_engine.so Cdb.Engine/target/release/
 COPY --from=client /src/dist/ Cdb.WebClient/dist/
-RUN dotnet publish Cdb.Server/Cdb.Server.csproj -c Release -o /app --no-restore -p:SkipSpaBuild=true
+RUN dotnet publish Cdb.Server/Cdb.Server.csproj -c Release -o /app --no-restore -p:SkipSpaBuild=true -p:SkipEngineBuild=true
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
 RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*

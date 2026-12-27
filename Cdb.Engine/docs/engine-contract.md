@@ -1,7 +1,7 @@
 # Engine contract
 
-The crate offers what the interfaces in `Cdb.EngineContract` offer (C# namespace `Cdb.Engine`). The server knows only those
-interfaces, so replacing the engine must not change a line of it. This document gives the operations and their exact
+The crate offers what the interfaces in `Cdb.EngineStructure` offer (C# namespace `Cdb.Engine`). Apart from the lines in `Program.cs` that
+create the engine, the server knows only those interfaces. This document gives the operations and their exact
 rules, then the C ABI that carries them. How the algorithms work is in [model-reference.md](model-reference.md).
 
 ## 1. The three objects
@@ -11,6 +11,8 @@ rules, then the C ABI that carries them. How the algorithms work is in [model-re
 | host | `IEngineHost` | one per process | the solver pool and its queue |
 | system | `IBiddingSystem` | as long as anyone uses it | one linked, immutable system tree |
 | engine | `IBiddingEngine` | any, thousands may exist | references to a host and a system, nothing else |
+
+`ISystemEditor` offers the two operations of the editor, which need none of the three.
 
 All three may be used from many threads at once. No operation remembers anything for the next one. Two calls with the same
 input give the same output, except random deals without a seed.
@@ -118,8 +120,8 @@ that DDS reports. The first call creates a solver.
 **analyse(table, dealer, vulnerability, contract or null)**: par and everything derived from the table. Without a contract the
 fields `difference*` and `played` are null and no cell has a `down` value.
 
-**generate_system(system, rules)** and **validate_system(system)**: see the editor reference. They are new in the contract. C# has
-no interface for them yet, because the server still calls Model directly.
+**generate_system(system, rules)** and **validate_system(system)**: see the editor reference. In C# they are in `ISystemEditor`, apart from the host,
+because they need nothing from it and the old engine does not have them.
 
 ## 5. Operations of the system
 
@@ -207,7 +209,7 @@ empty.
 ## 8. Solving
 
 `solve` puts the deal into one queue served by a fixed number of worker threads, each with one DDS context. The rules are
-those of `WorkQueue` and are pinned by `WorkQueueTests`:
+pinned by the tests of `host::queue`:
 
 - first come, first served;
 - never more contexts than workers, whatever the number of callers;
@@ -331,11 +333,16 @@ A bid of a system that does not exist, such as a double with a level, gives Inva
 
 | Project | Holds |
 |---|---|
-| `Cdb.EngineContract` | the interfaces and types the server uses, namespace `Cdb.Engine` |
-| `Cdb.EngineLegacy` | the C# engine behind them, built on Model |
+| `Cdb.EngineStructure` | the interfaces and types the server uses, namespace `Cdb.Engine`, and the system document in `Cdb.Engine.Documents` |
 | `Cdb.EngineNative` | the Rust engine behind them, namespace `Cdb.Engine.Native` |
+| `Cdb.EngineNative.Tests` | the tests of the two above |
+| `Cdb.EngineLegacy` | the C# engine behind them, built on Model. Not used any more |
 
-`Cdb.EngineNative` holds `NativeEngineHost`, with its system and engine, on top of the structs and functions:
+Building `Cdb.EngineNative` runs `cargo build --release` in both configurations, since an unoptimised engine is many times slower, and puts the library and the
+license of DDS into the output of every project that refers to it. `-p:SkipEngineBuild=true` takes the library that is already in `target/release`, which is what the
+image does after building it in a stage of its own.
+
+`Cdb.EngineNative` holds `NativeEngineHost`, with its system and engine, and `NativeSystemEditor`, on top of the structs and functions:
 
 - `SafeHandle` for the host, the system and the engine. The memory handle is freed in a `finally` right after its texts have been copied.
 - `SolveAsync` wraps the callback in a `TaskCompletionSource` created with `RunContinuationsAsynchronously`, passed through a `GCHandle`. Status 102
@@ -344,8 +351,11 @@ A bid of a system that does not exist, such as a double with a level, gives Inva
 - An auction of more than 62 calls cannot be passed on. Refuse it with BiddingFailed and the message for an auction that is too long.
 - Nothing is decided in C#. If the wrapper needs a rule of bridge, the crate is missing an operation.
 
-`Cdb.Engine.Tests/Engines/NativeEngine.cs` runs the tests of that folder against it, under `#if NATIVE_ENGINE`. The project defines `NATIVE_ENGINE`
-when `target/release` holds the library, so the solution still builds on a machine without Rust, and `AbiTests` reports a skipped test there.
+`Cdb.EngineNative.Tests` checks the layout of the structs, every operation once in both directions, errors, cancelling and closing. It reads the files recorded for
+the crate in `Cdb.Engine/tests`. How the engine bids is tested in the crate.
+
+`Cdb.Engine.Tests` is outside of the solution, but it still builds and runs. `Engines/NativeEngine.cs` runs the tests of that folder against it, under `#if NATIVE_ENGINE`. The project defines `NATIVE_ENGINE`
+when `target/release` holds the library.
 
 `LiveComparisonTests.cs` asks both engines the same questions: whole auctions, every call, explanation and warning in them and in random auctions,
 practice deals, trick tables, analyses, and the editor. It uses the two frozen systems and copies of them changed at random. The normal suite takes 2,000 deals

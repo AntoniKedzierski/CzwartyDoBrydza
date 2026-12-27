@@ -1,7 +1,7 @@
 using Cdb.Engine;
+using Cdb.Engine.Documents;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Memory;
-using Model.Bidding.AI;
 
 namespace Cdb.Server.Services;
 

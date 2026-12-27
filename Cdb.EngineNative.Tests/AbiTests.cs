@@ -1,17 +1,15 @@
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using Cdb.Engine.Native;
 
-namespace Cdb.EngineTests.Native;
+namespace Cdb.Engine.Native.Tests;
 
 public class AbiTests {
 
     /// <summary>The Rust side has the same test against the same file, so the two sides cannot drift apart unnoticed.</summary>
     [Fact]
     public void Layout_is_the_agreed_one() {
-        using var reader = new StreamReader(typeof(AbiTests).Assembly.GetManifestResourceStream("abi-layout.txt")!);
-        var agreed = reader.ReadToEnd().ReplaceLineEndings("\n").TrimEnd();
+        var agreed = Recorded.Text("abi-layout.txt").TrimEnd();
 
         Assert.Equal(agreed, string.Join('\n', [
             Describe<CdbText>(), Describe<CdbDeal>(), Describe<CdbAuction>(), Describe<CdbContract>(),
@@ -20,11 +18,12 @@ public class AbiTests {
     }
 
 
-    [NativeFact]
+    [Fact]
     public void Library_has_the_version_and_every_function_declared_here() {
+        var library = NativeLibrary.Load(NativeMethods.Library, typeof(NativeMethods).Assembly, DllImportSearchPath.AssemblyDirectory);
         var declared = typeof(NativeMethods).GetMethods(BindingFlags.Static | BindingFlags.Public).Select(method => method.Name).ToArray();
 
-        var missing = declared.Where(name => !NativeLibrary.TryGetExport(NativeEngine.Handle, name, out _)).ToArray();
+        var missing = declared.Where(name => !NativeLibrary.TryGetExport(library, name, out _)).ToArray();
 
         Assert.NotEmpty(declared);
         Assert.Empty(missing);

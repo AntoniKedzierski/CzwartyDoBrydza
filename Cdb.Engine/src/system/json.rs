@@ -411,7 +411,7 @@ impl<F: Formatter> Formatter for DotNet<F> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::testing::{SEEDS, seed_json};
+    use crate::testing::{SEEDS, document, node, seed_json};
 
     fn with_bids(bids: &str) -> String {
         format!(r#"{{"systemName":"Test","roots":[{{"name":"Otwarcia","bids":[{bids}]}},{{"name":"Obrona","bids":[]}}]}}"#)
@@ -496,5 +496,15 @@ mod tests {
             assert_eq!(ErrorKind::InvalidSystem, error.kind);
             assert!(error.message.contains(reason), "{json}: {}", error.message);
         }
+    }
+
+    #[test]
+    fn empty_interjections_and_missing_links_stay_out_of_the_json() {
+        let system = document(vec![(OPENINGS, vec![node("1S").next([node("2S")])]), (DEFENCES, vec![])]);
+        let json = dump(&system, false);
+        for name in ["interjections", "parent", "continuation"] {
+            assert!(!json.contains(&format!("\"{name}\"")), "{name}");
+        }
+        assert!(parse(&json).unwrap().roots[0].bids[0].interjections.is_empty());
     }
 }

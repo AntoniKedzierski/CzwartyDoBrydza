@@ -1,5 +1,8 @@
 # Double Dummy Solver (DDS)
 
+> Tych plików używa już tylko dawny silnik C# (`Model`, `Cdb.EngineLegacy`), który został w repozytorium jako artefakt. Serwer liczy
+> rozdania silnikiem w Ruście, a ten kompiluje DDS ze źródeł w `Cdb.Engine/vendor/dds`.
+
 Analiza rozdań korzysta z [dds-bridge/dds](https://github.com/dds-bridge/dds) — natywnej biblioteki C++ na licencji
 Apache 2.0. Nie ma jej na NuGet ani w Releases, więc binaria budujemy sami i trzymamy tutaj:
 

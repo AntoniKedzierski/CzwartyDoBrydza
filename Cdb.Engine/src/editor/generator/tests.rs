@@ -1,4 +1,4 @@
-//! The cases of `Cdb.Engine.Tests/Editor`. Trees are compared as text, one line per bid: `(interjections) call p:priority`, responses
+//! Trees are compared as text, one line per bid: `(interjections) call p:priority`, responses
 //! indented.
 
 use super::*;

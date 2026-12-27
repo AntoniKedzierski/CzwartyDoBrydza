@@ -251,4 +251,20 @@ mod tests {
             assert_eq!(ErrorKind::InvalidHand, Hand::from_bits(bits).unwrap_err().kind);
         }
     }
+
+    #[test]
+    fn cards_have_a_stable_index_and_a_label() {
+        let mut labels = Vec::new();
+        for index in 0..52 {
+            let card = Card::from_index(index).unwrap();
+            assert_eq!(index, card.index());
+            labels.push(card.to_string());
+        }
+        assert_eq!(None, Card::from_index(52));
+        assert_eq!(
+            "2♣ 3♣ 4♣ 5♣ 6♣ 7♣ 8♣ 9♣ 10♣ J♣ Q♣ K♣ A♣ 2♢ 3♢ 4♢ 5♢ 6♢ 7♢ 8♢ 9♢ 10♢ J♢ Q♢ K♢ A♢ \
+             2♡ 3♡ 4♡ 5♡ 6♡ 7♡ 8♡ 9♡ 10♡ J♡ Q♡ K♡ A♡ 2♠ 3♠ 4♠ 5♠ 6♠ 7♠ 8♠ 9♠ 10♠ J♠ Q♠ K♠ A♠",
+            labels.join(" ")
+        );
+    }
 }

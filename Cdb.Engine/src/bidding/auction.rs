@@ -351,4 +351,27 @@ mod tests {
         assert!(call("1H").accepts(hearts));
         assert!(!hearts.accepts(call("1H")));
     }
+
+    #[test]
+    fn a_copy_that_grows_leaves_the_auction_as_it_was() {
+        let auction = Auction::replay(Seat::West, &calls("p")).unwrap();
+        let mut longer = auction.clone();
+        longer.submit(call("1H")).unwrap();
+
+        assert_eq!((Seat::North, Seat::East), (auction.turn(), longer.turn()));
+        assert_eq!((1, Seat::North), (auction.calls().len(), longer.bidder(1)));
+    }
+
+    #[test]
+    fn q03_the_first_suit_of_the_auction_is_not_the_contract() {
+        let auction = auction("1C p 1H p");
+        assert_eq!(Some((0, call("1C"))), auction.first_submit());
+        assert_eq!(Some((2, call("1H"))), auction.last_submit());
+    }
+
+    #[test]
+    fn q05_lowest_bid_without_a_limit_can_go_past_the_seven_level() {
+        let auction = auction("7H");
+        assert!(!auction.allows(Bid::submit(auction.lowest_level(BidColor::Hearts), BidColor::Hearts)));
+    }
 }

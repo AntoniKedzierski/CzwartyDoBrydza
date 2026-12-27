@@ -50,10 +50,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Cdb.EngineLegacy\Cdb.EngineLegacy.csproj" />
-
-    <!-- For the editor alone: the stored trees, the generator and the validator. Everything that bids goes through the engine. -->
-    <ProjectReference Include="..\Model\Model.csproj" />
+    <!-- Builds the Rust engine too, and brings its library along. -->
+    <ProjectReference Include="..\Cdb.EngineNative\Cdb.EngineNative.csproj" />
 
     <!-- Left out with SkipSpaBuild=true, for builds that bring their own SPA output and have no JavaScript SDK. -->
     <ProjectReference Include="..\Cdb.WebClient\Cdb.WebClient.esproj" Condition="'$(SkipSpaBuild)' != 'true'" />

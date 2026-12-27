@@ -4774,7 +4774,14 @@
             ]
           },
           "repair": {
-            "$ref": "#/components/schemas/RangeRepair"
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/RangeRepair"
+              }
+            ]
           },
           "conditionRepair": {
             "type": [

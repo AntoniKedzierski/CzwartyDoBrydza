@@ -43,3 +43,48 @@ impl AuctionStatus {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::bidding::call::Bid;
+    use crate::testing::{auction, write};
+
+    #[test]
+    fn describes_where_the_auction_stands() {
+        let cases = [
+            ("", false, None),
+            ("p p p p", true, None),
+            ("1H X", false, Some("North 1H Doubled")),
+            ("1C p 1H p 4H p p p", true, Some("South 4H None")),
+        ];
+        for (text, completed, expected) in cases {
+            let status = AuctionStatus::of(&auction(text));
+            let contract = status.contract.map(|contract| {
+                let bid = write(Bid::submit(contract.level, contract.color));
+                format!("{} {bid} {}", contract.declarer.name(), contract.doubling.name())
+            });
+            assert_eq!((completed, expected), (status.completed, contract.as_deref()), "{text}");
+        }
+    }
+
+    #[test]
+    fn a_person_may_make_only_these_calls() {
+        let cases = [
+            ("", [1, 1, 1, 1, 1], false, false),
+            ("1H", [2, 2, 2, 1, 1], true, false),
+            ("1H X", [2, 2, 2, 1, 1], false, true),
+            ("1H X p", [2, 2, 2, 1, 1], false, false),
+            ("1H p p", [2, 2, 2, 1, 1], true, false),
+            ("7S", [8, 8, 8, 8, 7], true, false),
+        ];
+        for (text, lowest_level, can_double, can_redouble) in cases {
+            let expected = LegalCalls {
+                lowest_level,
+                can_double,
+                can_redouble,
+            };
+            assert_eq!(expected, LegalCalls::of(&auction(text)), "{text}");
+        }
+    }
+}

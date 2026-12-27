@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- The Rust engine behind the interfaces of Cdb.EngineContract. Nothing but the translation between the two lives here. -->
+  <!-- The Rust engine behind the interfaces of Cdb.EngineStructure. Nothing but the translation between the two lives here. -->
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -9,12 +9,41 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
+  <PropertyGroup>
+    <EngineRoot>$(MSBuildProjectDirectory)\..\Cdb.Engine\</EngineRoot>
+    <EngineLibrary Condition="$([MSBuild]::IsOSPlatform('Windows'))">cdb_engine.dll</EngineLibrary>
+    <EngineLibrary Condition="$([MSBuild]::IsOSPlatform('Linux'))">libcdb_engine.so</EngineLibrary>
+    <EngineLibrary Condition="$([MSBuild]::IsOSPlatform('OSX'))">libcdb_engine.dylib</EngineLibrary>
+  </PropertyGroup>
+
   <ItemGroup>
-    <ProjectReference Include="..\Cdb.EngineContract\Cdb.EngineContract.csproj" />
+    <ProjectReference Include="..\Cdb.EngineStructure\Cdb.EngineStructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <InternalsVisibleTo Include="Cdb.Engine.Tests" />
+    <InternalsVisibleTo Include="Cdb.EngineNative.Tests" />
   </ItemGroup>
+
+  <!-- Copied next to the application, where the loader looks for it. The license of DDS goes with every binary that contains it. -->
+  <ItemGroup>
+    <None Include="$(EngineRoot)target\release\$(EngineLibrary)" Link="$(EngineLibrary)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="$(EngineRoot)vendor\dds\LICENSE" Link="LICENSE-dds.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- Visual Studio looks here to see whether the project is up to date. -->
+  <ItemGroup>
+    <UpToDateCheckInput Include="$(EngineRoot)src\**\*.rs;$(EngineRoot)build.rs;$(EngineRoot)Cargo.toml;$(EngineRoot)Cargo.lock" />
+  </ItemGroup>
+
+  <!-- Debug gets the optimised engine as well: cargo does nothing when the sources have not changed, and an unoptimised one bids many
+       times slower. SkipEngineBuild=true is for a build that brings the library with it, like the Docker image. -->
+  <Target Name="BuildEngine" BeforeTargets="AssignTargetPaths;BeforeBuild" Condition="'$(SkipEngineBuild)' != 'true' and '$(DesignTimeBuild)' != 'true'">
+    <Error Condition="!Exists('$(EngineRoot)vendor\dds\library\src')" Text="The sources of DDS are missing. Run: git submodule update --init" />
+    <Exec Command="cargo build --release --locked --quiet" WorkingDirectory="$(EngineRoot)" IgnoreExitCode="true">
+      <Output TaskParameter="ExitCode" PropertyName="EngineExitCode" />
+    </Exec>
+    <Error Condition="'$(EngineExitCode)' != '0'" Text="The Rust engine did not build, see the messages above. If cargo was not found, Rust comes from https://rustup.rs." />
+  </Target>
 
 </Project>

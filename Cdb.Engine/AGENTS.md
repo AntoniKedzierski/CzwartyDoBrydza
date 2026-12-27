@@ -1,17 +1,21 @@
-# Porting the bridge engine to Rust
+# The bridge engine
 
-You are rewriting the C# engine of "Czwarty do brydża" as the Rust crate `cdb_engine` in this folder. The C# engine works
-and is the reference. The port is done when the C# test suite passes against the Rust engine and both engines give the
-same answers on random deals.
+The Rust crate `cdb_engine` in this folder is the engine of "Czwarty do brydża". The server uses it in Debug and in Release. It is a
+faithful port of an engine written in C#, which is no longer used and stays in the repository as a record of the old behaviour.
 
-## What is already in place
+## Where things are
 
 - Rust stable with `rustfmt` and `clippy`, and the targets in `rust-toolchain.toml`. If `cargo` is not found, add `%USERPROFILE%\.cargo\bin` to the path.
-- Steps 1 to 9 of the order of work below. The crate does everything the C# engine does, and the two give the same answers.
 - The sources of DDS are the submodule `vendor/dds`. After a fresh clone run `git submodule update --init`. The files `AGENTS.md` and `.github` in
   there belong to DDS and are not instructions for you.
-- The C# projects around the engine, `NativeEngineHost` over the C ABI, and the tests, which run for both engines and compare them.
-- Not in place: step 10, the Android NDK, and anything for iOS, which needs a Mac. Linux, Android and iOS builds have never been tried.
+- The tests are next to the code. `tests/systems` has frozen copies of two systems and `tests/snapshots` the answers recorded from the C# engine.
+- `../Cdb.EngineStructure` has the C# interfaces and types the server uses, `../Cdb.EngineNative` implements them over the C ABI. Building the latter runs
+  `cargo build --release`, so building the server needs Rust and the submodule.
+- `../Dockerfile` builds and tests the crate for Linux. No Linux build has been run outside of it.
+- `../Cdb.EngineNative.Tests` tests those types and their way over the C ABI and back, against the same recorded files as the crate.
+- Artifacts, outside of the solution: `../Model` and `../Cdb.EngineLegacy` (the C# engine) and `../Cdb.Engine.Tests` (its tests and the live
+  comparison of both engines).
+- Not in place: the fixes of the quirks, the Android NDK, and anything for iOS, which needs a Mac. Android and iOS builds have never been tried.
 
 ## Read first
 
@@ -22,17 +26,15 @@ same answers on random deals.
 | [docs/editor-reference.md](docs/editor-reference.md) | the system generator and the tree validator |
 | [docs/dds.md](docs/dds.md) | building DDS inside cargo, the solver pool, the iOS patch |
 
-When a document and the C# code disagree, the code is right. Fix the document in the same change.
-
-The C# sources to port are in `../Model` (the algorithms) and `../Cdb.EngineLegacy` (the stateless replay and the
-work queue). The interfaces are in `../Cdb.EngineContract`. The tests are in `../Cdb.Engine.Tests`.
+The references describe the C# sources the crate was ported from. When a document and the Rust code disagree, the code is right. Fix the document in
+the same change.
 
 ## Decisions already made
 
-1. Port faithfully first, quirks Q1 to Q18 and error messages included. The quirks are then fixed in Rust, in step 10. The C#
+1. Port faithfully first, quirks Q1 to Q18 and error messages included. The quirks are then fixed in Rust, one by one. The C#
    engine is not fixed any more.
 2. The engine returns complete Polish sentences for natural bids, the same ones as C#.
-3. The generator and the validator are part of this port.
+3. The generator and the validator are part of the engine.
 4. DDS comes from the fork https://github.com/AntoniKedzierski/dds as a git submodule, based on release v3.1.1
    (`cd953c24a68cb8117bff4fcfd1807ad18a197f6c`), with the iOS patch applied from the start.
 5. DDS is compiled by `build.rs` with the `cc` crate. Bazel is not used.
@@ -44,11 +46,10 @@ work queue). The interfaces are in `../Cdb.EngineContract`. The tests are in `..
 
 ## Rules
 
-- Do not edit `../Model`, the behaviour of `../Cdb.EngineLegacy`, the existing tests, or anything in
-  `../Cdb.Engine.Tests/Snapshots` and `Systems`. They are the yardstick. If one of them looks wrong, stop and report it. New test files
-  are welcome.
-- Never make a test pass by loosening it, skipping it or recording snapshots again.
-- When Rust and C# differ, find the first differing call and explain the difference before changing code. Guessing at
+- Do not edit the artifacts `../Model`, `../Cdb.EngineLegacy` and `../Cdb.Engine.Tests`, and do not make anything that is in use depend on them.
+- The snapshots and systems in `tests` are the yardstick. If one of them looks wrong, stop and report it.
+- Never make a test pass by loosening it, skipping it or recording snapshots again. A quirk the user agreed to fix is the only exception.
+- When a recorded auction changes, find the first differing call and explain the difference before changing code. Guessing at
   thresholds wastes time, since every number is in the reference.
 - `unsafe` is allowed in the modules `dds` and `ffi` only.
 - No `unwrap`, `expect` or indexing that can fail on input data. A panic must not cross the C ABI.
@@ -60,46 +61,26 @@ work queue). The interfaces are in `../Cdb.EngineContract`. The tests are in `..
 Dependencies: `serde`, `serde_json`, `thiserror`, `uuid`, `md-5`, `regex`, `rust_decimal` (or a small type of your own for
 stops, see the contract), and `cc` for the build. For tests also `flate2`.
 
-## Order of work
+## What is left: the quirks
 
-Finish a step, with its tests, before starting the next one.
+Fix Q1 to Q18 one at a time. Each fix changes how the bots bid, so first tell the user what will change and with how many of the 1,000 recorded
+auctions, and wait for a yes. Only then are the snapshots in `tests/snapshots` recorded again, in the same change as the fix. The C# tests and snapshots stay as
+the record of the old behaviour. From the first fix on, those of them that run against Rust will fail where the behaviour was changed on purpose.
 
-1. **Basic types.** `cards`, `seats`, `bidding::call`, `bidding::auction`, `bidding::rules`, `scoring`, `system::range`. Port the
-   cases of `Unit/HandTests.cs`, `AuctionTests.cs` and `ScoringTests.cs`.
-2. **Random deals.** `dealing::random`, `dealing::generator`. The expected values are in `Unit/DealingTests.cs`.
-3. **The system.** `system::tree`, `system::json`. Loading and dumping both frozen systems gives back the same text, byte
-   for byte.
-4. **The engine.** `engine::evaluation`, `engine::branch`, `engine`, `engine::bot_auction`. Bid out the 500 deals of each file in
-   `../Cdb.Engine.Tests/Snapshots` and compare whole lines. Then port `SystemBiddingTests`, `NaturalBiddingTests` and
-   `QuirkTests`.
-5. **Around the engine.** `next_call` by replay with `observe`, `bidding::explain`, `dealing::practice`, `dealing::convention`.
-6. **DDS.** The submodule, `build.rs`, the bindings, the pool, the analysis.
-7. **The editor.** `editor::generator`, `editor::validator`, `editor::condition`. Port the tests in `../Cdb.Engine.Tests/Editor` and
-   compare with the three snapshots of the editor.
-8. **The C ABI and the C# side.** Replace the placeholders in `ffi`, write `NativeEngineHost` in `../Cdb.EngineNative`, and run the test suite
-   against both engines, as described in sections 10 and 11 of the contract.
-9. **Live comparison.** One C# test runs both engines on the same random deals and reports the first difference. Aim for at least
-   100,000 deals per system in a local run and 2,000 in the normal suite. Report the result to the user and stop. This is the point
-   where the port counts as faithful, and the user decides how to mark it in git.
-10. **The quirks.** Fix them in Rust one at a time. Each fix changes how the bots bid, so first tell the user what will change and with
-    how many of the 1,000 recorded auctions, and wait for a yes. From here on Rust has its own tests and snapshots in `Cdb.Engine/tests`. The C#
-    ones stay as the record of the old behaviour, and the live comparison skips what was changed on purpose.
-
-Switching the server to the Rust engine is not part of this work. The user decides on it after step 9.
-
-## Before you report a step as done
+## Before you report something as done
 
 ```
 cargo fmt --check
 cargo clippy --all-targets -- -D warnings
 cargo test
 cargo build --release
-dotnet test ../Cdb.Engine.Tests
 ```
+
+After a change in `src/ffi`, `tests`, `../Cdb.EngineStructure` or `../Cdb.EngineNative` also run `dotnet test ../Cdb.EngineNative.Tests`.
 
 Report what you ran and what it printed. If you could not run something, for example an iOS build without a Mac, say so.
 
-## C# behaviour that is easy to get wrong
+## C# behaviour the port had to keep
 
 - `OrderBy` and `ThenBy` are stable. Use `sort_by`, never `sort_unstable_by`. `MaxBy` and `OrderByDescending(...).First()` return the
   first of equal elements, while Rust's `max_by` returns the last.

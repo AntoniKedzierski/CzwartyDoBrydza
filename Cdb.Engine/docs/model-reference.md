@@ -5,6 +5,8 @@ engine in Rust (`Cdb.Engine`) and get the same auctions out of it. It covers the
 format, the engine algorithm step by step, everything built around the engine (dealing, auction rules, scoring, double
 dummy), and the places where the current code behaves differently from what its comments say.
 
+The port is done and `Model` is no longer used. The document stays as the description of what the crate does and why.
+
 File paths are relative to `Model/`. Where a number, a sort order or a tie-break is given, it is the one the code uses.
 
 ## 1. Project layout
@@ -696,20 +698,20 @@ most `penaltyLimit`. Its seed is an integer used directly as the generator state
 
 The generator and the validator are described in the [editor reference](editor-reference.md).
 
-## 9. How the server uses Model
+## 9. How the server uses the engine
 
-Everything that bids, deals or scores goes through the interfaces of `Cdb.EngineContract` (namespace `Cdb.Engine`), which is
-the surface the Rust engine has to offer:
+The server does not use Model. Everything goes through the interfaces of `Cdb.EngineStructure` (namespace `Cdb.Engine`), which is
+the surface the Rust engine offers:
 
 | Interface | What it does |
 |---|---|
 | `IEngineHost` | one per process: loads systems, creates engines, owns the DDS pool, describes auctions and hands, scores, analyses |
 | `IBiddingSystem` | a loaded, immutable system: dump, lookups of openings, defences and conventions |
 | `IBiddingEngine` | stateless bidding with one system: next call, whole auction, meaning and check of a call, practice deals |
+| `ISystemEditor` | the generator and the validator, called from `BiddingSystemsController` |
 
-Only the editor still uses Model directly: `BiddingSystemsController` (`SystemGenerator`, `TreeValidator`), the storage of
-trees (`BiddingSystemStore`, `BiddingSystemMapper`, `BidNodeRecord`) and the seed files (`DatabaseInitializer`,
-`SeedExporter`, `LegacyDatabaseUpgrader`). `EngineProvider` turns a stored tree into an engine and keeps it for five
+The storage of trees (`BiddingSystemStore`, `BiddingSystemMapper`, `BidNodeRecord`) and the seed files (`DatabaseInitializer`,
+`SeedExporter`, `LegacyDatabaseUpgrader`) use the document types of `Cdb.Engine.Documents`, which are plain data. `EngineProvider` turns a stored tree into an engine and keeps it for five
 minutes after its last use.
 
 `ContractSimulation` has no caller.
@@ -793,7 +795,7 @@ a value, and the replay around it.
 `Cdb.Engine.Tests` pins the C# behaviour: unit tests, scenarios on small systems, the quirks of section 10, and the auctions of
 500 deals for each frozen seed system.
 
-- `Systems/*.json.gz` are the frozen systems, and `Snapshots/*.txt` the auctions. Rust tests can read both directly. The deals come from
+- `Systems/*.json.gz` are the frozen systems, and `Snapshots/*.txt` the auctions. `Cdb.Engine/tests` has copies of both for the Rust tests. The deals come from
   `generate_deals(500, "snapshot")`.
 - A snapshot line is `number|dealer|calls|contract`. A call is written `1C`, `3NT`, `p`, `X` or `XX`. A call from the system is followed by
   a colon and the first eight characters of its node id. The contract is `S 4H X`, or `passed out`. A failed auction ends with `! `
@@ -831,5 +833,5 @@ exist yet.
 | `editor::condition` | `Bidding/Validation/ConditionReader.cs` |
 | `host` | `Cdb.EngineLegacy/EngineHost.cs`, `WorkQueue.cs`, `AnalysisMapping.cs` |
 | `engine::replay` | `Cdb.EngineLegacy/BiddingEngine.cs`, `PracticeDealing.cs` |
-| `error` | `Cdb.EngineContract/EngineException.cs` |
+| `error` | `Cdb.EngineStructure/EngineException.cs` |
 | `ffi` | new, the C ABI of the contract |

@@ -3,7 +3,7 @@
 Two features of the system editor belong to the engine: building a system tree from rules, and checking a tree for
 contradictions. The sources are `Model/Bidding/Generator` and `Model/Bidding/Validation`. Paths below are relative to `Model/Bidding`.
 
-The server calls them from `BiddingSystemsController`: `POST /api/bidding-systems/generate` and `/validate`.
+The server calls the Rust port of them through `ISystemEditor`, from `BiddingSystemsController`: `POST /api/bidding-systems/generate` and `/validate`.
 
 ## 1. Rules (`Generator/SystemRule.cs`)
 
@@ -173,7 +173,7 @@ joined with ` | `. The messages are in the source; copy them exactly.
 
 ## 5. Tests
 
-The behaviour is pinned in `Cdb.Engine.Tests/Editor`:
+The behaviour is pinned in `Cdb.Engine.Tests/Editor`, and for Rust in the tests of `editor::generator` and `editor::validator`:
 
 - `TreeValidatorTests`: one small tree for each kind of issue and each text pattern, and the issues of both frozen systems in
   `Snapshots/<system> issues.txt`. `Naturalny` has none and `WJ Jassem` has 13. A line is `path | node id | conventions | message | range

@@ -286,7 +286,7 @@ mod tests {
     use super::*;
     use crate::cards::{Card, CardColor, CardValue};
     use crate::system::json::{Figures, Stops};
-    use crate::testing::{build, hand, node};
+    use crate::testing::{SEEDS, build, hand, node, seed, seed_json};
 
     #[test]
     fn node_matches_points_shape_and_honour_counts() {
@@ -349,5 +349,56 @@ mod tests {
         let latest = node("X").with(|node| node.aces = Some(2));
         let system = build([node("1C").with(|node| node.aces = Some(1)).next([node("1H").next([latest])])], []);
         assert_eq!(Some(1), system.evaluate(2).aces);
+    }
+
+    #[test]
+    fn seed_comes_back_as_it_was_loaded() {
+        for name in SEEDS {
+            let json = seed_json(name);
+            let system = System::load(&json).unwrap();
+            assert_eq!(name, system.name());
+            assert!(json == system.dump(true), "{name}");
+            assert!(json == System::load(&system.dump(false)).unwrap().dump(true), "{name}");
+        }
+    }
+
+    #[test]
+    fn stored_marks_of_a_bid_come_back_in_the_dump() {
+        let explained = node("1S").pts("12+").with(|node| node.explanation = Some("own words".to_string()));
+        let json = build([explained], []).dump(false);
+        assert!(json.contains(r#""explanation":"own words""#));
+        assert!(json.contains(r#""isFromSystem":false"#) && !json.contains(r#""isFromSystem":true"#));
+    }
+
+    #[test]
+    fn says_what_can_be_practised() {
+        let system = seed("WJ Jassem");
+        let bid_of = |index: &NodeIndex| system.node(*index).bid.to_string();
+        let opening = system.openings().iter().copied().find(|index| bid_of(index) == "1NT").unwrap();
+        let id = system.node(opening).written.node_id;
+
+        assert_eq!(Some(opening), system.find_opening(id));
+        assert_eq!((None, None), (system.find_defence(id), system.find_opening(Uuid::new_v4())));
+        assert!(!system.convention_bids("STAYMAN").is_empty());
+        assert!(system.convention_bids(" ").is_empty());
+    }
+
+    #[test]
+    fn defence_can_be_practised_when_it_answers_named_bids_itself() {
+        let defences = [
+            node("X").after("1H"),
+            node("X"),
+            node("X").after("1H").with(|node| node.is_disabled = true),
+            node("X").after("1H").with(|node| node.go_to_openings = true),
+        ];
+        let ids = defences.each_ref().map(|node| node.node_id);
+        let system = build([], defences);
+        assert_eq!([Some(0), None, None, None], ids.map(|id| system.find_defence(id)));
+    }
+
+    #[test]
+    fn q11_color_distribution_is_not_checked() {
+        let bid = node("1C").with(|node| node.color_distribution = Some("4-4-4-1".to_string()));
+        assert!(bid.matches(hand("KQ5.A742.K83.J64")));
     }
 }

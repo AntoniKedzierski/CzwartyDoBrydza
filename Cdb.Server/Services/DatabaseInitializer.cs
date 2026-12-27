@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using Model.Bidding.AI;
 using System.Text.Json;
+using Cdb.Engine.Documents;
 using Cdb.Server.Configuration;
 using Cdb.Server.Data;
 
