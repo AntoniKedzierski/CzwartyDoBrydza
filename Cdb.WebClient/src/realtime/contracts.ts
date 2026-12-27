@@ -1,4 +1,4 @@
-import type { DuoTableState } from '@/api/models';
+import type { DuoTableState, TrioState } from '@/api/models';
 
 /**
  * Payloads that only ever travel over the hub, so they are not in the generated OpenAPI models and have to be declared here.
@@ -19,6 +19,27 @@ export interface DuoNotice {
   message: string;
 }
 
+/** Somebody broke the table for three up. */
+export interface TrioEnded {
+  sessionId: string;
+  message: string;
+}
+
+/** What the people at a table for three can tell the server. Named after the methods of the hub. */
+export type TrioCommand =
+  | 'CreateTrio'
+  | 'InviteToTrio'
+  | 'SetTrioRounds'
+  | 'ChooseTrioSystem'
+  | 'SetTrioReady'
+  | 'EnterTrioCards'
+  | 'ReopenTrioCards'
+  | 'TrioBid'
+  | 'EnterTrioTricks'
+  | 'RestartTrioDeal'
+  | 'NextTrioDeal'
+  | 'LeaveTrio';
+
 /** What the hub calls on the client. Written out so the connection wiring cannot mistype an event name. */
 export interface TableEvents {
   friendsChanged: () => void;
@@ -28,4 +49,10 @@ export interface TableEvents {
   table: (state: DuoTableState) => void;
   tableNotice: (notice: DuoNotice) => void;
   tableEnded: (ended: DuoEnded) => void;
+  trio: (state: TrioState) => void;
+  trioInvitation: (invitation: unknown) => void;
+  trioInvitationWithdrawn: (invitationId: string) => void;
+  trioNotice: (message: string) => void;
+  trioLeft: (sessionId: string) => void;
+  trioEnded: (ended: TrioEnded) => void;
 }

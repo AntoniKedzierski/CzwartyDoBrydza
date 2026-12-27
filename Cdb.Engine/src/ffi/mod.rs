@@ -31,7 +31,7 @@ use crate::system::json;
 use convert::*;
 use layout::*;
 
-pub const ABI_VERSION: u32 = 1;
+pub const ABI_VERSION: u32 = 2;
 
 pub const OK: i32 = 0;
 pub const PANIC: i32 = 100;
@@ -207,6 +207,15 @@ pub unsafe extern "C" fn cdb_score(contract: *const CdbContract, vulnerable: u8,
             given.tricks.into(),
             flag(vulnerable)?,
         ));
+        Ok(())
+    };
+    unsafe { answer(memory, body) }
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cdb_imps(difference: i32, imps: *mut i32, memory: *mut *mut CdbMemory) -> i32 {
+    let body = |_: &mut Texts| unsafe {
+        Output::new(imps)?.set(crate::scoring::imps(difference));
         Ok(())
     };
     unsafe { answer(memory, body) }
@@ -532,6 +541,24 @@ pub unsafe extern "C" fn cdb_check(
         if let Some(decision) = decision {
             suggested.set(decision);
         }
+        Ok(())
+    };
+    unsafe { answer(memory, body) }
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cdb_opening_lead(
+    engine: *const CdbEngine,
+    hand: u64,
+    auction: *const CdbAuction,
+    card: *mut u8,
+    memory: *mut *mut CdbMemory,
+) -> i32 {
+    let body = |_: &mut Texts| unsafe {
+        let output = Output::new(card)?;
+        let (dealer, calls) = convert::auction(given(auction)?)?;
+        let card = given(engine)?.engine.opening_lead(Hand::from_bits(hand)?, dealer, &calls)?;
+        output.set(card.index() as u8);
         Ok(())
     };
     unsafe { answer(memory, body) }

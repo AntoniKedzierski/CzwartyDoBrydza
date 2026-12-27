@@ -110,4 +110,15 @@ internal sealed unsafe class NativeBiddingEngine : IBiddingEngine {
         answer.Check(NativeMethods.cdb_check(_handle, hand.Bits, &calls, &wrong, &promised, &suggested, &memory));
         return wrong == 0 ? null : new CallWarning(promised.Read(), wrong == 1 ? suggested.ToContract() : null);
     }
+
+
+    public Card OpeningLead(Hand hand, Auction auction) {
+        var calls = auction.ToNative();
+        nint memory = 0;
+        byte card;
+
+        using var answer = new Answer(&memory);
+        answer.Check(NativeMethods.cdb_opening_lead(_handle, hand.Bits, &calls, &card, &memory));
+        return Card.FromIndex(card);
+    }
 }

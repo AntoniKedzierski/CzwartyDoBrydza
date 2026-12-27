@@ -11,6 +11,7 @@ pub mod engine;
 pub mod error;
 pub mod ffi;
 pub mod host;
+pub mod lead;
 pub mod scoring;
 pub mod seats;
 pub mod system;

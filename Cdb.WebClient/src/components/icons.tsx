@@ -54,6 +54,16 @@ export function UserIcon({ className }: { className?: string }) {
   );
 }
 
+/** A table seen from above with its four places: the game for three and a bot. */
+export function TableIcon({ className }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <rect x="7" y="7" width="10" height="10" rx="1.5" {...stroke} />
+      <path d="M9.5 3h5M9.5 21h5M3 9.5v5M21 9.5v5" {...stroke} />
+    </Icon>
+  );
+}
+
 /** A machine at the table: practising against the bots. */
 export function BotIcon({ className }: { className?: string }) {
   return (

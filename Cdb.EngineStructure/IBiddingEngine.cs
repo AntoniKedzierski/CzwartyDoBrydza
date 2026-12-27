@@ -32,4 +32,8 @@ public interface IBiddingEngine {
 
     /// <summary>Whether the last call of the auction was wrong for the hand it was made with. Only bids are judged, null is no objection.</summary>
     CallWarning? Check(Hand hand, Auction auction);
+
+    /// <summary>What the left opponent of the declarer leads from this hand, by rules a partner can read. The old engine does not have it.</summary>
+    /// <exception cref="EngineException"><see cref="EngineError.InvalidAuction"/> when the auction is not over, or everybody passed.</exception>
+    Card OpeningLead(Hand hand, Auction auction) => throw new NotSupportedException();
 }

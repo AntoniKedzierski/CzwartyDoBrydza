@@ -35,4 +35,7 @@ public static class Board {
     public static PlayerPosition DealerOf(int index) => (PlayerPosition)(index & 3);
 
     public static Vulnerability VulnerabilityOf(int index) => Rotation[index & 3];
+
+    /// <summary>The cycle of sixteen boards used in tournaments, where the vulnerability does not follow the dealer.</summary>
+    public static Vulnerability TournamentVulnerabilityOf(int index) => Rotation[(index + (index >> 2)) & 3];
 }

@@ -25,6 +25,9 @@ public interface IEngineHost : IDisposable {
     /// <summary>Points to the declaring side at duplicate, negative when the contract goes down.</summary>
     int Score(Contract contract, int tricks, bool vulnerable);
 
+    /// <summary>A difference in points on the scale of team matches, with the sign it had. The old engine does not have it.</summary>
+    int Imps(int difference) => throw new NotSupportedException();
+
     /// <summary>Whether deals can be solved here. The first call loads the library.</summary>
     SolverStatus DescribeSolver();
 

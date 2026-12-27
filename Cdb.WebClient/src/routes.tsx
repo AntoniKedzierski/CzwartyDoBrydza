@@ -12,6 +12,8 @@ import { PracticePage } from '@/features/practice/pages/PracticePage';
 import { SavedDealsPage } from '@/features/savedDeals/SavedDealsPage';
 import { SharedDealsPage } from '@/features/savedDeals/SharedDealsPage';
 import { SimulationPage } from '@/features/simulation/pages/SimulationPage';
+import { TrioPage } from '@/features/trio/pages/TrioPage';
+import { trioRoute } from '@/features/trio/route';
 import { AccountPage } from '@/pages/AccountPage';
 import { HomePage } from '@/pages/HomePage';
 import { LoginPage } from '@/pages/LoginPage';
@@ -41,6 +43,7 @@ export const routes: RouteObject[] = [
       { path: '/tools/simulation', element: <SimulationPage /> },
       { path: '/tools/practice', element: <PracticePage /> },
       { path: duoRoute, element: <DuoPracticePage /> },
+      { path: trioRoute, element: <TrioPage /> },
       { path: analyzerRoute, element: <DealAnalyzerPage /> },
       { path: `${analyzerRoute}/:dealId`, element: <DealAnalyzerPage /> },
     ],

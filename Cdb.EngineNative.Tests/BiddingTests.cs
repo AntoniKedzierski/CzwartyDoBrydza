@@ -38,6 +38,16 @@ public sealed class BiddingTests : IDisposable {
     }
 
 
+    [Fact]
+    public void Names_the_opening_lead() {
+        var engine = Engine([Bid("1NT", "zawsze")]);
+        var hand = Recorded.Hand("K9742.853.Q6.J84");
+
+        Assert.Equal(new Card(CardValue.Four, CardColor.Spades), engine.OpeningLead(hand, Recorded.Auction("1NT p 3NT p p p")));
+        Assert.Equal(EngineError.InvalidAuction, Assert.Throws<EngineException>(() => engine.OpeningLead(hand, Recorded.Auction("1NT p"))).Error);
+    }
+
+
     [Theory]
     [InlineData("", false, null)]
     [InlineData("p p p p", true, null)]

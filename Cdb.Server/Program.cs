@@ -101,6 +101,8 @@ public partial class Program {
         builder.Services.AddSingleton<IPresenceTracker, PresenceTracker>();
         builder.Services.AddSingleton<IDuoSessionService, DuoSessionService>();
         builder.Services.AddSingleton<ITableNotifier, TableNotifier>();
+        builder.Services.AddSingleton<ITrioService, TrioService>();
+        builder.Services.AddSingleton<ITrioNotifier, TrioNotifier>();
 
         builder.Services.AddSignalR().AddJsonProtocol(options => {
             // Matched to the controllers, so a contract reads the same whether it arrived over the hub or over a request.

@@ -11,7 +11,7 @@ internal static unsafe partial class NativeMethods {
 
     public const string Library = "cdb_engine";
 
-    public const uint AbiVersion = 1;
+    public const uint AbiVersion = 2;
 
     public const int Ok = 0;
     public const int Panic = 100;
@@ -55,6 +55,9 @@ internal static unsafe partial class NativeMethods {
 
     [LibraryImport(Library), UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial int cdb_score(CdbContract* contract, byte vulnerable, int* score, nint* memory);
+
+    [LibraryImport(Library), UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    public static partial int cdb_imps(int difference, int* imps, nint* memory);
 
 
     // --- Double dummy ---
@@ -109,6 +112,9 @@ internal static unsafe partial class NativeMethods {
 
     [LibraryImport(Library), UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial int cdb_check(EngineHandle engine, ulong hand, CdbAuction* auction, byte* wrong, CdbText* promised, CdbDecision* suggested, nint* memory);
+
+    [LibraryImport(Library), UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    public static partial int cdb_opening_lead(EngineHandle engine, ulong hand, CdbAuction* auction, byte* card, nint* memory);
 
     [LibraryImport(Library), UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial int cdb_deal_for_practice(EngineHandle engine, CdbPractice* practice, byte* found, CdbDeal* deal, byte* seat, nint* memory);

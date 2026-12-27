@@ -108,6 +108,16 @@ public sealed unsafe class NativeEngineHost : IEngineHost {
     }
 
 
+    public int Imps(int difference) {
+        nint memory = 0;
+        int imps;
+
+        using var answer = new Answer(&memory);
+        answer.Check(NativeMethods.cdb_imps(difference, &imps, &memory));
+        return imps;
+    }
+
+
     public SolverStatus DescribeSolver() {
         nint memory = 0;
         int bits, cores;

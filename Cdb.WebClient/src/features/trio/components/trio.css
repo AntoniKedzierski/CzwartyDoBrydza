@@ -1,0 +1,215 @@
+/* The table for three is laid out like the practice tables; only what they do not have lives here. */
+
+/* Its own size, not the width of the card: a button is never stretched. */
+.setup-card .trio-start {
+  align-self: flex-start;
+}
+
+.trio .stack > .live-error {
+  margin: 0;
+}
+
+.trio-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.panel.trio-panel > * {
+  max-width: 100%;
+  margin: 0;
+}
+
+.trio-panel > :not(.ui-chip) {
+  width: 100%;
+}
+
+.trio-text {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+/* Four columns in the order of the auction table, so that a name stands over the calls of the one it belongs to. */
+.trio-seats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.trio-seats li {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--space-2);
+  text-align: center;
+  font-size: var(--text-sm);
+  background: var(--surface-overlay);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.trio-seats li.you {
+  border-color: var(--accent);
+}
+
+.trio-seat {
+  font-weight: 700;
+  color: var(--amber-flame);
+}
+
+.trio-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Holds its line also when it has nothing to say, so the four seats stay equally tall. */
+.trio-role {
+  min-height: 1.5em;
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.trio-people {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.trio-people li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.trio-people .trio-role {
+  min-height: 0;
+  margin-left: auto;
+}
+
+.trio-people li > .trio-role:first-child {
+  margin-left: 0;
+}
+
+/* A field and the button that sends it. The label stands over the field, so the two meet at the bottom. */
+.trio-form {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+.trio-form .ui-field {
+  flex: 1;
+}
+
+.trio-form button {
+  flex: none;
+}
+
+.trio-deck {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.trio-suit {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.trio-suit-mark {
+  font-size: var(--text-lg);
+}
+
+.trio-ranks {
+  display: grid;
+  grid-template-columns: repeat(13, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+
+.trio-ranks .box-cell[aria-pressed='true'] {
+  color: var(--onyx);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.trio-ranks .box-cell:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Thirteen in a row would be narrower than a finger. */
+@media (max-width: 700px) {
+  .trio-ranks {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+}
+
+.trio-steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-left: var(--space-5);
+  font-size: var(--text-base);
+  line-height: 1.5;
+}
+
+.trio-facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-1) var(--space-3);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.trio-facts dt {
+  color: var(--text-muted);
+}
+
+.trio-facts dd {
+  margin: 0;
+}
+
+.trio-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.trio-table th,
+.trio-table td {
+  padding: var(--space-1);
+  overflow: hidden;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.trio-table th {
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.trio-table th:first-child {
+  text-align: left;
+}
+
+.trio-table tfoot :is(th, td) {
+  font-weight: 700;
+  color: var(--text-primary);
+  border-bottom: none;
+}

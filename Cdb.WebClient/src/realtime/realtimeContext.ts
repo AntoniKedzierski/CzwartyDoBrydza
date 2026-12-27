@@ -1,6 +1,6 @@
 import { createContext } from 'react';
-import type { DuoInvitation, DuoSettings, DuoTableState, FriendsView, PracticeHint } from '@/api/models';
-import type { DuoEnded } from './contracts';
+import type { DuoInvitation, DuoSettings, DuoTableState, FriendsView, PracticeHint, TrioInvitation, TrioState } from '@/api/models';
+import type { DuoEnded, TrioCommand } from './contracts';
 
 /** Whether the live connection is up, which is what greys the friends list out when it is not. */
 export type ConnectionState = 'connecting' | 'connected' | 'disconnected';
@@ -32,6 +32,22 @@ export interface RealtimeContextValue {
   requestHint: () => Promise<PracticeHint>;
   nextDeal: () => Promise<void>;
   endTable: () => Promise<void>;
+
+  /** Invitations to a table for three, which are answered like the others but lead to another table. */
+  trioInvitations: TrioInvitation[];
+  acceptTrioInvitation: (invitationId: string) => Promise<void>;
+
+  /** The invited one declines, or the host takes the invitation back. */
+  declineTrioInvitation: (invitationId: string) => Promise<void>;
+
+  /** The table for three this account is sitting at, or null. */
+  trio: TrioState | null;
+
+  /** The table as it was when somebody broke it up, so that the score of an unfinished game can still be read. */
+  trioEnded: { message: string; last: TrioState } | null;
+  clearTrioEnded: () => void;
+
+  tellTrio: (command: TrioCommand, ...args: unknown[]) => Promise<void>;
 }
 
 /** Kept apart from the provider component so that file exports components only, which is what fast refresh needs. */

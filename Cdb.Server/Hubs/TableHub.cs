@@ -15,7 +15,7 @@ namespace Cdb.Server.Hubs;
 /// gone, whether he pressed a button, navigated away or closed the tab.
 /// </remarks>
 [Authorize]
-public class TableHub : Hub {
+public partial class TableHub : Hub {
 
     private readonly IPresenceTracker _presence;
     private readonly IDuoSessionService _sessions;
@@ -23,22 +23,31 @@ public class TableHub : Hub {
     private readonly IEngineProvider _engines;
     private readonly IUserService _users;
     private readonly ITableNotifier _notifier;
+    private readonly ITrioService _trios;
+    private readonly ITrioNotifier _trioNotifier;
+    private readonly IDoubleDummySolver _solver;
 
 
-    public TableHub(IPresenceTracker presence, IDuoSessionService sessions, IFriendService friends, IEngineProvider engines, IUserService users, ITableNotifier notifier) {
+    public TableHub(IPresenceTracker presence, IDuoSessionService sessions, IFriendService friends, IEngineProvider engines, IUserService users, ITableNotifier notifier, ITrioService trios, ITrioNotifier trioNotifier, IDoubleDummySolver solver) {
         _presence = presence;
         _sessions = sessions;
         _friends = friends;
         _engines = engines;
         _users = users;
         _notifier = notifier;
+        _trios = trios;
+        _trioNotifier = trioNotifier;
+        _solver = solver;
     }
 
 
     public override async Task OnConnectedAsync() {
         var userId = UserId();
 
-        if (_presence.Connect(userId, Context.ConnectionId)) {
+        var first = _presence.Connect(userId, Context.ConnectionId);
+        await ReturnToTrio(userId);
+
+        if (first) {
             await _notifier.PresenceChangedAsync(userId);
         }
 
@@ -58,6 +67,10 @@ public class TableHub : Hub {
         var last = _presence.Disconnect(userId, Context.ConnectionId);
 
         if (last) {
+            if (_trios.SessionOf(userId) is TrioSession trio) {
+                await _trioNotifier.StateAsync(trio);
+            }
+
             var session = _sessions.SessionOf(userId);
 
             if (session != null) {
@@ -93,7 +106,7 @@ public class TableHub : Hub {
             throw new HubException("Możesz zaprosić tylko znajomego.");
         }
 
-        if (_sessions.SessionOf(userId) != null) {
+        if (IsSeated(userId)) {
             throw new HubException("Jesteś już przy stole. Zakończ bieżącą sesję, zanim zaprosisz kogoś innego.");
         }
 
@@ -155,7 +168,7 @@ public class TableHub : Hub {
         // would otherwise leave an invitation showing that no longer exists.
         await _notifier.InvitationWithdrawnAsync(invitation);
 
-        if (_sessions.SessionOf(userId) != null || _sessions.SessionOf(invitation.FromUserId) != null) {
+        if (IsSeated(userId) || IsSeated(invitation.FromUserId)) {
             throw new HubException("Jedno z was siedzi już przy innym stole.");
         }
 
@@ -224,6 +237,12 @@ public class TableHub : Hub {
     public Task EndTable() {
         var (session, _) = Seated();
         return _notifier.EndAsync(session, DuoEndReason.Finished, "Sesja została zakończona.");
+    }
+
+
+    /// <summary>At either kind of table. Nobody sits at two.</summary>
+    private bool IsSeated(Guid userId) {
+        return _sessions.SessionOf(userId) != null || _trios.SessionOf(userId) != null;
     }
 
 
