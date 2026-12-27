@@ -40,6 +40,16 @@ public class HostTests {
     }
 
 
+    [Theory]
+    [InlineData(10, 0)]
+    [InlineData(-420, -9)]
+    [InlineData(4000, 24)]
+    public void Turns_points_into_imps(int difference, int expected) {
+        using var host = new NativeEngineHost(new SolverOptions { Enabled = false });
+        Assert.Equal(expected, host.Imps(difference));
+    }
+
+
     [Fact]
     public async Task Deals_solved_side_by_side_are_analysed_as_recorded() {
         using var host = new NativeEngineHost(new SolverOptions { MaxConcurrency = 2 });

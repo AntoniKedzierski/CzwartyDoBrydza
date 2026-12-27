@@ -9,10 +9,11 @@ use super::{Choice, SeatEngine};
 use crate::bidding::auction::{Auction, Contract};
 use crate::bidding::call::Bid;
 use crate::bidding::explain::{CallMeaning, explain};
-use crate::cards::Hand;
+use crate::cards::{Card, Hand};
 use crate::dealing::generator::Deal;
 use crate::dealing::request::{self, PracticeDeal, PracticeRequest};
 use crate::error::{EngineError, ErrorKind};
+use crate::lead;
 use crate::seats::Seat;
 use crate::system::System;
 
@@ -127,6 +128,11 @@ impl Engine {
             promised: meaning.from_system.then_some(meaning.explanation),
             suggested,
         }))
+    }
+
+    /// What the left opponent of the declarer leads from this hand. The auction has to be over.
+    pub fn opening_lead(&self, hand: Hand, dealer: Seat, calls: &[Bid]) -> Result<Card, EngineError> {
+        lead::opening_lead(&self.system, hand, &Auction::replay(dealer, calls)?)
     }
 
     /// None when no such deal turned up. Searching for a convention may take seconds.

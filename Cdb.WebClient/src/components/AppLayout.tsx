@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/auth/useAuth';
 import { duoRoute } from '@/features/duoPractice/route';
+import { trioRoute } from '@/features/trio/route';
 import { useRealtime } from '@/realtime/useRealtime';
-import { CheckIcon, CloseIcon } from './icons';
+import { Button } from '@/ui';
+import { CheckIcon, CloseIcon, TableIcon } from './icons';
 import { AccountMenu } from './AccountMenu';
 import { AppDrawer } from './AppDrawer';
 import { FriendsMenu } from './FriendsMenu';
@@ -22,6 +24,7 @@ import './AppLayout.css';
 export function AppLayout() {
   const { user } = useAuth();
   const { invitations, acceptTableInvitation, declineTableInvitation, table, notice } = useRealtime();
+  const { trioInvitations, acceptTrioInvitation, declineTrioInvitation, trio } = useRealtime();
   const navigate = useNavigate();
   const location = useLocation();
   const [error, setError] = useState<string | null>(null);
@@ -46,7 +49,7 @@ export function AppLayout() {
     }
   }, [table, location.pathname, navigate]);
 
-  const answer = (operation: Promise<void>) => {
+  const answer = (operation: Promise<unknown>) => {
     setError(null);
     operation.catch((reason: unknown) => setError(reason instanceof Error ? reason.message : String(reason)));
   };
@@ -76,30 +79,43 @@ export function AppLayout() {
       </header>
 
       {invitations.map((invitation) => (
-        <div key={invitation.id} className="app-invitation">
-          <div>
-            <strong>{invitation.fromName}</strong> zaprasza cię do wspólnego ćwiczenia licytacji.
-            <small>
-              {invitation.systemName}
-              {/* A defence is practised against the opponents' opening, so "every opening" would misread it. */}
-              {invitation.defenceLabel
-                ? ` · obrona: ${invitation.defenceLabel}`
-                : invitation.openingLabel === null || invitation.openingLabel === undefined ? ' · wszystkie otwarcia' : ` · ${invitation.openingLabel}`}
-              {invitation.settings.convention ? ` · konwencja: ${invitation.settings.convention}` : null}
-            </small>
-          </div>
+        <Invitation
+          key={invitation.id}
+          onAccept={() => answer(acceptTableInvitation(invitation.id))}
+          onDecline={() => answer(declineTableInvitation(invitation.id))}
+        >
+          <strong>{invitation.fromName}</strong> zaprasza cię do wspólnego ćwiczenia licytacji.
+          <small>
+            {invitation.systemName}
+            {/* A defence is practised against the opponents' opening, so "every opening" would misread it. */}
+            {invitation.defenceLabel
+              ? ` · obrona: ${invitation.defenceLabel}`
+              : invitation.openingLabel === null || invitation.openingLabel === undefined ? ' · wszystkie otwarcia' : ` · ${invitation.openingLabel}`}
+            {invitation.settings.convention ? ` · konwencja: ${invitation.settings.convention}` : null}
+          </small>
+        </Invitation>
+      ))}
+
+      {trioInvitations.map((invitation) => (
+        <Invitation
+          key={invitation.id}
+          onAccept={() => answer(acceptTrioInvitation(invitation.id).then(() => navigate(trioRoute)))}
+          onDecline={() => answer(declineTrioInvitation(invitation.id))}
+        >
+          <strong>{invitation.fromName}</strong> zaprasza cię do gry w trójkę.
+          <small>Liczba rozdań: {invitation.rounds}</small>
+        </Invitation>
+      ))}
+
+      {/* That table outlives a look at another page, so it only has to offer a way back. */}
+      {trio === null || location.pathname === trioRoute ? null : (
+        <div className="app-invitation">
+          <div>Siedzisz przy stole gry w trójkę.</div>
           <div className="app-invitation-actions">
-            <button type="button" className="primary" onClick={() => answer(acceptTableInvitation(invitation.id))}>
-              <CheckIcon />
-              <span>Dołącz</span>
-            </button>
-            <button type="button" onClick={() => answer(declineTableInvitation(invitation.id))}>
-              <CloseIcon />
-              <span>Odrzuć</span>
-            </button>
+            <Button icon={TableIcon} onClick={() => void navigate(trioRoute)}>Wróć do stołu</Button>
           </div>
         </div>
-      ))}
+      )}
 
       {/* A remark that belongs to no page - an invitation turned down, say. The table page shows its own, so it is left alone. */}
       {error === null && (notice === null || location.pathname === duoRoute) ? null : (
@@ -107,6 +123,19 @@ export function AppLayout() {
       )}
 
       <Outlet />
+    </div>
+  );
+}
+
+/** One strip under the bar: who asks for what, and the two answers. */
+function Invitation({ onAccept, onDecline, children }: { onAccept: () => void; onDecline: () => void; children: React.ReactNode }) {
+  return (
+    <div className="app-invitation">
+      <div>{children}</div>
+      <div className="app-invitation-actions">
+        <Button variant="primary" icon={CheckIcon} onClick={onAccept}>Dołącz</Button>
+        <Button icon={CloseIcon} onClick={onDecline}>Odrzuć</Button>
+      </div>
     </div>
   );
 }

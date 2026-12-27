@@ -1,0 +1,58 @@
+/* The table waiting on somebody else. Sits inline wherever it is put, and carries its own sign that time is passing. */
+.waiting {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.waiting > span:last-child {
+  animation: waiting-breathe 2s var(--ease-in-out) infinite;
+}
+
+/* Inside the deal bar it takes the free space, so it sits between the context and the buttons instead of crowding them. */
+.toolbar .waiting {
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-end;
+}
+
+/* Under the bidding box it is the only thing on its line, so it gets a little air above it. */
+.panel > .waiting {
+  margin-top: 12px;
+}
+
+.waiting-ring {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  border: 2px solid var(--border-strong);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: waiting-spin 800ms linear infinite;
+}
+
+@keyframes waiting-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes waiting-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* With motion turned down the ring stops turning, so the colour alone has to say which part is the indicator. */
+@media (prefers-reduced-motion: reduce) {
+  .waiting-ring {
+    border-top-color: var(--accent);
+    border-right-color: var(--accent);
+  }
+}

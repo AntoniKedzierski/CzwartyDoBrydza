@@ -45,7 +45,10 @@ internal sealed record TableReplay(
 /// </remarks>
 internal static class TableEngine {
 
-    public static TableReplay Replay(IEngineHost host, IBiddingEngine engine, Deal deal, IReadOnlyCollection<PlayerPosition> humanSeats, IReadOnlyList<PracticeStoredBid> bids, bool checkBids) {
+    /// <param name="keepGoing">
+    /// For a game, which cannot be given up because of a bot: it passes when it has no answer, or one that people would not be allowed.
+    /// </param>
+    public static TableReplay Replay(IEngineHost host, IBiddingEngine engine, Deal deal, IReadOnlyCollection<PlayerPosition> humanSeats, IReadOnlyList<PracticeStoredBid> bids, bool checkBids, bool keepGoing = false) {
         var auction = new Auction(deal.Dealer);
         var status = host.DescribeAuction(auction);
         var bidding = new List<SimulationBid>();
@@ -75,13 +78,17 @@ internal static class TableEngine {
                 }
                 catch (EngineException exception) when (exception.Error == EngineError.BiddingFailed) {
                     // A bot with no answer ends the deal. A person can bid without the advice, unless the auction has run too long.
-                    if (!humanSeats.Contains(seat) || index >= IBiddingEngine.MaxCalls) {
+                    if (!humanSeats.Contains(seat) && !keepGoing || index >= IBiddingEngine.MaxCalls) {
                         return Stopped(exception.Message);
                     }
                 }
 
                 if (humanSeats.Contains(seat)) {
                     return new TableReplay(deal, bidding, warnings, seat, decision, status, null);
+                }
+
+                if (keepGoing && (decision == null || !status.Legal.Allows(decision.Call))) {
+                    decision = new CallDecision(Call.Pass, null, null, null);
                 }
 
                 auction = auction.With(decision!.Call);

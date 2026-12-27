@@ -3,6 +3,7 @@ import { useBlocker, useNavigate } from 'react-router-dom';
 import { getBiddingSystem, listBiddingSystems } from '@/api/biddingSystems';
 import type { BiddingSystem, BiddingSystemSummary, DuoSettings, PracticeHint } from '@/api/models';
 import { ToolBar } from '@/components/ToolBar';
+import { Waiting } from '@/components/Waiting';
 import { Auction, BidCard, ComboBox, ConfirmDialog, Hand } from '@/ui';
 import { BidWarning } from '@/features/practice/components/BidWarning';
 import { BiddingBox, type BoxBid } from '@/features/practice/components/BiddingBox';
@@ -414,19 +415,6 @@ export function DuoPracticePage() {
         />
       )}
     </div>
-  );
-}
-
-/**
- * That the table is waiting on somebody else, said the same way everywhere: a turning ring and a slow pulse, so it reads as
- * something in progress rather than as a sentence that happens to be sitting there.
- */
-function Waiting({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="duo-pending" role="status">
-      <span className="duo-spinner" aria-hidden="true" />
-      <span>{children}…</span>
-    </span>
   );
 }
 

@@ -112,6 +112,8 @@ for a suit their points with shape and the number of trumps.
 
 **score(contract, tricks, vulnerable)**: `BridgeScoring.Score`.
 
+**imps(difference)**: a difference in points on the IMP scale, from 20 points for one to 4,000 for 24, with the sign it had. Not in the C# engine.
+
 **describe_solver()**: whether deals can be solved, the reason if not, and the version, platform, bits, cores and system string
 that DDS reports. The first call creates a solver.
 
@@ -163,6 +165,12 @@ the system has, the distinct descriptions of the matching nodes joined with two 
 but a bid, for a bid whose matching node accepts the hand, and for a bid the engine would have made itself. Otherwise it
 returns the promised meaning (null when the bid is not in the system) and the engine's suggestion (null when the engine
 failed).
+
+**opening_lead(hand, auction)** names the card the left opponent of the declarer leads. An auction that is not over, or was passed out, gives
+InvalidAuction. A suit counts as shown when every node the bid matches promises four cards in it, so an artificial 1♣ shows no clubs; a bid
+outside of the system is taken for a natural one. The leader prefers, against no trump, a long suit with a sequence, partner's suit, then his longest
+suit; beside trumps ace and king, a singleton, partner's suit, a sequence, then small cards, and he does not lead away from an ace. He leads the top of a
+sequence, the fourth best from an honour (the lowest of three), the second best without one, and the higher of two. Not in the C# engine.
 
 **deal_for_practice(request)** returns a deal and the seat it is about, or null when no deal was found.
 
@@ -299,7 +307,7 @@ of the validator, the conflicts of the generator.
 ### 10.2 What is not obvious from the declarations
 
 - **`cdb_open_host`**: the options of section 8, one by one.
-- **`cdb_describe_auction`, `cdb_describe_hand`, `cdb_describe_pair`, `cdb_score`, `cdb_generate_deals`** need no host. `cdb_generate_deals`
+- **`cdb_describe_auction`, `cdb_describe_hand`, `cdb_describe_pair`, `cdb_score`, `cdb_imps`, `cdb_generate_deals`** need no host. `cdb_generate_deals`
   fills an array of `count` deals. A null seed deals at random. `cdb_describe_pair` gives -1 trumps for no trump. `cdb_score` reads the
   tricks from the contract.
 - **`cdb_describe_solver`** returns the error SolverUnavailable, with the reason as its message, when there is no solver.
@@ -321,6 +329,7 @@ of the validator, the conflicts of the generator.
   level 0. A board passed out has level 0 and a null `failure`.
 - **`cdb_check`** sets `wrong` to 0 when there is no objection, and the rest then has no meaning. It is 1 when there is one together with a
   suggestion, and 2 when the engine had no suggestion to make.
+- **`cdb_opening_lead`** writes the index of a card, `color * 13 + value`.
 - **`cdb_deal_for_practice`** sets `found` to 0 when no deal turned up. Opening and defence ids count only when their flags are set.
 - **`cdb_generate_system`** takes and returns documents. `conflicts` is a JSON list of `{nodeId, path}`. **`cdb_validate_system`** returns a JSON list of issues with
   the properties `severity`, `message`, `path`, `nodeId`, `conventionContext`, `conditionRepair` and `repair` (`field`, `bound`, `value`), nulls left out.

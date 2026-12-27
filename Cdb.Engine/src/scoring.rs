@@ -66,6 +66,18 @@ pub fn penalty(undertricks: i32, vulnerable: bool, doubling: Doubling) -> i32 {
     doubled * doubling as i32
 }
 
+/// The smallest difference in points worth one IMP, two IMPs and so on.
+const IMP_SCALE: [i32; 24] = [
+    20, 50, 90, 130, 170, 220, 270, 320, 370, 430, 500, 600, 750, 900, 1100, 1300, 1500, 1750, 2000, 2250, 2500, 3000, 3500, 4000,
+];
+
+/// A difference in points on the scale of team matches, with the sign it had. Not in the C# engine.
+pub fn imps(difference: i32) -> i32 {
+    let size = difference.unsigned_abs();
+    let imps = IMP_SCALE.iter().take_while(|&&least| size >= least as u32).count() as i32;
+    imps * difference.signum()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -124,5 +136,26 @@ mod tests {
             &[("1NT", 7, 560, 760), ("2S", 9, 840, 1240), ("4S", 8, -600, -1000)],
             Doubling::Redoubled,
         );
+    }
+
+    #[test]
+    fn differences_in_imps() {
+        let cases = [
+            (0, 0),
+            (10, 0),
+            (20, 1),
+            (-40, -1),
+            (50, 2),
+            (420, 9),
+            (430, 10),
+            (-590, -11),
+            (600, 12),
+            (3990, 23),
+            (4000, 24),
+            (-9000, -24),
+        ];
+        for (difference, expected) in cases {
+            assert_eq!(expected, imps(difference), "{difference}");
+        }
     }
 }

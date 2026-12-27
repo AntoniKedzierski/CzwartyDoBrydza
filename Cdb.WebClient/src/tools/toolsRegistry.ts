@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
-import { BotIcon, CardsIcon, LayersIcon, PlayIcon, SearchIcon, UsersIcon } from '@/components/icons';
+import { BotIcon, CardsIcon, LayersIcon, PlayIcon, SearchIcon, TableIcon, UsersIcon } from '@/components/icons';
 import { analyzerRoute } from '@/features/dealAnalyzer/route';
+import { trioRoute } from '@/features/trio/route';
 
 export interface ToolDescriptor {
   id: string;
@@ -66,6 +67,14 @@ export const tools: ToolDescriptor[] = [
     icon: UsersIcon,
     description: 'Usiądź ze znajomym jako para przeciwko dwóm botom i przećwiczcie razem wybraną gałąź otwarć.',
     route: '/tools/duo-practice',
+    enabled: true,
+  },
+  {
+    id: 'trio',
+    navLabel: 'Gra w trójkę',
+    icon: TableIcon,
+    description: 'Zagrajcie we troje prawdziwymi kartami. Czwartego zastępuje bot: licytuje waszym systemem, wistuje i wykłada się jako dziadek.',
+    route: trioRoute,
     enabled: true,
   },
   {

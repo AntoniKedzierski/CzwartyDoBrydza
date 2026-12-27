@@ -2,9 +2,11 @@ import { HubConnectionBuilder, HubConnectionState, LogLevel, type HubConnection 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { getTable, listTableInvitations } from '@/api/duo';
 import { listFriends } from '@/api/friends';
-import type { DuoInvitation, DuoSettings, DuoTableState, FriendsView, PracticeHint } from '@/api/models';
+import type { DuoInvitation, DuoSettings, DuoTableState, FriendsView, PracticeHint, TrioInvitation, TrioState } from '@/api/models';
+import { toNumber } from '@/api/models';
+import { getTrio, listTrioInvitations } from '@/api/trio';
 import { useAuth } from '@/auth/useAuth';
-import type { DuoEnded, DuoNotice } from './contracts';
+import type { DuoEnded, DuoNotice, TrioCommand, TrioEnded } from './contracts';
 import { RealtimeContext, type ConnectionState, type RealtimeContextValue } from './realtimeContext';
 
 /**
@@ -26,6 +28,12 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
   const [table, setTable] = useState<DuoTableState | null>(null);
   const [ended, setEnded] = useState<DuoEnded | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [trioInvitations, setTrioInvitations] = useState<TrioInvitation[]>([]);
+  const [trio, setTrio] = useState<TrioState | null>(null);
+  const [trioEnded, setTrioEnded] = useState<{ message: string; last: TrioState } | null>(null);
+
+  /** The same table outside of the state, for the event that ends it and has to keep what was last seen of it. */
+  const lastTrio = useRef<TrioState | null>(null);
 
   const refreshFriends = useCallback(async () => {
     setFriends(await listFriends());
@@ -39,7 +47,8 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
     let cancelled = false;
     const started = new HubConnectionBuilder()
       .withUrl('/hubs/table')
-      .withAutomaticReconnect([0, 2000, 5000, 10000])
+      // Never gives up: at a table for three the phones lie dark while the cards are played, and have to find their way back.
+      .withAutomaticReconnect({ nextRetryDelayInMilliseconds: ({ previousRetryCount }) => [0, 2000, 5000][previousRetryCount] ?? 10000 })
       .configureLogging(LogLevel.Warning)
       .build();
 
@@ -78,8 +87,62 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
       setEnded(received);
     });
 
+    const showTrio = (state: TrioState | null) => {
+      lastTrio.current = state;
+      setTrio(state);
+    };
+
+    // Two states sent at once may arrive in either order, and the older one must not win.
+    const receiveTrio = (state: TrioState) => {
+      const last = lastTrio.current;
+      if (last?.sessionId !== state.sessionId || (toNumber(last.version) ?? 0) < (toNumber(state.version) ?? 0)) {
+        showTrio(state);
+        setTrioEnded(null);
+      }
+    };
+
+    started.on('trio', receiveTrio);
+
+    started.on('trioInvitation', (invitation: TrioInvitation) => {
+      setTrioInvitations((current) => [...current.filter((candidate) => candidate.sessionId !== invitation.sessionId), invitation]);
+    });
+
+    started.on('trioInvitationWithdrawn', (invitationId: string) => {
+      setTrioInvitations((current) => current.filter((candidate) => candidate.id !== invitationId));
+    });
+
+    started.on('trioNotice', (message: string) => { setNotice(message); });
+
+    started.on('trioLeft', (sessionId: string) => {
+      if (lastTrio.current?.sessionId === sessionId) {
+        showTrio(null);
+      }
+    });
+
+    started.on('trioEnded', (received: TrioEnded) => {
+      const last = lastTrio.current;
+      if (last?.sessionId === received.sessionId) {
+        showTrio(null);
+        setTrioEnded({ message: received.message, last });
+      }
+    });
+
+    /** Whatever arrived while this page was not listening: before a reload, or while the connection was down. */
+    const catchUp = () => Promise.all([
+      refreshFriends(),
+      listTableInvitations().then(setInvitations),
+      getTable().then(setTable),
+      listTrioInvitations().then(setTrioInvitations),
+      getTrio().then((state) => (state === null ? showTrio(null) : receiveTrio(state))),
+    ]);
+
     started.onreconnecting(() => { if (!cancelled) { setConnection('connecting'); } });
-    started.onreconnected(() => { if (!cancelled) { setConnection('connected'); } });
+    started.onreconnected(() => {
+      if (!cancelled) {
+        setConnection('connected');
+        catchUp().catch(() => undefined);
+      }
+    });
     started.onclose(() => { if (!cancelled) { setConnection('disconnected'); } });
 
     hub.current = started;
@@ -91,13 +154,7 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
         }
 
         setConnection('connected');
-
-        // Whatever arrived before this page existed: a reload lands here, and so does a first visit.
-        await Promise.all([
-          refreshFriends(),
-          listTableInvitations().then(setInvitations),
-          getTable().then(setTable),
-        ]);
+        await catchUp();
       },
       () => { if (!cancelled) { setConnection('disconnected'); } },
     );
@@ -114,6 +171,9 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
       setInvitations([]);
       setTable(null);
       setNotice(null);
+      setTrioInvitations([]);
+      showTrio(null);
+      setTrioEnded(null);
     };
   }, [user, refreshFriends]);
 
@@ -124,7 +184,13 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
       throw new Error('Brak połączenia z serwerem. Odczekaj chwilę i spróbuj ponownie.');
     }
 
-    return current.invoke<T>(method, ...args);
+    try {
+      return await current.invoke<T>(method, ...args);
+    } catch (reason) {
+      // The client wraps a refusal in an English sentence of its own; what follows it was written for the user.
+      const message = reason instanceof Error ? reason.message : String(reason);
+      throw new Error(message.split('HubException: ').at(-1), { cause: reason });
+    }
   }, []);
 
   /**
@@ -168,7 +234,17 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
     requestHint: () => invoke<PracticeHint>('Hint'),
     nextDeal: () => invoke<void>('NextDeal'),
     endTable: () => invoke<void>('EndTable'),
-  }), [connection, friends, refreshFriends, invitations, table, ended, notice, invoke, answer]);
+    trioInvitations,
+    acceptTrioInvitation: (invitationId: string) => invoke<void>('AcceptTrioInvitation', invitationId),
+    declineTrioInvitation: (invitationId: string) => invoke<void>('DeclineTrioInvitation', invitationId),
+    trio,
+    trioEnded,
+    clearTrioEnded: () => setTrioEnded(null),
+    tellTrio: (command: TrioCommand, ...args: unknown[]) => {
+      setNotice(null);
+      return invoke<void>(command, ...args);
+    },
+  }), [connection, friends, refreshFriends, invitations, table, ended, notice, trioInvitations, trio, trioEnded, invoke, answer]);
 
   return <RealtimeContext.Provider value={value}>{children}</RealtimeContext.Provider>;
 }

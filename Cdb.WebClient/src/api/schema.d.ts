@@ -1972,6 +1972,85 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/trio/invitations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TrioInvitation"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trio/table": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TrioState"];
+                    };
+                };
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2596,6 +2675,105 @@ export interface components {
             signOff?: boolean;
             settlesColor?: boolean;
             condition?: null | string;
+        };
+        TrioDeal: {
+            /** Format: int32 */
+            number: number | string;
+            dealer: components["schemas"]["PlayerPosition"];
+            vulnerability: components["schemas"]["Vulnerability"];
+            players: (number | string)[];
+            hand: null | components["schemas"]["SimulationHand"];
+            problem: null | string;
+            bidding: components["schemas"]["SimulationBid"][];
+            waiting: null | components["schemas"]["PlayerPosition"];
+            legal: null | components["schemas"]["PracticeLegalBids"];
+            error: null | string;
+            play: null | components["schemas"]["TrioPlay"];
+            result: null | components["schemas"]["TrioResult"];
+        };
+        TrioInvitation: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            sessionId: string;
+            /** Format: uuid */
+            fromUserId: string;
+            fromName: string;
+            /** Format: uuid */
+            toUserId: string;
+            toName: string;
+            /** Format: int32 */
+            rounds: number | string;
+        };
+        /** @enum {unknown} */
+        TrioPhase: "Lobby" | "Cards" | "Auction" | "Play" | "Result";
+        TrioPlay: {
+            contract: components["schemas"]["SimulationContract"];
+            declarer: components["schemas"]["PlayerPosition"];
+            dummy: components["schemas"]["PlayerPosition"];
+            leader: components["schemas"]["PlayerPosition"];
+            lead: null | components["schemas"]["SimulationCard"];
+            /** Format: int32 */
+            moved: null | number | string;
+            movedTo: null | components["schemas"]["PlayerPosition"];
+            players: (number | string)[];
+        };
+        TrioPlayer: {
+            /** Format: uuid */
+            userId: null | string;
+            name: string;
+            isHost: boolean;
+            connected: boolean;
+            ready: boolean;
+            /** Format: uuid */
+            systemId: null | string;
+            systemName: null | string;
+            /** Format: int32 */
+            points: number | string;
+        };
+        TrioPoints: {
+            /** Format: int32 */
+            auction: number | string;
+            /** Format: int32 */
+            play: number | string;
+        };
+        TrioResult: {
+            deal: components["schemas"]["SimulationDealResult"];
+            /** Format: int32 */
+            tricks: null | number | string;
+            /** Format: int32 */
+            solvedTricks: null | number | string;
+            /** Format: int32 */
+            score: number | string;
+            /** Format: int32 */
+            solvedScore: number | string;
+            /** Format: int32 */
+            parScore: number | string;
+            parContracts: string[];
+            points: components["schemas"]["TrioPoints"][];
+        };
+        TrioRound: {
+            /** Format: int32 */
+            number: number | string;
+            contract: components["schemas"]["SimulationContract"];
+            /** Format: int32 */
+            tricks: null | number | string;
+            points: (number | string)[];
+        };
+        TrioState: {
+            /** Format: uuid */
+            sessionId: string;
+            /** Format: int32 */
+            version: number | string;
+            phase: components["schemas"]["TrioPhase"];
+            /** Format: int32 */
+            rounds: number | string;
+            /** Format: int32 */
+            you: number | string;
+            players: components["schemas"]["TrioPlayer"][];
+            invited: components["schemas"]["TrioInvitation"][];
+            deal: null | components["schemas"]["TrioDeal"];
+            history: components["schemas"]["TrioRound"][];
         };
         UpdateProfileRequest: {
             displayName: null | string;
