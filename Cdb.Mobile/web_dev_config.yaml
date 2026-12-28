@@ -1,0 +1,5 @@
+# `flutter run` na web serwuje aplikację z własnego portu, a API i hub stoją na Cdb.Server uruchomionym obok.
+server:
+  proxy:
+    - prefix: /app/
+      target: http://localhost:5263

@@ -38,7 +38,7 @@
  * A field's name is set at the same size as what gets typed into the field, and a step heavier. It was a size smaller,
  * which read as a caption on the control rather than as its name.
  *
- * The step is 600. Lato ships here in Light, Regular and Bold only, so 600 resolves to the Bold face - the smallest
+ * The step is 600. The type ships here in Light, Regular and Bold only, so 600 resolves to the Bold face - the smallest
  * increment the family actually offers above Regular.
  */
 .setup-card label {

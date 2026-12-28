@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'r
 import { useBlocker, useNavigate, useSearchParams } from 'react-router-dom';
 import { createBiddingSystem, getBiddingSystem, listBiddingSystems, reforkSystem, saveBiddingSystem, validateBiddingSystem } from '@/api/biddingSystems';
 import { toNumber, type BiddingSystem, type BiddingSystemSummary, type NumberRange, type ValidationIssue } from '@/api/models';
+import { appRoot } from '@/appRoot';
 import { CheckIcon, DownloadIcon } from '@/components/icons';
 import { useMediaQuery } from '@/components/useMediaQuery';
 import { useAuth } from '@/auth/useAuth';
@@ -550,7 +551,7 @@ export function SystemWorkspace({ systemId: imposedId, withinPath, onDirtyChange
         onSortByInterjection={() => dispatch({ kind: 'sort', byInterjection: true })}
         onRemoveUnreachable={handleRemoveUnreachable}
         onValidate={handleValidate}
-        onGenerator={() => navigate(`/tools/bidding-browser/generator?system=${state.systemId}`)}
+        onGenerator={() => navigate(`${appRoot}/tools/bidding-browser/generator?system=${state.systemId}`)}
         onSave={handleSave}
         onLoad={handleLoad}
         onCreate={handleCreate}

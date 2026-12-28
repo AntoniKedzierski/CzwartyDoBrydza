@@ -1,15 +1,16 @@
 import { useNavigate } from 'react-router-dom';
 import type { CurrentUser } from '@/api/models';
+import { appRoot } from '@/appRoot';
 import { useAuth } from '@/auth/useAuth';
 import { MenuRow, NavRow, PanelSeparator, Popup } from '@/ui';
 import { LayersIcon, LogOutIcon, SaveIcon, ShareIcon, UserIcon } from './icons';
 
 /** Wszystko, co należy do zalogowanego: konto i systemy, które są jego, a nie narzędzia. */
 const entries = [
-  { to: '/account', label: 'Konto', Glyph: UserIcon },
-  { to: '/tools/bidding-browser/systems', label: 'Zarządzaj systemami', Glyph: LayersIcon },
-  { to: '/account/deals', label: 'Zapisane rozdania', Glyph: SaveIcon },
-  { to: '/account/deals/shared', label: 'Udostępnione rozdania', Glyph: ShareIcon },
+  { to: `${appRoot}/account`, label: 'Konto', Glyph: UserIcon },
+  { to: `${appRoot}/tools/bidding-browser/systems`, label: 'Zarządzaj systemami', Glyph: LayersIcon },
+  { to: `${appRoot}/account/deals`, label: 'Zapisane rozdania', Glyph: SaveIcon },
+  { to: `${appRoot}/account/deals/shared`, label: 'Udostępnione rozdania', Glyph: ShareIcon },
 ];
 
 /**

@@ -6,8 +6,24 @@ import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart' show parseHttpDate;
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Adres serwera, kiedy aplikacja nie jest serwowana przez niego samego.
-const defaultServer = 'https://www.czwartydobrydza.pl';
+/// Gdzie na serwerze stoi aplikacja: wydana łączy się z produkcją, a uruchomiona z edytora - z serwerem wstającym obok, na tym samym
+/// komputerze. Inny adres, np. dla telefonu na kablu, podaje się przy uruchomieniu: `--dart-define=CDB_SERVER=…`.
+String _findServer() {
+  const chosen = String.fromEnvironment('CDB_SERVER');
+  if (chosen.isNotEmpty) {
+    return chosen;
+  }
+  if (kIsWeb) {
+    return '${Uri.base.origin}/app';
+  }
+  if (kReleaseMode) {
+    return 'https://www.czwartydobrydza.pl/app';
+  }
+
+  // Pod 10.0.2.2 emulator Androida widzi komputer, na którym działa; `localhost` to dla niego on sam.
+  final host = defaultTargetPlatform == TargetPlatform.android ? '10.0.2.2' : 'localhost';
+  return 'http://$host:5263/app';
+}
 
 class ApiError implements Exception {
   ApiError(this.status, this.message);
@@ -37,22 +53,23 @@ String describeError(Object reason) {
 /// ciasteczkiem. W przeglądarce oba ciasteczka trzyma przeglądarka; w aplikacji natywnej nie ma kto, więc trzyma je ten klient -
 /// zapisane na urządzeniu, żeby zamknięcie aplikacji nie wylogowywało.
 class ApiClient {
-  ApiClient._(this._prefs, this._server, this._http);
-
-  static const _serverKey = 'cdb.server';
-  static const _cookiesKey = 'cdb.cookies';
+  ApiClient._(this._prefs, this._http);
 
   /// `httpClient` podstawiają testy; aplikacja bierze zwykłego klienta.
   static Future<ApiClient> create({http.Client? httpClient}) async {
     final prefs = await SharedPreferences.getInstance();
-    final client = ApiClient._(prefs, prefs.getString(_serverKey) ?? defaultServer, httpClient ?? http.Client());
+    final client = ApiClient._(prefs, httpClient ?? http.Client());
     client._loadCookies();
     return client;
   }
 
   final SharedPreferences _prefs;
   final http.Client _http;
-  String _server;
+
+  final String server = _findServer();
+
+  /// Osobno dla każdego serwera: ciasteczka jednego nic nie znaczą dla drugiego.
+  late final _cookiesKey = 'cdb.cookies.$server';
 
   final Map<String, String> _cookies = {};
   String? _csrfToken;
@@ -60,31 +77,6 @@ class ApiClient {
 
   /// Woła się po każdej odpowiedzi 401 - sesja wygasła pod spodem i trzeba wrócić do logowania.
   VoidCallback? onUnauthorized;
-
-  /// W przeglądarce aplikacja stoi na tym samym adresie co serwer, więc adresu nie ma czego wybierać.
-  bool get serverConfigurable => !kIsWeb;
-
-  String get server => kIsWeb ? Uri.base.origin : _server;
-
-  Future<void> setServer(String value) async {
-    var trimmed = value.trim();
-    while (trimmed.endsWith('/')) {
-      trimmed = trimmed.substring(0, trimmed.length - 1);
-    }
-    if (!trimmed.startsWith('http://') && !trimmed.startsWith('https://')) {
-      trimmed = 'https://$trimmed';
-    }
-    if (trimmed == _server) {
-      return;
-    }
-
-    _server = trimmed;
-    await _prefs.setString(_serverKey, trimmed);
-    // Ciasteczka jednego serwera nic nie znaczą dla drugiego.
-    _cookies.clear();
-    await _saveCookies();
-    forgetCsrfToken();
-  }
 
   /// Nagłówek `Cookie` dla połączeń, których nie wysyła ten klient (hub SignalR). W przeglądarce pusty - wysyła je ona.
   String? get cookieHeader => kIsWeb || _cookies.isEmpty ? null : _cookies.entries.map((entry) => '${entry.key}=${entry.value}').join('; ');

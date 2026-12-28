@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { appRoot } from '@/appRoot';
 import type { ToolDescriptor } from '@/tools/toolsRegistry';
 import { tools } from '@/tools/toolsRegistry';
 import './HomePage.css';
@@ -8,7 +9,7 @@ export function HomePage() {
     <div className="home">
       {/* The account now lives in the shared top bar, so the page header is back to being just a title. */}
       <header>
-        <img src="/images/card_icon.png" alt="" />
+        <img src={`${appRoot}/images/logo.svg`} alt="" />
         <div>
           <h1>Czwarty do brydża</h1>
           <p>Narzędzia brydżowe: systemy licytacyjne, analiza i gra z silnikiem.</p>

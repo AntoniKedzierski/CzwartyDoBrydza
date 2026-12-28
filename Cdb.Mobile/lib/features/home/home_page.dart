@@ -20,7 +20,7 @@ class HomePage extends StatelessWidget {
         children: [
           Row(
             children: [
-              Image.asset('assets/images/card_icon.png', width: 44, height: 44),
+              const AppLogo(size: 44),
               const SizedBox(width: Space.s3),
               const Expanded(
                 child: Text(

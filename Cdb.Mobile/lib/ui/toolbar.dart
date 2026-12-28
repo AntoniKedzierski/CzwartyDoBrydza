@@ -169,7 +169,7 @@ class ToolBar extends StatelessWidget {
     final painter = TextPainter(
       text: TextSpan(
         text: status,
-        style: const TextStyle(fontSize: AppText.xs, fontFamily: 'Lato', letterSpacing: 0),
+        style: const TextStyle(fontSize: AppText.xs, fontFamily: appFont, fontFeatures: appFontFeatures, letterSpacing: 0),
       ),
       textDirection: TextDirection.ltr,
       textScaler: textScaler,

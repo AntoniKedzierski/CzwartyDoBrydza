@@ -87,3 +87,13 @@ class AppIconView extends StatelessWidget {
     );
   }
 }
+
+/// Logo aplikacji - ten sam rysunek co `public/images/logo.svg` klienta webowego.
+class AppLogo extends StatelessWidget {
+  const AppLogo({super.key, required this.size});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => SvgPicture.asset('assets/images/logo.svg', width: size, height: size);
+}

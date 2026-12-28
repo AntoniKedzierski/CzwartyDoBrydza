@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/api.dart';
 import '../../core/api_client.dart';
 import '../../core/session.dart';
 import '../../ui/controls.dart';
@@ -22,13 +21,11 @@ class _LoginPageState extends State<LoginPage> {
   String _username = '';
   String _password = '';
   String _displayName = '';
-  late String _server = context.read<Api>().client.server;
   bool _busy = false;
   String? _error;
 
   Future<void> _submit() async {
     final auth = context.read<AuthController>();
-    final client = context.read<Api>().client;
 
     if (_username.trim().isEmpty || _password.isEmpty) {
       setState(() => _error = 'Podaj nazwę użytkownika i hasło.');
@@ -41,9 +38,6 @@ class _LoginPageState extends State<LoginPage> {
     });
 
     try {
-      if (client.serverConfigurable) {
-        await client.setServer(_server);
-      }
       if (_mode == _Mode.login) {
         await auth.login(_username, _password);
       } else {
@@ -67,7 +61,6 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
-    final client = context.read<Api>().client;
     final startupError = context.watch<AuthController>().startupError;
     final login = _mode == _Mode.login;
 
@@ -86,7 +79,7 @@ class _LoginPageState extends State<LoginPage> {
                     children: [
                       Row(
                         children: [
-                          Image.asset('assets/images/card_icon.png', width: 48, height: 48),
+                          const AppLogo(size: 48),
                           const SizedBox(width: Space.s3),
                           Expanded(
                             child: Column(
@@ -134,13 +127,6 @@ class _LoginPageState extends State<LoginPage> {
                           Field(
                             label: 'Nazwa wyświetlana (opcjonalnie)',
                             child: TextBox(value: _displayName, autofillHints: const [AutofillHints.nickname], onChanged: (value) => _displayName = value),
-                          ),
-                        // Aplikacja nie jest serwowana przez serwer, więc musi wiedzieć, z którym rozmawia.
-                        if (client.serverConfigurable)
-                          Field(
-                            label: 'Serwer',
-                            hint: 'Adres serwera Czwartego do brydża. Zmieniaj tylko, jeśli korzystasz z własnej instalacji.',
-                            child: TextBox(value: _server, placeholder: defaultServer, onChanged: (value) => _server = value),
                           ),
                       ], Space.s4),
                       if (_error != null) ...[const SizedBox(height: Space.s3), PanelNote(_error!, error: true)],

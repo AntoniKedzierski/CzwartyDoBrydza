@@ -76,7 +76,7 @@ const suitInk = suitBox * 0.78;
  * not round, so given the pips' height they simply came out bigger than the digit beside them - and the digit is the one
  * thing a bid's mark has to match.
  */
-const letterInk = suitBox * 0.72;
+const letterInk = suitBox * 0.745;
 
 /** The drawn extent of each mark, measured off its paths: x, y, width, height. */
 type Ink = readonly [number, number, number, number];

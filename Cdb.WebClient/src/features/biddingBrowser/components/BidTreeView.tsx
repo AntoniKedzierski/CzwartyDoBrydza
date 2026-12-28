@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { appRoot } from '@/appRoot';
 import { BidCard, Chevron } from '@/ui';
 import { longPressDelay, useLongPress } from '@/components/useLongPress';
 import type { EditableBidNode, EditableSystem, NodePath } from '../model';
@@ -281,11 +282,11 @@ function wholeOf(node: EditableBidNode): string | undefined {
 function BidBadges({ node }: { node: EditableBidNode }) {
   return (
     <span className="bid-badges">
-      <img src={node.openerBid ? '/images/opener.png' : '/images/resondent.png'} className={node.openerBid ? 'badge' : 'badge mirrored'} alt="" title={node.openerBid ? 'Otwierający' : 'Odpowiadający'} />
-      {node.automaticResponse && <img src="/images/auto.png" className="badge small" alt="" title="Odzywka automatyczna" />}
-      {node.gameForcing && <img src="/images/gameForcing.png" className="badge small" alt="" title="Forsująca do końcówki" />}
-      {node.oneRoundForcing && <img src="/images/oneRoundForcing.png" className="badge small" alt="" title="Forsująca na jedno kółko" />}
-      {node.signOff && <img src="/images/signoff.png" className="badge small" alt="" title="Odzywka wyprzęgająca" />}
+      <img src={node.openerBid ? `${appRoot}/images/opener.png` : `${appRoot}/images/resondent.png`} className={node.openerBid ? 'badge' : 'badge mirrored'} alt="" title={node.openerBid ? 'Otwierający' : 'Odpowiadający'} />
+      {node.automaticResponse && <img src={`${appRoot}/images/auto.png`} className="badge small" alt="" title="Odzywka automatyczna" />}
+      {node.gameForcing && <img src={`${appRoot}/images/gameForcing.png`} className="badge small" alt="" title="Forsująca do końcówki" />}
+      {node.oneRoundForcing && <img src={`${appRoot}/images/oneRoundForcing.png`} className="badge small" alt="" title="Forsująca na jedno kółko" />}
+      {node.signOff && <img src={`${appRoot}/images/signoff.png`} className="badge small" alt="" title="Odzywka wyprzęgająca" />}
       {node.isPreferred && <span className="badge-preferred" title="Odzywka preferowana">!</span>}
     </span>
   );

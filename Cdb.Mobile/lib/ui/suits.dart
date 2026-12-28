@@ -10,7 +10,7 @@ import 'theme.dart';
 
 const _box = 24.0;
 const _suitInk = _box * 0.78;
-const _letterInk = _box * 0.72;
+const _letterInk = _box * 0.745;
 
 const _letter = 'fill="none" stroke="currentColor" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"';
 const _noTrumpLetter = 'fill="none" stroke="currentColor" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round"';

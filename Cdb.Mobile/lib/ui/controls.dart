@@ -73,7 +73,7 @@ class AppButton extends StatelessWidget {
     final painter = TextPainter(
       text: TextSpan(
         text: label,
-        style: TextStyle(fontSize: size.fontSize, fontWeight: FontWeight.w600, fontFamily: 'Lato', letterSpacing: 0),
+        style: TextStyle(fontSize: size.fontSize, fontWeight: FontWeight.w600, fontFamily: appFont, fontFeatures: appFontFeatures, letterSpacing: 0),
       ),
       textDirection: TextDirection.ltr,
       textScaler: textScaler,
@@ -98,7 +98,15 @@ class AppButton extends StatelessWidget {
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       softWrap: false,
-      style: TextStyle(fontSize: resolved.fontSize, fontWeight: FontWeight.w600, color: foreground, height: 1.2, letterSpacing: 0, fontFamily: 'Lato'),
+      style: TextStyle(
+        fontSize: resolved.fontSize,
+        fontWeight: FontWeight.w600,
+        color: foreground,
+        height: 1.2,
+        letterSpacing: 0,
+        fontFamily: appFont,
+        fontFeatures: appFontFeatures,
+      ),
     );
 
     final content = Row(
@@ -856,7 +864,13 @@ OverlayEntry showBubble(BuildContext anchorContext, {required Widget child, doub
               child: Padding(
                 padding: const EdgeInsets.all(Space.s3),
                 child: DefaultTextStyle(
-                  style: const TextStyle(fontSize: AppText.xs, color: AppColors.textPrimary, height: 1.4, fontFamily: 'Lato'),
+                  style: const TextStyle(
+                    fontSize: AppText.xs,
+                    color: AppColors.textPrimary,
+                    height: 1.4,
+                    fontFamily: appFont,
+                    fontFeatures: appFontFeatures,
+                  ),
                   child: child,
                 ),
               ),
