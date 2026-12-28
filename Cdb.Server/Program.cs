@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Http.Extensions;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -18,6 +19,10 @@ using Cdb.Server.Services;
 namespace Cdb.Server;
 
 public partial class Program {
+
+    /// <summary>Where the application lives on the site: the client, the API and the hub. The same as <c>base</c> in vite.config.js.</summary>
+    private const string AppRoot = "/app";
+
 
     private static async Task Main(string[] args) {
 
@@ -139,7 +144,7 @@ public partial class Program {
 
         // The authentication cookie rides along on any request the browser makes to this origin, including one a foreign page
         // provoked, and SameSite=Lax does not stop a top level form post. The token pair is what makes a mutating call prove it
-        // came from this application: the client asks for it at /api/auth/csrf and returns it in a header, having no hidden
+        // came from this application: the client asks for it at /app/api/auth/csrf and returns it in a header, having no hidden
         // form field to carry it in.
         builder.Services.AddAntiforgery(options => {
             options.HeaderName = "X-CSRF-TOKEN";
@@ -183,20 +188,33 @@ public partial class Program {
         // The SPA is copied into wwwroot at publish time, so it is not part of the build-time
         // static asset manifest that MapStaticAssets relies on. Vite already fingerprints the
         // emitted file names, so plain static file serving is sufficient.
-        app.UseDefaultFiles();
-        app.UseStaticFiles();
+        app.UseStaticFiles(new StaticFileOptions { RequestPath = AppRoot });
 
-        if (app.Environment.IsDevelopment()) {
-            app.MapOpenApi();
+        // In development the mobile client comes in over plain HTTP: a phone does not trust the certificate of localhost.
+        if (!app.Environment.IsDevelopment()) {
+            app.UseHttpsRedirection();
         }
 
-        app.UseHttpsRedirection();
         app.UseAuthentication();
         app.UseAuthorization();
 
-        app.MapControllers();
-        app.MapHub<TableHub>("/hubs/table");
-        app.MapFallbackToFile("/index.html");
+        var application = app.MapGroup(AppRoot);
+        application.MapControllers();
+        application.MapHub<TableHub>("/hubs/table");
+        application.MapFallbackToFile("/index.html");
+
+        if (app.Environment.IsDevelopment()) {
+            application.MapOpenApi();
+        }
+
+        // The two pages outside the application. The client draws both, and decides where "/" leads.
+        app.MapFallbackToFile("/", "/index.html");
+        app.MapFallbackToFile("/login", "/index.html");
+
+        // Links from before the application moved under /app - shared deals above all.
+        foreach (var moved in new[] { "/tools/{**path}", "/account/{**path}" }) {
+            app.MapGet(moved, (HttpRequest request) => Results.LocalRedirect(AppRoot + request.GetEncodedPathAndQuery())).ExcludeFromDescription();
+        }
 
         await app.RunAsync();
     }

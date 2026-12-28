@@ -1,3 +1,4 @@
+import 'package:cdb_client/core/api_client.dart';
 import 'package:cdb_client/core/models.dart';
 import 'package:cdb_client/features/bidding/model.dart';
 import 'package:cdb_client/features/bidding/rules.dart';
@@ -5,10 +6,29 @@ import 'package:cdb_client/features/bidding/state.dart';
 import 'package:cdb_client/features/practice/choices.dart';
 import 'package:cdb_client/features/saved_deals/deal_pieces.dart';
 import 'package:cdb_client/features/simulation/logic.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Wartości policzone oryginalnym kodem klienta webowego (Node): to samo ziarno ma dawać te same rozdania tu i tam.
 void main() {
+  group('adres serwera poza wydaniem', () {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    SharedPreferences.setMockInitialValues({});
+    tearDown(() => debugDefaultTargetPlatformOverride = null);
+
+    for (final (platform, server) in [
+      (TargetPlatform.android, 'http://10.0.2.2:5263/app'),
+      (TargetPlatform.windows, 'http://localhost:5263/app'),
+      (TargetPlatform.iOS, 'http://localhost:5263/app'),
+    ]) {
+      test('${platform.name}: serwer obok', () async {
+        debugDefaultTargetPlatformOverride = platform;
+        expect((await ApiClient.create()).server, server);
+      });
+    }
+  });
+
   group('rozdawanie z ziarnem', () {
     test('FNV-1a jak w przeglądarce', () {
       expect(hashSeed('test'), 2949673445);

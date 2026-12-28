@@ -5,6 +5,7 @@ import { listFriends } from '@/api/friends';
 import type { DuoInvitation, DuoSettings, DuoTableState, FriendsView, PracticeHint, TrioInvitation, TrioState } from '@/api/models';
 import { toNumber } from '@/api/models';
 import { getTrio, listTrioInvitations } from '@/api/trio';
+import { appRoot } from '@/appRoot';
 import { useAuth } from '@/auth/useAuth';
 import type { DuoEnded, DuoNotice, TrioCommand, TrioEnded } from './contracts';
 import { RealtimeContext, type ConnectionState, type RealtimeContextValue } from './realtimeContext';
@@ -46,7 +47,7 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
 
     let cancelled = false;
     const started = new HubConnectionBuilder()
-      .withUrl('/hubs/table')
+      .withUrl(`${appRoot}/hubs/table`)
       // Never gives up: at a table for three the phones lie dark while the cards are played, and have to find their way back.
       .withAutomaticReconnect({ nextRetryDelayInMilliseconds: ({ previousRetryCount }) => [0, 2000, 5000][previousRetryCount] ?? 10000 })
       .configureLogging(LogLevel.Warning)

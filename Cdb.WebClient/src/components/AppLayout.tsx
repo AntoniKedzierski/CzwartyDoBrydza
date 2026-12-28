@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { appRoot } from '@/appRoot';
 import { useAuth } from '@/auth/useAuth';
 import { duoRoute } from '@/features/duoPractice/route';
 import { trioRoute } from '@/features/trio/route';
@@ -60,8 +61,8 @@ export function AppLayout() {
         {/* Everything else in the bar is behind this one, and the brand beside it is what is left. */}
         {narrow ? <AppDrawer user={user} /> : null}
 
-        <Link to="/" className="app-brand">
-          <img src="/images/card_icon.png" alt="" />
+        <Link to={appRoot} className="app-brand">
+          <img src={`${appRoot}/images/logo-small.svg`} alt="" />
           <span>Czwarty do brydża</span>
         </Link>
 

@@ -1,5 +1,7 @@
+import { appRoot } from '@/appRoot';
+
 /** Gdzie mieszka widok analizy. Osobno, żeby listy rozdań mogły do niego prowadzić, nie wciągając całej strony. */
-export const analyzerRoute = '/tools/analyzer';
+export const analyzerRoute = `${appRoot}/tools/analyzer`;
 
 /** Tryb, w jakim rozdanie się otwiera. Stoi w adresie, więc replay nie zaczyna się od pokazania wszystkich kart. */
 export type AnalyzerMode = 'analysis' | 'replay';

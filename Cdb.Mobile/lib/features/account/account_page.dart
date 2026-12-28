@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -167,7 +168,7 @@ class _AccountPageState extends State<AccountPage> {
                   alignment: Alignment.centerLeft,
                   child: AppButton(label: 'Zmień hasło', icon: AppIcon.key, onPressed: _busy ? null : _savePassword),
                 ),
-                if (context.read<Api>().client.serverConfigurable) ...[
+                if (!kIsWeb) ...[
                   const SizedBox(height: Space.s5),
                   const SectionTitle('Serwer'),
                   const SizedBox(height: Space.s2),

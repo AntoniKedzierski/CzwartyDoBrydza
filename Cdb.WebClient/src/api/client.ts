@@ -1,4 +1,6 @@
-const apiRoot = '/api';
+import { appRoot } from '@/appRoot';
+
+const apiRoot = `${appRoot}/api`;
 
 export class ApiError extends Error {
   public readonly status: number;

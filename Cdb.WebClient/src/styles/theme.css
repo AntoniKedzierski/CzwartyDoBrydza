@@ -1,29 +1,45 @@
+/*
+ * The overrides give a line the height it had in Lato, which every layout here was measured in: 1.2em, where this face asks
+ * for 1.26em of its own accord.
+ */
 @font-face {
-  font-family: 'Lato';
-  src: url('/fonts/Lato-Regular.ttf') format('truetype');
+  font-family: 'Plus Jakarta Sans';
+  src: url('/fonts/PlusJakartaSans-Regular.ttf') format('truetype');
   font-weight: 400;
   font-style: normal;
+  ascent-override: 98.7%;
+  descent-override: 21.3%;
+  line-gap-override: 0%;
 }
 
 @font-face {
-  font-family: 'Lato';
-  src: url('/fonts/Lato-Bold.ttf') format('truetype');
+  font-family: 'Plus Jakarta Sans';
+  src: url('/fonts/PlusJakartaSans-Bold.ttf') format('truetype');
   font-weight: 700;
   font-style: normal;
+  ascent-override: 98.7%;
+  descent-override: 21.3%;
+  line-gap-override: 0%;
 }
 
 @font-face {
-  font-family: 'Lato';
-  src: url('/fonts/Lato-Light.ttf') format('truetype');
+  font-family: 'Plus Jakarta Sans';
+  src: url('/fonts/PlusJakartaSans-Light.ttf') format('truetype');
   font-weight: 300;
   font-style: normal;
+  ascent-override: 98.7%;
+  descent-override: 21.3%;
+  line-gap-override: 0%;
 }
 
 @font-face {
-  font-family: 'Lato';
-  src: url('/fonts/Lato-Thin.ttf') format('truetype');
-  font-weight: 100;
+  font-family: 'Plus Jakarta Sans';
+  src: url('/fonts/PlusJakartaSans-ExtraLight.ttf') format('truetype');
+  font-weight: 200;
   font-style: normal;
+  ascent-override: 98.7%;
+  descent-override: 21.3%;
+  line-gap-override: 0%;
 }
 
 /* Palette ported 1:1 from BiddingBrowser/Styles/Fonts.xaml. */
@@ -84,7 +100,7 @@
   --text-2xl: 32px;
 
   /*
-   * How tall a suit mark is drawn - the ink, not the box around it. Lato's capitals and lining figures stand 0.72em, and
+   * How tall a suit mark is drawn - the ink, not the box around it. The capitals and figures of the type stand 0.745em, and
    * the pips are set a little above that: a round shape beside a digit reads smaller than it measures. One number to
    * nudge, and the only one worth nudging.
    */

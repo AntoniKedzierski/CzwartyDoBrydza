@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { getBiddingSystem, listBiddingSystems } from '@/api/biddingSystems';
 import { getPracticeHint, startPracticeDeal, submitPracticeBid } from '@/api/practice';
 import type { BiddingSystem, BiddingSystemSummary, PracticeHint, PracticeRole, PracticeState } from '@/api/models';
+import { appRoot } from '@/appRoot';
 import { ToolBar } from '@/components/ToolBar';
 import { Auction, BidCard, ComboBox, Hand } from '@/ui';
 import { DealResultCard } from '@/features/simulation/components/DealResultCard';
@@ -199,7 +200,7 @@ export function PracticePage() {
               <SettingsIcon />
               <span>Ustawienia</span>
             </button>
-            <button type="button" onClick={() => void navigate('/')}>
+            <button type="button" onClick={() => void navigate(appRoot)}>
               <CloseIcon />
               <span>Zakończ</span>
             </button>

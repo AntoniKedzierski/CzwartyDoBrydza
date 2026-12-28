@@ -1,4 +1,5 @@
 import type { RouteObject } from 'react-router-dom';
+import { appRoot } from '@/appRoot';
 import { RequireAuth } from '@/auth/RequireAuth';
 import { AppLayout } from '@/components/AppLayout';
 import { BiddingBrowserPage } from '@/features/biddingBrowser/pages/BiddingBrowserPage';
@@ -16,6 +17,7 @@ import { TrioPage } from '@/features/trio/pages/TrioPage';
 import { trioRoute } from '@/features/trio/route';
 import { AccountPage } from '@/pages/AccountPage';
 import { HomePage } from '@/pages/HomePage';
+import { LandingPage } from '@/pages/LandingPage';
 import { LoginPage } from '@/pages/LoginPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 
@@ -29,19 +31,20 @@ import { NotFoundPage } from '@/pages/NotFoundPage';
  * table invitations, which have to be reachable from wherever the user happens to be.
  */
 export const routes: RouteObject[] = [
+  { path: '/', element: <LandingPage /> },
   { path: '/login', element: <LoginPage /> },
   {
     element: <RequireAuth><AppLayout /></RequireAuth>,
     children: [
-      { path: '/', element: <HomePage /> },
-      { path: '/account', element: <AccountPage /> },
-      { path: '/account/deals', element: <SavedDealsPage /> },
-      { path: '/account/deals/shared', element: <SharedDealsPage /> },
-      { path: '/tools/bidding-browser', element: <BiddingBrowserPage /> },
-      { path: '/tools/bidding-browser/systems', element: <ManageSystemsPage /> },
-      { path: '/tools/bidding-browser/generator', element: <GeneratorPage /> },
-      { path: '/tools/simulation', element: <SimulationPage /> },
-      { path: '/tools/practice', element: <PracticePage /> },
+      { path: appRoot, element: <HomePage /> },
+      { path: `${appRoot}/account`, element: <AccountPage /> },
+      { path: `${appRoot}/account/deals`, element: <SavedDealsPage /> },
+      { path: `${appRoot}/account/deals/shared`, element: <SharedDealsPage /> },
+      { path: `${appRoot}/tools/bidding-browser`, element: <BiddingBrowserPage /> },
+      { path: `${appRoot}/tools/bidding-browser/systems`, element: <ManageSystemsPage /> },
+      { path: `${appRoot}/tools/bidding-browser/generator`, element: <GeneratorPage /> },
+      { path: `${appRoot}/tools/simulation`, element: <SimulationPage /> },
+      { path: `${appRoot}/tools/practice`, element: <PracticePage /> },
       { path: duoRoute, element: <DuoPracticePage /> },
       { path: trioRoute, element: <TrioPage /> },
       { path: analyzerRoute, element: <DealAnalyzerPage /> },

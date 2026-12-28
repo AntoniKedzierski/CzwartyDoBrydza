@@ -2,6 +2,7 @@ import { Fragment, useEffect, useId, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import type { CurrentUser } from '@/api/models';
+import { appRoot } from '@/appRoot';
 import { useAuth } from '@/auth/useAuth';
 import { buildNavEntries } from '@/tools/toolsRegistry';
 import { Button, MenuRow, NavRow } from '@/ui';
@@ -136,10 +137,10 @@ export function AppDrawer({ user }: { user: CurrentUser | null }) {
                 <div className="app-drawer-rule" />
 
                 <nav className="app-drawer-nav" aria-label="Konto">
-                  <NavRow to="/account" icon={UserIcon} size="large" onClick={close}>Konto</NavRow>
-                  <NavRow to="/tools/bidding-browser/systems" icon={LayersIcon} size="large" onClick={close}>Zarządzaj systemami</NavRow>
-                  <NavRow to="/account/deals" icon={SaveIcon} size="large" onClick={close}>Zapisane rozdania</NavRow>
-                  <NavRow to="/account/deals/shared" icon={ShareIcon} size="large" onClick={close}>Udostępnione rozdania</NavRow>
+                  <NavRow to={`${appRoot}/account`} icon={UserIcon} size="large" onClick={close}>Konto</NavRow>
+                  <NavRow to={`${appRoot}/tools/bidding-browser/systems`} icon={LayersIcon} size="large" onClick={close}>Zarządzaj systemami</NavRow>
+                  <NavRow to={`${appRoot}/account/deals`} icon={SaveIcon} size="large" onClick={close}>Zapisane rozdania</NavRow>
+                  <NavRow to={`${appRoot}/account/deals/shared`} icon={ShareIcon} size="large" onClick={close}>Udostępnione rozdania</NavRow>
                 </nav>
 
                 <div className="app-drawer-rule" />

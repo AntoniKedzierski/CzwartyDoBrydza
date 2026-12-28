@@ -67,13 +67,6 @@ final tools = <ToolDescriptor>[
     enabled: true,
     build: () => const DuoPage(),
   ),
-  const ToolDescriptor(
-    id: 'play-vs-ai',
-    navLabel: 'Gra z AI',
-    icon: AppIcon.play,
-    description: 'Rozegraj licytację i rozgrywkę przeciwko silnikowi. W przygotowaniu.',
-    enabled: false,
-  ),
   ToolDescriptor(
     id: AnalyzerPage.routeName,
     navLabel: 'Analiza rozdania',

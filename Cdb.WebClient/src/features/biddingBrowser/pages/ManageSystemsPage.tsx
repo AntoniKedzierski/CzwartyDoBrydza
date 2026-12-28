@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { deleteBiddingSystem, forkSeedSystem, listBiddingSystems, listSeedSystems, renameBiddingSystem, reforkSystem } from '@/api/biddingSystems';
 import type { BiddingSystemSummary } from '@/api/models';
+import { appRoot } from '@/appRoot';
 import { useAuth } from '@/auth/useAuth';
 import { DownloadIcon, LayersIcon, PencilIcon, PlusIcon, TrashIcon } from '@/components/icons';
 import './ManageSystemsPage.css';
@@ -142,7 +143,7 @@ export function ManageSystemsPage() {
                   <td className="numeric">{system.bidCount}</td>
                   <td className="numeric">{formatDate(system.modifiedUtc)}</td>
                   <td className="actions"><div>
-                    <button type="button" className="small" onClick={() => navigate(`/tools/bidding-browser?system=${system.id}`)} disabled={busy}>
+                    <button type="button" className="small" onClick={() => navigate(`${appRoot}/tools/bidding-browser?system=${system.id}`)} disabled={busy}>
                       <LayersIcon />
                       <span>Otwórz</span>
                     </button>

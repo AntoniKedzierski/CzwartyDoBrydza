@@ -65,7 +65,7 @@
 
 .generator-priority {
   display: inline-block;
-  min-width: 3ch;
+  min-width: 1.74em;
   font-variant-numeric: tabular-nums;
   color: var(--text-muted);
 }

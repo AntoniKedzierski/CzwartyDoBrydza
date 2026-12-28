@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useBlocker, useNavigate, useSearchParams } from 'react-router-dom';
 import { generateBiddingSystem, getBiddingSystem, saveBiddingSystem } from '@/api/biddingSystems';
 import { toNumber, type BiddingSystem, type BidNode, type GenerateSystemResponse, type NumberRange, type RuleBid, type RuleBidKind, type RuleSection, type SuitSet, type SystemRule } from '@/api/models';
+import { appRoot } from '@/appRoot';
 import { BackIcon, PlusIcon, SettingsIcon, TrashIcon } from '@/components/icons';
 import { ToolBar, toolbarKeep, toolbarKeepLonger } from '@/components/ToolBar';
 import { Button, CheckBox, ComboBox, ConfirmDialog, Field, MenuPopup, MenuRow, TextBox } from '@/ui';
@@ -132,7 +133,7 @@ export function GeneratorPage() {
       <h1 className="sr-only">Generator systemu</h1>
 
       <ToolBar status={status}>
-        <Button icon={BackIcon} className={toolbarKeep} disabled={systemId === null} onClick={() => navigate(`/tools/bidding-browser?system=${systemId}`)}>
+        <Button icon={BackIcon} className={toolbarKeep} disabled={systemId === null} onClick={() => navigate(`${appRoot}/tools/bidding-browser?system=${systemId}`)}>
           {system?.systemName ?? 'System'}
         </Button>
 

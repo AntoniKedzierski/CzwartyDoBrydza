@@ -1,13 +1,11 @@
 import { useState, type FormEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
+import { appRoot } from '@/appRoot';
 import { useAuth } from '@/auth/useAuth';
 import { LogInIcon } from '@/components/icons';
 import './LoginPage.css';
 
 type Mode = 'login' | 'register';
-
-/** Where a successful sign in lands. Always the tool list, never wherever the previous session happened to end. */
-const landing = '/';
 
 export function LoginPage() {
   const { user, loading, login, register } = useAuth();
@@ -20,9 +18,9 @@ export function LoginPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Whoever is already signed in has no business here.
+  // Whoever is already signed in has no business here. Signing in lands on the tool list, never wherever the last session ended.
   if (!loading && user !== null) {
-    return <Navigate to={landing} replace />;
+    return <Navigate to={appRoot} replace />;
   }
 
   const submit = async (event: FormEvent) => {
@@ -37,7 +35,7 @@ export function LoginPage() {
         await register(username, password, displayName.trim() === '' ? null : displayName);
       }
 
-      navigate(landing, { replace: true });
+      navigate(appRoot, { replace: true });
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : String(reason));
     } finally {
@@ -54,7 +52,7 @@ export function LoginPage() {
     <div className="login">
       <form className="login-card" onSubmit={submit}>
         <header>
-          <img src="/images/card_icon.png" alt="" />
+          <img src={`${appRoot}/images/logo.svg`} alt="" />
           <div>
             <h1>Czwarty do brydża</h1>
             <p>{mode === 'login' ? 'Zaloguj się, aby przeglądać swoje systemy.' : 'Załóż konto, aby tworzyć własne systemy.'}</p>

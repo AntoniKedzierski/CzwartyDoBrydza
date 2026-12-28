@@ -1,6 +1,8 @@
 import type { ComponentType } from 'react';
-import { BotIcon, CardsIcon, LayersIcon, PlayIcon, SearchIcon, TableIcon, UsersIcon } from '@/components/icons';
+import { appRoot } from '@/appRoot';
+import { BotIcon, CardsIcon, LayersIcon, SearchIcon, TableIcon, UsersIcon } from '@/components/icons';
 import { analyzerRoute } from '@/features/dealAnalyzer/route';
+import { duoRoute } from '@/features/duoPractice/route';
 import { trioRoute } from '@/features/trio/route';
 
 export interface ToolDescriptor {
@@ -40,7 +42,7 @@ export const tools: ToolDescriptor[] = [
     navLabel: 'Systemy',
     icon: LayersIcon,
     description: 'Twórz i edytuj systemy licytacyjne jako drzewo odzywek, waliduj je i zapisuj na serwerze.',
-    route: '/tools/bidding-browser',
+    route: `${appRoot}/tools/bidding-browser`,
     enabled: true,
   },
   {
@@ -48,7 +50,7 @@ export const tools: ToolDescriptor[] = [
     navLabel: 'Symulacja',
     icon: CardsIcon,
     description: 'Wygeneruj rozdania, pozwól silnikowi rozegrać licytację i przejrzyj ręce, punkty oraz przebieg licytacji.',
-    route: '/tools/simulation',
+    route: `${appRoot}/tools/simulation`,
     enabled: true,
   },
   {
@@ -57,7 +59,7 @@ export const tools: ToolDescriptor[] = [
     group: 'practice',
     icon: BotIcon,
     description: 'Licytuj z trzema botami, jedno rozdanie na raz. Wybierz otwarcie do przećwiczenia, a karty rozdadzą się pod nie.',
-    route: '/tools/practice',
+    route: `${appRoot}/tools/practice`,
     enabled: true,
   },
   {
@@ -66,7 +68,7 @@ export const tools: ToolDescriptor[] = [
     group: 'practice',
     icon: UsersIcon,
     description: 'Usiądź ze znajomym jako para przeciwko dwóm botom i przećwiczcie razem wybraną gałąź otwarć.',
-    route: '/tools/duo-practice',
+    route: duoRoute,
     enabled: true,
   },
   {
@@ -76,14 +78,6 @@ export const tools: ToolDescriptor[] = [
     description: 'Zagrajcie we troje prawdziwymi kartami. Czwartego zastępuje bot: licytuje waszym systemem, wistuje i wykłada się jako dziadek.',
     route: trioRoute,
     enabled: true,
-  },
-  {
-    id: 'play-vs-ai',
-    navLabel: 'Gra z AI',
-    icon: PlayIcon,
-    description: 'Rozegraj licytację i rozgrywkę przeciwko silnikowi. W przygotowaniu.',
-    route: '/tools/play',
-    enabled: false,
   },
   {
     id: 'deal-analyzer',

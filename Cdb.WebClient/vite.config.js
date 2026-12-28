@@ -12,6 +12,22 @@ const baseFolder =
         ? `${env.APPDATA}/ASP.NET/https`
         : `${env.HOME}/.aspnet/https`;
 
+// Where the application lives on the site, the same as AppRoot in Program.cs.
+const base = '/app/';
+
+// "/" and "/login" stand outside of it, but it is the same client that draws them. Vite would also refuse "/app" without its slash.
+const pagesOutsideBase = {
+    name: 'pages-outside-base',
+    configureServer(server) {
+        server.middlewares.use((request, _response, next) => {
+            if (/^\/(login|app)?\/?(\?|$)/.test(request.url)) {
+                request.url = base;
+            }
+            next();
+        });
+    }
+};
+
 const certificateName = "cdb.client";
 const certFilePath = path.join(baseFolder, `${certificateName}.pem`);
 const keyFilePath = path.join(baseFolder, `${certificateName}.key`);
@@ -43,12 +59,12 @@ function createDevServerConfig() {
     return {
         port: parseInt(env.DEV_SERVER_PORT || '62850'),
         proxy: {
-            '/api': {
+            [`${base}api`]: {
                 target,
                 secure: false
             },
             // The SignalR hub negotiates over HTTP and then upgrades, so the proxy entry has to allow the upgrade as well.
-            '/hubs': {
+            [`${base}hubs`]: {
                 target,
                 secure: false,
                 ws: true
@@ -63,7 +79,8 @@ function createDevServerConfig() {
 
 // https://vitejs.dev/config/
 export default defineConfig(({ command }) => ({
-    plugins: [plugin()],
+    base,
+    plugins: [plugin(), pagesOutsideBase],
     resolve: {
         alias: {
             '@': fileURLToPath(new URL('./src', import.meta.url))

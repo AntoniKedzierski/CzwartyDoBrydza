@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useBlocker, useNavigate } from 'react-router-dom';
 import { getBiddingSystem, listBiddingSystems } from '@/api/biddingSystems';
 import type { BiddingSystem, BiddingSystemSummary, DuoSettings, PracticeHint } from '@/api/models';
+import { appRoot } from '@/appRoot';
 import { ToolBar } from '@/components/ToolBar';
 import { Waiting } from '@/components/Waiting';
 import { Auction, BidCard, ComboBox, ConfirmDialog, Hand } from '@/ui';
@@ -81,7 +82,7 @@ export function DuoPracticePage() {
     // Once the page really is going, the session is ended outright rather than being left to the grace period: a reload is a
     // deliberate departure, and the partner should not sit waiting for somebody who chose to leave. A beacon is used because
     // it is the only request a browser reliably delivers while tearing a page down.
-    const leaveForGood = () => { navigator.sendBeacon('/api/duo/leave'); };
+    const leaveForGood = () => { navigator.sendBeacon(`${appRoot}/api/duo/leave`); };
 
     window.addEventListener('beforeunload', warn);
     window.addEventListener('pagehide', leaveForGood);
@@ -209,7 +210,7 @@ export function DuoPracticePage() {
                 <span>Następne</span>
               </button>
             )}
-            <button type="button" onClick={() => leave(() => void navigate('/'))} disabled={busy}>
+            <button type="button" onClick={() => leave(() => void navigate(appRoot))} disabled={busy}>
               <CloseIcon />
               <span>Zakończ</span>
             </button>

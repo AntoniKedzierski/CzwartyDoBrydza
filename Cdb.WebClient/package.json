@@ -10,6 +10,7 @@
     "prebuild": "npm run generate:api",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
+    "logo": "node scripts/logo.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

@@ -1,0 +1,7 @@
+# Zdjecia, talie, srodowisko i wyniki zostaja na dysku; do repozytorium trafia tylko kod i gotowy model.
+photos/
+decks/
+samples/
+runs/
+.venv/
+__pycache__/

@@ -29,6 +29,10 @@ abstract final class AppColors {
   static const noTrump = Color(0xFFF07AF0);
 }
 
+/// Krój całej aplikacji. Jego cyfry mają różne szerokości, a kolumny liczą na równe, więc cechy idą zawsze razem z nazwą.
+const appFont = 'Plus Jakarta Sans';
+const appFontFeatures = [FontFeature.tabularFigures()];
+
 /// Skala pisma. Na telefonie o stopień wyżej niż w przeglądarce: tekst ciągły ma 16 px, żeby dało się go czytać z ręki.
 abstract final class AppText {
   static const xs = 13.0;
@@ -100,13 +104,18 @@ ThemeData buildTheme() {
     outlineVariant: AppColors.borderSubtle,
   );
 
-  final base = ThemeData(useMaterial3: true, colorScheme: scheme, fontFamily: 'Lato', brightness: Brightness.dark);
+  final base = ThemeData(useMaterial3: true, colorScheme: scheme, fontFamily: appFont, brightness: Brightness.dark);
 
   return base.copyWith(
     scaffoldBackgroundColor: AppColors.surfaceBase,
     canvasColor: AppColors.surfaceBase,
     dividerColor: AppColors.borderSubtle,
-    textTheme: base.textTheme.apply(bodyColor: AppColors.textPrimary, displayColor: AppColors.textPrimary, fontFamily: 'Lato'),
+    textTheme: base.textTheme.apply(
+      bodyColor: AppColors.textPrimary,
+      displayColor: AppColors.textPrimary,
+      fontFamily: appFont,
+      fontFeatures: appFontFeatures,
+    ),
     textSelectionTheme: const TextSelectionThemeData(
       cursorColor: AppColors.accent,
       selectionColor: AppColors.accentGlow,
@@ -133,12 +142,12 @@ ThemeData buildTheme() {
     ),
     snackBarTheme: const SnackBarThemeData(
       backgroundColor: AppColors.surfaceOverlay,
-      contentTextStyle: TextStyle(color: AppColors.textPrimary, fontSize: AppText.sm, fontFamily: 'Lato'),
+      contentTextStyle: TextStyle(color: AppColors.textPrimary, fontSize: AppText.sm, height: 1.2, fontFamily: appFont, fontFeatures: appFontFeatures),
       behavior: SnackBarBehavior.floating,
     ),
     tooltipTheme: const TooltipThemeData(
       decoration: BoxDecoration(color: AppColors.surfaceOverlay, borderRadius: BorderRadius.all(Radius.circular(Radii.sm))),
-      textStyle: TextStyle(color: AppColors.textPrimary, fontSize: AppText.xs, fontFamily: 'Lato'),
+      textStyle: TextStyle(color: AppColors.textPrimary, fontSize: AppText.xs, height: 1.2, fontFamily: appFont, fontFeatures: appFontFeatures),
     ),
     progressIndicatorTheme: const ProgressIndicatorThemeData(color: AppColors.accent),
     scrollbarTheme: ScrollbarThemeData(thumbColor: WidgetStateProperty.all(AppColors.borderStrong)),

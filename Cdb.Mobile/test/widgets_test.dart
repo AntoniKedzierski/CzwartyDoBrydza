@@ -191,24 +191,24 @@ http.Response _json(Object body, [int status = 200]) =>
 final _server = MockClient((request) async {
   final path = request.url.path;
   final method = request.method;
-  if (path == '/api/auth/me') {
+  if (path == '/app/api/auth/me') {
     return http.Response('', 401);
   }
-  if (path == '/api/auth/csrf') {
+  if (path == '/app/api/auth/csrf') {
     return _json({'token': 't'});
   }
-  if (path == '/api/bidding-systems' && method == 'GET') {
+  if (path == '/app/api/bidding-systems' && method == 'GET') {
     return _json([_summary]);
   }
-  if (path == '/api/bidding-systems/seeds') {
+  if (path == '/app/api/bidding-systems/seeds') {
     return _json([
       {..._summary, 'id': 'seed', 'name': 'WJ Jassem', 'isSeed': true, 'forkedFromId': null, 'forkedFromName': null, 'seedUpdateAvailable': false},
     ]);
   }
-  if (path == '/api/bidding-systems/s1') {
+  if (path == '/app/api/bidding-systems/s1') {
     return _json(_system);
   }
-  if (path == '/api/bidding-systems/validate') {
+  if (path == '/app/api/bidding-systems/validate') {
     return _json([
       {
         'severity': 'Warning',
@@ -219,7 +219,7 @@ final _server = MockClient((request) async {
       },
     ]);
   }
-  if (path == '/api/deals' && method == 'GET') {
+  if (path == '/app/api/deals' && method == 'GET') {
     return _json({
       'deals': [_savedSummary()],
       'total': 120,
@@ -227,7 +227,7 @@ final _server = MockClient((request) async {
       'pageSize': 50,
     });
   }
-  if (path == '/api/deals/shared') {
+  if (path == '/app/api/deals/shared') {
     return _json({
       'deals': [
         {'shareId': 'sh1', 'deal': _savedSummary(), 'sharedBy': 'Ania', 'sharedUtc': '2026-12-03T10:00:00Z'},
@@ -237,18 +237,18 @@ final _server = MockClient((request) async {
       'pageSize': 50,
     });
   }
-  if (path == '/api/deals/tags') {
+  if (path == '/app/api/deals/tags') {
     return _json([
       {'tag': 'wtrącenie', 'count': 3},
     ]);
   }
-  if (path == '/api/deals/d1') {
+  if (path == '/app/api/deals/d1') {
     return _json({'summary': _savedSummary(), 'deal': _deal()});
   }
-  if (path == '/api/friends') {
+  if (path == '/app/api/friends') {
     return _json({'friends': [], 'incoming': [], 'outgoing': []});
   }
-  if (path == '/api/simulation/bidding') {
+  if (path == '/app/api/simulation/bidding') {
     return _json({
       'systemName': 'WJ Jassem',
       'dealCount': 1,
@@ -256,13 +256,13 @@ final _server = MockClient((request) async {
       'deals': [_deal()],
     });
   }
-  if (path == '/api/practice/deal') {
+  if (path == '/app/api/practice/deal') {
     return _json(_practice());
   }
-  if (path == '/api/practice/bid') {
+  if (path == '/app/api/practice/bid') {
     return _json(_practice(finished: true));
   }
-  if (path == '/api/analysis/dds') {
+  if (path == '/app/api/analysis/dds') {
     return _json({
       'dealer': 'North',
       'vulnerability': 'None',
@@ -295,9 +295,9 @@ final _server = MockClient((request) async {
 });
 
 Future<void> _loadFonts() async {
-  final loader = FontLoader('Lato');
-  for (final name in ['Regular', 'Bold', 'Light', 'Black']) {
-    final bytes = File('assets/fonts/Lato-$name.ttf').readAsBytesSync();
+  final loader = FontLoader(appFont);
+  for (final name in ['Regular', 'Bold', 'Light', 'ExtraBold']) {
+    final bytes = File('assets/fonts/PlusJakartaSans-$name.ttf').readAsBytesSync();
     loader.addFont(Future.value(ByteData.view(bytes.buffer)));
   }
   await loader.load();
@@ -348,7 +348,7 @@ void main() {
   testWidgets('logowanie', (tester) async {
     await _pumpPage(tester, const LoginPage());
     expect(find.text('Zaloguj się'), findsWidgets);
-    expect(find.text('Serwer'), findsOneWidget);
+    expect(find.text('Serwer'), findsNothing);
     await tester.tap(find.text('Zarejestruj się'));
     await _settle(tester);
     expect(find.text('Nazwa wyświetlana (opcjonalnie)'), findsOneWidget);
