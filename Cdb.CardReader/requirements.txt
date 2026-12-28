@@ -1,0 +1,7 @@
+numpy==2.5.5
+opencv-python-headless==5.1.0.95
+pillow==13.0.0
+resvg-py==0.6.0
+onnx==1.24.0
+onnxruntime==1.32.0
+onnxscript==0.7.2
