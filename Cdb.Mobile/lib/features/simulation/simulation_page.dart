@@ -287,9 +287,9 @@ class _SimulationPageState extends State<SimulationPage> {
           ),
           Expanded(
             child: result == null
-                ? const Center(
+                ? Center(
                     child: Padding(
-                      padding: EdgeInsets.all(Space.s5),
+                      padding: const EdgeInsets.all(Space.s5),
                       child: Text(
                         'Wybierz system w konfiguracji, wygeneruj rozdania i uruchom symulację, aby zobaczyć ręce, punkty i przebieg licytacji.',
                         textAlign: TextAlign.center,

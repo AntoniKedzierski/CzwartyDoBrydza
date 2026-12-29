@@ -28,7 +28,7 @@ class BiddingBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget cell({required Widget label, required String name, required bool available, required BoxBid bid}) =>
-        _BoxCell(label: label, name: name, available: !disabled && available, onTap: () => onBid(bid));
+        BoxCell(label: label, name: name, available: !disabled && available, onTap: () => onBid(bid));
 
     final rows = <List<Widget>>[
       [
@@ -84,29 +84,28 @@ class BiddingBox extends StatelessWidget {
   }
 }
 
-/// Rysowana kontrolka bez etykiety słownej (DESIGN.md, rozdz. 2): komórka bidding boxa.
-class _BoxCell extends StatelessWidget {
-  const _BoxCell({required this.label, required this.name, required this.available, required this.onTap});
+/// Rysowana kontrolka bez etykiety słownej (DESIGN.md, rozdz. 2): komórka bidding boxa i karta do zaznaczenia.
+class BoxCell extends StatelessWidget {
+  const BoxCell({super.key, required this.label, required this.name, required this.available, required this.onTap, this.selected = false});
 
   final Widget label;
   final String name;
   final bool available;
+  final bool selected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
     enabled: available,
+    selected: selected,
     label: name,
     excludeSemantics: true,
     child: Opacity(
       opacity: available ? 1 : 0.3,
       child: Material(
-        color: AppColors.surfaceOverlay,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Radii.sm),
-          side: const BorderSide(color: AppColors.borderSubtle),
-        ),
+        color: selected ? AppColors.accentSoft : AppColors.surfaceOverlay,
+        shape: squircle(Radii.sm, side: BorderSide(color: selected ? AppColors.accent : AppColors.borderSubtle)),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: available ? onTap : null,
@@ -115,7 +114,7 @@ class _BoxCell extends StatelessWidget {
             height: 44,
             child: Center(
               child: DefaultTextStyle.merge(
-                style: const TextStyle(fontSize: AppText.lg, color: AppColors.textPrimary),
+                style: TextStyle(fontSize: AppText.lg, color: AppColors.textPrimary),
                 child: label,
               ),
             ),
@@ -145,7 +144,7 @@ class BidWarnings extends StatelessWidget {
         children: [
           Text(
             label,
-            style: const TextStyle(fontSize: AppText.xs, color: AppColors.textMuted),
+            style: TextStyle(fontSize: AppText.xs, color: AppColors.textMuted),
           ),
           Text.rich(
             TextSpan(
@@ -249,7 +248,7 @@ class LiveTable extends StatelessWidget {
                       ),
                       Text(
                         meta,
-                        style: const TextStyle(fontSize: AppText.xs, color: AppColors.textMuted),
+                        style: TextStyle(fontSize: AppText.xs, color: AppColors.textMuted),
                       ),
                     ],
                   ),
@@ -320,7 +319,7 @@ class HintButton extends StatelessWidget {
           child: InkWell(
             customBorder: const CircleBorder(),
             onTap: onPressed,
-            child: const SizedBox(
+            child: SizedBox(
               width: 44,
               height: 44,
               child: Center(
@@ -347,7 +346,7 @@ class HintText extends StatelessWidget {
     final bid = hint.bid;
     return Container(
       padding: const EdgeInsets.all(Space.s3),
-      decoration: BoxDecoration(color: AppColors.accentSoft, borderRadius: BorderRadius.circular(Radii.md)),
+      decoration: squircleBox(color: AppColors.accentSoft, radius: Radii.md),
       child: bid == null
           ? const Text('Silnik nie znajduje tu dla ciebie odzywki w systemie.', style: TextStyle(fontSize: AppText.sm))
           : Text.rich(
@@ -392,3 +391,27 @@ class SetupCard extends StatelessWidget {
 }
 
 const meaningLabels = {'immediate': 'Od razu w licytacji', 'summary': 'Dopiero w podsumowaniu'};
+
+/// Że stół czeka na kogoś innego - kręcące się kółko i słowa, żeby czytało się jak coś w toku.
+class Waiting extends StatelessWidget {
+  const Waiting(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: true,
+    child: Row(
+      children: [
+        const Spinner(size: 14),
+        const SizedBox(width: Space.s2),
+        Expanded(
+          child: Text(
+            '$text…',
+            style: TextStyle(fontSize: AppText.sm, color: AppColors.textMuted),
+          ),
+        ),
+      ],
+    ),
+  );
+}

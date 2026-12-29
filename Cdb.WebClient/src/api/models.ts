@@ -78,6 +78,7 @@ export type TrioResult = Schemas['TrioResult'];
 export type TrioRound = Schemas['TrioRound'];
 export type TrioDeal = Schemas['TrioDeal'];
 export type TrioState = Schemas['TrioState'];
+export type SystemDetails = Schemas['SystemDetails'];
 export type SystemRule = Schemas['SystemRule'];
 export type RuleBid = Schemas['RuleBid'];
 export type RuleBidKind = Schemas['RuleBidKind'];

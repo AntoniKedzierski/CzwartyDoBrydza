@@ -52,6 +52,7 @@ export function normalizeSystem(system: BiddingSystem): EditableSystem {
     systemName: system.systemName ?? 'NewSystem',
     roots: (system.roots ?? []).map((root) => ({ ...root, bids: groupInterjected((root.bids ?? []).map(normalizeNode)) })),
     generator: system.generator ?? null,
+    details: system.details ?? null,
   };
 }
 

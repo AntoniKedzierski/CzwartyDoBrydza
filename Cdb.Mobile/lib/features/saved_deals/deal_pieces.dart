@@ -317,7 +317,7 @@ class DealRow extends StatelessWidget {
           Pill(
             child: played
                 ? BidText(color: deal.color, value: deal.level, fontSize: AppText.sm, textColor: AppColors.accent, bold: true)
-                : Text(deal.contract, style: const TextStyle(color: AppColors.textMuted)),
+                : Text(deal.contract, style: TextStyle(color: AppColors.textMuted)),
           ),
           const SizedBox(width: Space.s3),
           Expanded(
@@ -331,7 +331,7 @@ class DealRow extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   '${formatDateTime(deal.savedUtc)} · rozdaje ${deal.dealer} · po partii ${vulnerabilityLabel(deal.vulnerability)}${extra ?? ''}',
-                  style: const TextStyle(fontSize: AppText.xs, color: AppColors.textMuted),
+                  style: TextStyle(fontSize: AppText.xs, color: AppColors.textMuted),
                 ),
                 if (deal.tags.isNotEmpty) ...[
                   const SizedBox(height: Space.s2),
@@ -342,10 +342,10 @@ class DealRow extends StatelessWidget {
                       for (final tag in deal.tags)
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                          decoration: BoxDecoration(color: AppColors.surfaceHover, borderRadius: BorderRadius.circular(999)),
+                          decoration: squircleBox(color: AppColors.surfaceHover, radius: 999),
                           child: Text(
                             tag,
-                            style: const TextStyle(fontSize: AppText.xs, color: AppColors.textMuted),
+                            style: TextStyle(fontSize: AppText.xs, color: AppColors.textMuted),
                           ),
                         ),
                     ],

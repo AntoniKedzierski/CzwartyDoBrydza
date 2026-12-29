@@ -19,6 +19,7 @@ export type { MenuAction } from './Menu';
 export { Panel, PanelNote, PanelSection, PanelSeparator } from './Panel';
 export type { PanelAlign } from './Panel';
 export { Popup } from './Popup';
+export { TextArea } from './TextArea';
 export { TextBox } from './TextBox';
 
 export { Auction } from './bridge/Auction';

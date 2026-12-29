@@ -221,7 +221,7 @@ class _PracticePageState extends State<PracticePage> {
                   onPressed: _busy ? null : () => _deal(_dealNumber),
                 ),
                 ToolCommand(label: 'Ustawienia', icon: AppIcon.settings, onPressed: () => setState(() => _playing = false)),
-                ToolCommand(label: 'Zakończ', icon: AppIcon.close, onPressed: goHome),
+                const ToolCommand(label: 'Zakończ', icon: AppIcon.close, onPressed: goHome),
               ],
             )
           else if (_error != null)
@@ -243,7 +243,7 @@ class _PracticePageState extends State<PracticePage> {
                                 const SizedBox(height: Space.s3),
                                 Text(
                                   _searching ? 'Szukam rozdania, w którym padnie to, co ćwiczysz…' : 'Rozdaję…',
-                                  style: const TextStyle(color: AppColors.textMuted),
+                                  style: TextStyle(color: AppColors.textMuted),
                                 ),
                               ],
                             ),
@@ -254,7 +254,7 @@ class _PracticePageState extends State<PracticePage> {
                             Text(
                               _error ?? 'Nie udało się rozdać.',
                               textAlign: TextAlign.center,
-                              style: const TextStyle(color: AppColors.textMuted),
+                              style: TextStyle(color: AppColors.textMuted),
                             ),
                             const SizedBox(height: Space.s3),
                             AppButton(label: 'Ustawienia', icon: AppIcon.settings, onPressed: () => setState(() => _playing = false)),

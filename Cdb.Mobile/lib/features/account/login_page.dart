@@ -91,7 +91,7 @@ class _LoginPageState extends State<LoginPage> {
                                 ),
                                 Text(
                                   login ? 'Zaloguj się, aby przeglądać swoje systemy.' : 'Załóż konto, aby tworzyć własne systemy.',
-                                  style: const TextStyle(fontSize: AppText.sm, color: AppColors.textMuted),
+                                  style: TextStyle(fontSize: AppText.sm, color: AppColors.textMuted),
                                 ),
                               ],
                             ),
@@ -146,7 +146,7 @@ class _LoginPageState extends State<LoginPage> {
                         children: [
                           Text(
                             login ? 'Nie masz konta?' : 'Masz już konto?',
-                            style: const TextStyle(fontSize: AppText.sm, color: AppColors.textMuted),
+                            style: TextStyle(fontSize: AppText.sm, color: AppColors.textMuted),
                           ),
                           TextButton(
                             style: TextButton.styleFrom(minimumSize: const Size(44, 44), foregroundColor: AppColors.accent),

@@ -24,6 +24,40 @@ List<InlineSpan> bidSpans({String? type, String? color, int? value, String? labe
   ];
 }
 
+/// Gotowa etykieta z serwera (`4♥ N`) z naszymi znakami zamiast tych z czcionki systemu.
+List<InlineSpan> labelSpans(String label, double fontSize) {
+  final spans = <InlineSpan>[];
+  label.splitMapJoin(
+    _suitCharacter,
+    onMatch: (match) {
+      spans.add(suitSpan(_suitsByCharacter[match[0]]!, fontSize));
+      return '';
+    },
+    onNonMatch: (text) {
+      if (text.isNotEmpty) {
+        spans.add(TextSpan(text: text));
+      }
+      return '';
+    },
+  );
+  return spans;
+}
+
+const _suitsByCharacter = {'♣': 'Clubs', '♦': 'Diamonds', '♥': 'Hearts', '♠': 'Spades'};
+final _suitCharacter = RegExp('[♣♦♥♠]');
+
+/// Tekst wpisany przez człowieka, w którym mogą stać znaki kolorów.
+class SuitedText extends StatelessWidget {
+  const SuitedText(this.text, {super.key, required this.style});
+
+  final String text;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) =>
+      _suitCharacter.hasMatch(text) ? Text.rich(TextSpan(style: style, children: labelSpans(text, style.fontSize!))) : Text(text, style: style);
+}
+
 /// Odzywka jako samodzielny kawałek tekstu.
 class BidText extends StatelessWidget {
   const BidText({super.key, this.type, this.color, this.value, this.label, this.fontSize, this.textColor, this.bold = false});
@@ -103,7 +137,7 @@ class Pill extends StatelessWidget {
     final background = failed ? AppColors.dangerSoft : (passed ? AppColors.surfaceHover : AppColors.accentSoft);
     return Material(
       color: background,
-      shape: const StadiumBorder(),
+      shape: squircle(Radii.md),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -154,18 +188,18 @@ class HandView extends StatelessWidget {
           children: [
             Text(
               positionLabels[hand.position] ?? hand.position,
-              style: const TextStyle(fontSize: AppText.sm, fontWeight: FontWeight.w900, color: AppColors.accent),
+              style: TextStyle(fontSize: AppText.sm, fontWeight: FontWeight.w900, color: AppColors.accent),
             ),
             Tooltip(
               message: 'Punkty honorowe / punkty w grze bezatutowej',
               child: Text(
                 '${hand.points} PC · ${hand.pointsNt} NT',
-                style: const TextStyle(fontSize: AppText.xs, color: AppColors.textMuted),
+                style: TextStyle(fontSize: AppText.xs, color: AppColors.textMuted),
               ),
             ),
             Text(
               '${hand.spades}-${hand.hearts}-${hand.diamonds}-${hand.clubs}',
-              style: const TextStyle(fontSize: AppText.xs, color: AppColors.textMuted),
+              style: TextStyle(fontSize: AppText.xs, color: AppColors.textMuted),
             ),
           ],
         ),
@@ -246,7 +280,7 @@ class AuctionTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (bidding.isEmpty && awaiting == null) {
-      return const Text(
+      return Text(
         'Brak licytacji.',
         style: TextStyle(fontSize: AppText.sm, color: AppColors.textMuted),
       );
@@ -263,7 +297,7 @@ class AuctionTable extends StatelessWidget {
       columnWidths: const {0: FlexColumnWidth(), 1: FlexColumnWidth(), 2: FlexColumnWidth(), 3: FlexColumnWidth()},
       children: [
         TableRow(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             border: Border(bottom: BorderSide(color: AppColors.borderSubtle)),
           ),
           children: [
@@ -273,7 +307,7 @@ class AuctionTable extends StatelessWidget {
                 child: Text(
                   position,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: AppText.xs, color: AppColors.textMuted, fontWeight: FontWeight.w700),
+                  style: TextStyle(fontSize: AppText.xs, color: AppColors.textMuted, fontWeight: FontWeight.w700),
                 ),
               ),
           ],
@@ -306,9 +340,9 @@ class _AuctionCell extends StatelessWidget {
         height: 40,
         margin: const EdgeInsets.all(2),
         decoration: awaited
-            ? BoxDecoration(
-                border: Border.all(color: AppColors.accent, width: 1.5),
-                borderRadius: BorderRadius.circular(Radii.sm),
+            ? squircleBox(
+                side: BorderSide(color: AppColors.accent, width: 1.5),
+                radius: Radii.sm,
                 color: AppColors.accentSoft,
               )
             : null,
@@ -325,7 +359,7 @@ class _AuctionCell extends StatelessWidget {
         child: Material(
           color: Colors.transparent,
           child: InkWell(
-            borderRadius: BorderRadius.circular(Radii.sm),
+            customBorder: squircle(Radii.sm),
             onTap: !explain
                 ? null
                 : () => showBubble(
@@ -336,7 +370,7 @@ class _AuctionCell extends StatelessWidget {
                       children: [
                         Text(
                           '${call.bidder}${flagOffSystem ? ' · ${call.isFromSystem ? 'z systemu' : 'spoza systemu'}' : ''}',
-                          style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.textMuted),
+                          style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.textMuted),
                         ),
                         const SizedBox(height: Space.s1),
                         Text(call.explanation ?? 'Brak wyjaśnienia.'),
@@ -436,7 +470,7 @@ class DealCard extends StatelessWidget {
                   ),
                   Text(
                     meta,
-                    style: const TextStyle(fontSize: AppText.xs, color: AppColors.textMuted),
+                    style: TextStyle(fontSize: AppText.xs, color: AppColors.textMuted),
                   ),
                 ],
               ),

@@ -68,7 +68,7 @@ class DealFootnote extends StatelessWidget {
               ? const SizedBox.shrink()
               : Text(
                   summary,
-                  style: const TextStyle(fontSize: AppText.xs, color: AppColors.textMuted),
+                  style: TextStyle(fontSize: AppText.xs, color: AppColors.textMuted),
                 ),
         ),
         const SizedBox(width: Space.s2),
@@ -261,7 +261,7 @@ class _DealAnalysisState extends State<DealAnalysis> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (_busy) const Spinner(size: 14) else const AppIconView(AppIcon.search, size: 16, color: AppColors.accent),
+          if (_busy) const Spinner(size: 14) else AppIconView(AppIcon.search, size: 16, color: AppColors.accent),
           const SizedBox(width: Space.s2),
           Text(_busy ? 'Analizuję…' : (ready ? 'Analiza' : 'Analizuj…')),
         ],
@@ -328,7 +328,7 @@ class AnalysisPanel extends StatelessWidget {
                     child: Text(_pairName(asStr(difference['pair'])), style: const TextStyle(fontWeight: FontWeight.w700)),
                   ),
                   Expanded(
-                    child: Text(_explain(difference, analysis.played), style: const TextStyle(color: AppColors.textMuted)),
+                    child: Text(_explain(difference, analysis.played), style: TextStyle(color: AppColors.textMuted)),
                   ),
                   score(asInt(difference['points']) ?? 0),
                 ]),
@@ -348,10 +348,7 @@ class AnalysisPanel extends StatelessWidget {
                   const SizedBox(width: Space.s2),
                   // Przy obronie kontrakt jest przeciwników, więc miejsce czytałoby się jako tej pary i wprowadzało w błąd.
                   Expanded(
-                    child: Text(
-                      contract['isDefence'] == true ? 'obrona' : (asStr(contract['declarer']) ?? ''),
-                      style: const TextStyle(color: AppColors.textMuted),
-                    ),
+                    child: Text(contract['isDefence'] == true ? 'obrona' : (asStr(contract['declarer']) ?? ''), style: TextStyle(color: AppColors.textMuted)),
                   ),
                   Text(
                     _signed(asInt(contract['score']) ?? 0),
@@ -376,7 +373,7 @@ class _Fact extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     children: [
       Expanded(
-        child: Text(label, style: const TextStyle(color: AppColors.textMuted)),
+        child: Text(label, style: TextStyle(color: AppColors.textMuted)),
       ),
       Text(value, style: const TextStyle(fontWeight: FontWeight.w700)),
     ],
@@ -429,7 +426,7 @@ class _TrickTableState extends State<TrickTable> {
             Expanded(
               child: Text(
                 _view.heading.toUpperCase(),
-                style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.textMuted, letterSpacing: 0.6),
+                style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.textMuted, letterSpacing: 0.6),
               ),
             ),
             AppButton(
@@ -454,7 +451,7 @@ class _TrickTableState extends State<TrickTable> {
             ),
             for (final position in playerPositions)
               TableRow(
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   border: Border(top: BorderSide(color: AppColors.borderSubtle)),
                 ),
                 children: [
@@ -462,7 +459,7 @@ class _TrickTableState extends State<TrickTable> {
                     height: 36,
                     child: Align(
                       alignment: Alignment.centerLeft,
-                      child: Text(position, style: const TextStyle(color: AppColors.textMuted)),
+                      child: Text(position, style: TextStyle(color: AppColors.textMuted)),
                     ),
                   ),
                   for (final denomination in _denominations)

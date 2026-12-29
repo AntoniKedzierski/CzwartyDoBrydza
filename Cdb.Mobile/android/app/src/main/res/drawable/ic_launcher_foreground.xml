@@ -22,10 +22,10 @@
                     android:startX="34.2"
                     android:startY="43.6"
                     android:type="linear">
-                    <item android:color="#FF6B6B" android:offset="0.00" />
-                    <item android:color="#E0609F" android:offset="0.33" />
-                    <item android:color="#8F6BF0" android:offset="0.67" />
-                    <item android:color="#5B8DEF" android:offset="1.00" />
+                    <item android:color="#EFEAD8" android:offset="0.00" />
+                    <item android:color="#D0C9C0" android:offset="0.33" />
+                    <item android:color="#6D8B74" android:offset="0.67" />
+                    <item android:color="#5F7161" android:offset="1.00" />
                 </gradient>
             </aapt:attr>
         </path>

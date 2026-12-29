@@ -254,21 +254,21 @@ class _TreeRow extends StatelessWidget {
     final Widget label = switch (row.kind) {
       _RowKind.root => Text(
         row.label ?? '',
-        style: const TextStyle(fontSize: AppText.base, fontWeight: FontWeight.w700, color: AppColors.accent),
+        style: TextStyle(fontSize: AppText.base, fontWeight: FontWeight.w700, color: AppColors.accent),
       ),
       _RowKind.folder => Row(
         children: [
-          const Text(
+          Text(
             'Wtrącenia',
             style: TextStyle(fontSize: AppText.sm, fontStyle: FontStyle.italic, color: AppColors.textMuted),
           ),
           const SizedBox(width: Space.s2),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-            decoration: BoxDecoration(color: AppColors.surfaceHover, borderRadius: BorderRadius.circular(999)),
+            decoration: squircleBox(color: AppColors.surfaceHover, radius: 999),
             child: Text(
               '${row.count}',
-              style: const TextStyle(fontSize: AppText.xs, color: AppColors.textMuted),
+              style: TextStyle(fontSize: AppText.xs, color: AppColors.textMuted),
             ),
           ),
         ],
@@ -309,7 +309,7 @@ class _TreeRow extends StatelessWidget {
                           child: Container(
                             width: 5,
                             height: 5,
-                            decoration: const BoxDecoration(color: AppColors.borderStrong, shape: BoxShape.circle),
+                            decoration: BoxDecoration(color: AppColors.borderStrong, shape: BoxShape.circle),
                           ),
                         ),
                 ),
@@ -318,7 +318,7 @@ class _TreeRow extends StatelessWidget {
                   IconButton(
                     tooltip: 'Edytuj odzywkę',
                     onPressed: onEdit,
-                    icon: const AppIconView(AppIcon.pencil, size: 18, color: AppColors.accent),
+                    icon: AppIconView(AppIcon.pencil, size: 18, color: AppColors.accent),
                   )
                 else
                   const SizedBox(width: Space.s2),
@@ -360,7 +360,7 @@ class BidLabel extends StatelessWidget {
         Expanded(
           child: Text.rich(
             TextSpan(
-              style: const TextStyle(fontSize: size, color: AppColors.textPrimary),
+              style: TextStyle(fontSize: size, color: AppColors.textPrimary),
               children: [
                 TextSpan(
                   style: const TextStyle(fontWeight: FontWeight.w700),
@@ -382,7 +382,7 @@ class BidLabel extends StatelessWidget {
                 if (convention != null && convention.isNotEmpty)
                   TextSpan(
                     text: '  ⟨ $convention ⟩',
-                    style: const TextStyle(color: AppColors.pearlAqua),
+                    style: TextStyle(color: AppColors.accentBright),
                   ),
               ],
             ),

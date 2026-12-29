@@ -30,7 +30,11 @@ double? asDouble(dynamic value) {
 
 String? asStr(dynamic value) => value?.toString();
 
+List<int> asInts(dynamic value) => value is List ? value.map((item) => asInt(item) ?? 0).toList() : const [];
+
 List<Json> asList(dynamic value) => value is List ? value.whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList() : const [];
+
+List<String> asStrings(dynamic value) => value is List ? value.map((item) => item.toString()).toList() : const [];
 
 const playerPositions = ['North', 'East', 'South', 'West'];
 const cardColors = ['Clubs', 'Diamonds', 'Hearts', 'Spades'];
@@ -88,6 +92,56 @@ class BiddingSystemSummary {
   String? get forkedFromId => asStr(json['forkedFromId']);
   String? get forkedFromName => asStr(json['forkedFromName']);
   bool get seedUpdateAvailable => json['seedUpdateAvailable'] == true;
+}
+
+/// Co system gra, w skrócie na kartę: otwarcia, po których się go poznaje, i sekcje z całą resztą.
+class SystemDigest {
+  SystemDigest(this.json);
+
+  final Json json;
+
+  String get systemId => json['systemId'] as String;
+  String get name => asStr(json['name']) ?? '';
+  String get summary => asStr(json['summary']) ?? '';
+  late final List<DigestCard> openings = asList(json['openings']).map(DigestCard.new).toList();
+  late final List<DigestSection> sections = asList(json['sections']).map(DigestSection.new).toList();
+}
+
+class DigestSection {
+  DigestSection(this.json);
+
+  final Json json;
+
+  String get title => asStr(json['title']) ?? '';
+  late final List<DigestCard> cards = asList(json['cards']).map(DigestCard.new).toList();
+
+  /// Konwencje, przy których wystarcza sama nazwa.
+  late final List<String> tags = asStrings(json['tags']);
+}
+
+/// Odzywki, które znaczą to samo, albo ustalenie nazwane słowami - wtedy bez odzywek.
+class DigestCard {
+  DigestCard(this.json);
+
+  final Json json;
+
+  late final List<DigestCall> calls = asList(json['calls']).map(DigestCall.new).toList();
+
+  /// Konwencja albo nazwa ustalenia.
+  String? get title => asStr(json['title']);
+
+  /// Kilka znaczeń to kilka możliwości: wystarcza jedna z nich.
+  late final List<String> meanings = asStrings(json['meanings']);
+}
+
+class DigestCall {
+  DigestCall(this.json);
+
+  final Json json;
+
+  String get type => asStr(json['type']) ?? 'Submit';
+  String get color => asStr(json['color']) ?? 'NoColor';
+  int? get value => asInt(json['value']);
 }
 
 class SimulationCard {
@@ -387,6 +441,138 @@ class DuoEnded {
 
   String get reason => asStr(json['reason']) ?? 'Finished';
   String get message => asStr(json['message']) ?? '';
+}
+
+class TrioInvitation {
+  TrioInvitation(this.json);
+
+  final Json json;
+
+  String get id => json['id'] as String;
+  String get sessionId => json['sessionId'] as String;
+  String get fromName => asStr(json['fromName']) ?? '';
+  String get toUserId => json['toUserId'] as String;
+  String get toName => asStr(json['toName']) ?? '';
+  int get rounds => asInt(json['rounds']) ?? 0;
+}
+
+/// Jeden z siedzących przy stole we troje. Bot jest zawsze ostatni i nie ma konta; wszędzie indziej gracz jest numerem na tej liście.
+class TrioPlayer {
+  TrioPlayer(this.json);
+
+  final Json json;
+
+  String get name => asStr(json['name']) ?? '';
+  bool get isHost => json['isHost'] == true;
+  bool get connected => json['connected'] == true;
+
+  /// Gotowy do gry w poczekalni, a potem: ma już wpisane karty.
+  bool get ready => json['ready'] == true;
+  String? get systemId => asStr(json['systemId']);
+  String? get systemName => asStr(json['systemName']);
+  int get points => asInt(json['points']) ?? 0;
+}
+
+/// Kto gdzie siedzi podczas rozgrywki. `players` to numery graczy na N, E, S i W.
+class TrioPlay {
+  TrioPlay(this.json);
+
+  final Json json;
+
+  SimulationContract get contract => SimulationContract(Map<String, dynamic>.from(json['contract'] as Map));
+  String get declarer => json['declarer'] as String;
+  String get dummy => json['dummy'] as String;
+  String get leader => json['leader'] as String;
+
+  /// Karta, którą wistuje bot. Musi ją zagrać ten, kto zajmuje jego miejsce.
+  SimulationCard? get lead => json['lead'] is Map ? SimulationCard.fromJson(Map<String, dynamic>.from(json['lead'] as Map)) : null;
+
+  /// Kto zamienia się miejscami z botem; brak, gdy bot już jest dziadkiem.
+  int? get moved => asInt(json['moved']);
+  String? get movedTo => asStr(json['movedTo']);
+  List<int> get players => asInts(json['players']);
+
+  int playerAt(String position) => players[playerPositions.indexOf(position)];
+}
+
+/// Wynik rozdania; zapisy są liczone z punktu widzenia NS.
+class TrioResult {
+  TrioResult(this.json);
+
+  final Json json;
+
+  SimulationDealResult get deal => SimulationDealResult(Map<String, dynamic>.from(json['deal'] as Map));
+  int? get tricks => asInt(json['tricks']);
+  int? get solvedTricks => asInt(json['solvedTricks']);
+  int get score => asInt(json['score']) ?? 0;
+  int get solvedScore => asInt(json['solvedScore']) ?? 0;
+  int get parScore => asInt(json['parScore']) ?? 0;
+  List<String> get parContracts => asStrings(json['parContracts']);
+
+  /// IMP-y każdego z graczy: za kontrakt i za rozgrywkę.
+  List<({int auction, int play})> get points => [
+    for (final points in asList(json['points'])) (auction: asInt(points['auction']) ?? 0, play: asInt(points['play']) ?? 0),
+  ];
+}
+
+class TrioRound {
+  TrioRound(this.json);
+
+  final Json json;
+
+  int get number => asInt(json['number']) ?? 0;
+  SimulationContract get contract => SimulationContract(Map<String, dynamic>.from(json['contract'] as Map));
+  List<int> get points => asInts(json['points']);
+}
+
+class TrioDeal {
+  TrioDeal(this.json);
+
+  final Json json;
+
+  int get number => asInt(json['number']) ?? 0;
+  String get dealer => json['dealer'] as String;
+  String get vulnerability => asStr(json['vulnerability']) ?? 'None';
+
+  /// Kto licytuje z N, E, S i W.
+  List<int> get players => asInts(json['players']);
+  SimulationHand? get hand => json['hand'] is Map ? SimulationHand(Map<String, dynamic>.from(json['hand'] as Map)) : null;
+
+  /// Dlaczego trzeba jeszcze raz spojrzeć na karty.
+  String? get problem => asStr(json['problem']);
+  List<SimulationBid> get bidding => asList(json['bidding']).map(SimulationBid.new).toList();
+  String? get waiting => asStr(json['waiting']);
+  PracticeLegalBids? get legal => json['legal'] is Map ? PracticeLegalBids(Map<String, dynamic>.from(json['legal'] as Map)) : null;
+  String? get error => asStr(json['error']);
+  TrioPlay? get play => json['play'] is Map ? TrioPlay(Map<String, dynamic>.from(json['play'] as Map)) : null;
+  TrioResult? get result => json['result'] is Map ? TrioResult(Map<String, dynamic>.from(json['result'] as Map)) : null;
+}
+
+/// Cały stół do gry we troje, taki, jakim wolno go widzieć temu graczowi.
+class TrioState {
+  TrioState(this.json);
+
+  final Json json;
+
+  String get sessionId => json['sessionId'] as String;
+
+  /// Rośnie z każdym wysłanym stanem, więc spóźniony po drodze da się odrzucić.
+  int get version => asInt(json['version']) ?? 0;
+
+  /// Lobby, Cards, Auction, Play albo Result.
+  String get phase => json['phase'] as String;
+  int get rounds => asInt(json['rounds']) ?? 0;
+  int get you => asInt(json['you']) ?? 0;
+  late final List<TrioPlayer> players = asList(json['players']).map(TrioPlayer.new).toList();
+  late final List<TrioInvitation> invited = asList(json['invited']).map(TrioInvitation.new).toList();
+  late final TrioDeal? deal = json['deal'] is Map ? TrioDeal(Map<String, dynamic>.from(json['deal'] as Map)) : null;
+  late final List<TrioRound> history = asList(json['history']).map(TrioRound.new).toList();
+
+  TrioPlayer get me => players[you];
+  bool get inLobby => phase == 'Lobby';
+
+  /// Nie ma już czego grać.
+  bool get isOver => phase == 'Result' && deal != null && deal!.number >= rounds;
 }
 
 class ValidationIssue {

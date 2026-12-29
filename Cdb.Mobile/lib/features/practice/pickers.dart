@@ -62,7 +62,7 @@ class SystemPicker extends StatelessWidget {
               : Row(
                   children: [
                     Expanded(child: Text(system.name)),
-                    Text(note!(system), style: const TextStyle(color: AppColors.textMuted)),
+                    Text(note!(system), style: TextStyle(color: AppColors.textMuted)),
                   ],
                 ),
           valueWidget: Text(system.name, maxLines: 1, overflow: TextOverflow.ellipsis),

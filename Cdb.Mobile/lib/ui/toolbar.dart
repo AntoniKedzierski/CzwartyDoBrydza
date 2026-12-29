@@ -64,7 +64,7 @@ class ToolBar extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Container(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             color: AppColors.surfaceRaised,
             border: Border(bottom: BorderSide(color: AppColors.borderSubtle)),
           ),
@@ -143,7 +143,7 @@ class ToolBar extends StatelessWidget {
                     child: Text(
                       status!,
                       maxLines: 1,
-                      style: const TextStyle(fontSize: AppText.xs, color: AppColors.textMuted, letterSpacing: 0),
+                      style: TextStyle(fontSize: AppText.xs, color: AppColors.textMuted, letterSpacing: 0),
                     ),
                   ),
               ],

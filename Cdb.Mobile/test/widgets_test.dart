@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:cdb_client/core/api.dart';
 import 'package:cdb_client/core/api_client.dart';
+import 'package:cdb_client/core/models.dart';
 import 'package:cdb_client/core/session.dart';
 import 'package:cdb_client/features/account/login_page.dart';
 import 'package:cdb_client/features/analyzer/analyzer_page.dart';
@@ -15,8 +17,11 @@ import 'package:cdb_client/features/saved_deals/saved_deals_page.dart';
 import 'package:cdb_client/features/saved_deals/shared_deals_page.dart';
 import 'package:cdb_client/features/simulation/logic.dart';
 import 'package:cdb_client/features/simulation/simulation_page.dart';
+import 'package:cdb_client/features/trio/trio_page.dart';
 import 'package:cdb_client/shell/navigation.dart';
+import 'package:cdb_client/ui/palette.dart';
 import 'package:cdb_client/ui/theme.dart';
+import 'package:cdb_client/ui/tiles.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -185,6 +190,129 @@ Map<String, dynamic> _practice({bool finished = false}) => {
   'error': null,
 };
 
+Map<String, dynamic> _call(String color, int value) => {'type': 'Submit', 'color': color, 'value': value};
+
+final _digest = {
+  'systemId': 's1',
+  'name': 'WJ Jassem',
+  'summary': 'Trefl wieloznaczny, starsze od pięciu kart',
+  'openings': [
+    {
+      'calls': [_call('Clubs', 1)],
+      'meanings': ['12-14 PC, zrównoważona', '18+ PC'],
+    },
+    {
+      'calls': [_call('Diamonds', 1)],
+      'meanings': ['12-17 PC, 4+ kart'],
+    },
+    {
+      'calls': [_call('Hearts', 1)],
+      'meanings': ['12-17 PC, 5+ kart'],
+    },
+  ],
+  'sections': [
+    {
+      'title': 'Otwarcia na wysokości trzech',
+      'cards': [
+        {
+          'calls': [_call('Clubs', 3), _call('Hearts', 3)],
+          'title': 'Blok',
+          'meanings': ['0-11 PC, 7+ kart w kolorze'],
+        },
+        {
+          'calls': [
+            {'type': 'Pass', 'color': 'NoColor'},
+          ],
+          'title': 'Lambda',
+          'meanings': ['0-7 PC albo 13+ PC, i jeszcze tyle słów, żeby na pewno zajęły więcej niż jedną linijkę karty'],
+        },
+      ],
+      'tags': [],
+    },
+    {
+      'title': 'Konwencje',
+      'cards': [],
+      'tags': ['Stayman', 'Transfer'],
+    },
+  ],
+};
+
+Map<String, dynamic> _friend(String name, String presence) => {'friendshipId': 'f-$name', 'userId': 'u-$name', 'username': name, 'presence': presence};
+
+/// Stół we troje w danej fazie, widziany przez gospodarza. Tak jak serwer pomija to, czego nie ma.
+Map<String, dynamic> _trio(String phase, {bool ready = false, int number = 1}) {
+  final deal = _deal();
+  final contract = deal['contract'];
+  return {
+    'sessionId': 't1',
+    'version': 1,
+    'phase': phase,
+    'rounds': 3,
+    'you': 0,
+    'players': [
+      {
+        'userId': 'u0',
+        'name': 'Antoni z długim nazwiskiem',
+        'isHost': true,
+        'connected': true,
+        'ready': ready,
+        'systemId': 's1',
+        'systemName': 'WJ Jassem',
+        'points': 5,
+      },
+      {'userId': 'u1', 'name': 'Ania', 'isHost': false, 'connected': true, 'ready': false, 'points': -5},
+      {'userId': 'u2', 'name': 'Marek', 'isHost': false, 'connected': false, 'ready': false, 'points': 0},
+      if (phase != 'Lobby') {'name': 'Bot', 'isHost': false, 'connected': true, 'ready': true, 'points': 0},
+    ].take(phase == 'Lobby' ? 2 : 4).toList(),
+    'invited': [
+      if (phase == 'Lobby') {'id': 'i1', 'sessionId': 't1', 'fromUserId': 'u0', 'fromName': 'Antoni', 'toUserId': 'u2', 'toName': 'Marek', 'rounds': 3},
+    ],
+    if (phase != 'Lobby')
+      'deal': {
+        'number': number,
+        'dealer': 'North',
+        'vulnerability': 'None',
+        'players': [0, 1, 2, 3],
+        if (phase != 'Cards' || ready) 'hand': (deal['hands'] as List).first,
+        'bidding': phase == 'Cards' ? <Object>[] : (deal['bidding'] as List).take(phase == 'Auction' ? 4 : 8).toList(),
+        if (phase == 'Auction') ...{'waiting': 'North', 'legal': _practice()['legal']},
+        if (phase == 'Play' || phase == 'Result')
+          'play': {
+            'contract': contract,
+            'declarer': 'North',
+            'dummy': 'South',
+            'leader': 'East',
+            'lead': {'value': 'Ace', 'color': 'Spades', 'label': 'A♠'},
+            'moved': 2,
+            'movedTo': 'West',
+            'players': [0, 1, 3, 2],
+          },
+        if (phase == 'Result')
+          'result': {
+            'deal': deal,
+            'tricks': 9,
+            'solvedTricks': 10,
+            'score': -50,
+            'solvedScore': 420,
+            'parScore': 420,
+            'parContracts': ['4♥ N'],
+            'points': [
+              for (var player = 0; player < 4; player++) {'auction': 0, 'play': player.isEven ? -10 : 10},
+            ],
+          },
+      },
+    'history': [
+      if (phase != 'Lobby')
+        {
+          'number': 1,
+          'contract': contract,
+          'tricks': 9,
+          'points': [5, -5, 0, 0],
+        },
+    ],
+  };
+}
+
 http.Response _json(Object body, [int status = 200]) =>
     http.Response.bytes(utf8.encode(jsonEncode(body)), status, headers: {'content-type': 'application/json; charset=utf-8'});
 
@@ -204,6 +332,9 @@ final _server = MockClient((request) async {
     return _json([
       {..._summary, 'id': 'seed', 'name': 'WJ Jassem', 'isSeed': true, 'forkedFromId': null, 'forkedFromName': null, 'seedUpdateAvailable': false},
     ]);
+  }
+  if (path == '/app/api/bidding-systems/s1/digest') {
+    return _json(_digest);
   }
   if (path == '/app/api/bidding-systems/s1') {
     return _json(_system);
@@ -246,7 +377,11 @@ final _server = MockClient((request) async {
     return _json({'summary': _savedSummary(), 'deal': _deal()});
   }
   if (path == '/app/api/friends') {
-    return _json({'friends': [], 'incoming': [], 'outgoing': []});
+    return _json({
+      'friends': [_friend('Ania', 'Online'), _friend('Bartek', 'Offline')],
+      'incoming': [_friend('Celina', 'Offline')],
+      'outgoing': [_friend('Darek', 'Offline')],
+    });
   }
   if (path == '/app/api/simulation/bidding') {
     return _json({
@@ -319,9 +454,18 @@ Future<void> _pumpPage(WidgetTester tester, Widget page) async {
         ChangeNotifierProvider<AuthController>.value(value: auth),
         ChangeNotifierProvider<RealtimeController>(create: (_) => RealtimeController(api, auth)),
       ],
-      child: MaterialApp(theme: buildTheme(), navigatorKey: navigatorKey, home: page),
+      child: PaletteScope(
+        builder: (_) => MaterialApp(theme: buildTheme(), navigatorKey: navigatorKey, home: page),
+      ),
     ),
   );
+  await _settle(tester);
+}
+
+/// Bez huba w teście listę znajomych trzeba pobrać samemu.
+Future<void> _loadFriends(WidgetTester tester) async {
+  final realtime = tester.element(find.byType(HomePage)).read<RealtimeController>();
+  await tester.runAsync(realtime.refreshFriends);
   await _settle(tester);
 }
 
@@ -354,15 +498,148 @@ void main() {
     expect(find.text('Nazwa wyświetlana (opcjonalnie)'), findsOneWidget);
   });
 
-  testWidgets('start i szuflada', (tester) async {
+  testWidgets('shell: pasek i palec przełączają pięć widoków', (tester) async {
     await _pumpPage(tester, const HomePage());
-    expect(find.text('Symulacja'), findsOneWidget);
-    await tester.tap(find.byTooltip('Menu'));
+    await _loadFriends(tester);
+    expect(find.text('Graj'), findsOneWidget);
+    expect(find.text('Zaproś'), findsOneWidget);
+    expect(find.text('Dodaj'), findsNothing);
+
+    for (final (tab, content) in [('Analiza', 'Zdjęcie stołu'), ('Social', 'Zaproszenia'), ('Systemy', '5 odzywek'), ('Trening', 'Pełna gra')]) {
+      await tester.tap(find.text(tab));
+      await _settle(tester);
+      expect(find.text(content), findsOneWidget);
+      expect(find.text('Dodaj'), tab == 'Social' ? findsOneWidget : findsNothing);
+      expect(find.bySemanticsLabel('Ustawienia'), findsOneWidget);
+    }
+
+    await tester.fling(find.text('Pełna gra'), const Offset(300, 0), 1000);
     await _settle(tester);
-    expect(find.text('Zarządzaj systemami'), findsOneWidget);
-    await tester.tap(find.text('Znajomi'));
+    expect(find.text('Graj'), findsOneWidget);
+  });
+
+  testWidgets('shell: lista systemów kończy się przyciskiem, a otwarty widok przykrywa shell', (tester) async {
+    await _pumpPage(tester, const HomePage());
+    await tester.tap(find.text('Systemy'));
     await _settle(tester);
-    expect(find.text('Nikogo tu jeszcze nie ma. Zaproś kogoś po nazwie użytkownika.'), findsOneWidget);
+    await _reveal(tester, find.text('Nowy'), find.byType(Scrollable).last);
+    expect(tester.getBottomLeft(find.text('Nowy')).dy, lessThan(tester.getTopLeft(find.text('Trening')).dy));
+
+    unawaited(goTo(const ManageSystemsPage(), ManageSystemsPage.routeName));
+    await _settle(tester);
+    expect(find.text('Trening'), findsNothing);
+    await tester.tap(find.byTooltip('Wstecz'));
+    await _settle(tester);
+    expect(find.text('Trening'), findsOneWidget);
+  });
+
+  testWidgets('shell mieści się na małym telefonie z powiększonym tekstem', (tester) async {
+    await _pumpPage(tester, const HomePage());
+    tester.view.physicalSize = const Size(320, 568);
+    tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    await _settle(tester);
+    for (final tab in ['Analiza', 'Systemy', 'Trening', 'Social', 'Granie']) {
+      await tester.tap(find.text(tab));
+      await _settle(tester);
+    }
+  });
+
+  testWidgets('paleta zmienia się na żywo, a widok zostaje ten sam', (tester) async {
+    addTearDown(() => activePalette.value = palettes.first);
+    await _pumpPage(tester, const HomePage());
+    await tester.tap(find.text('Trening'));
+    await _settle(tester);
+    await tester.tap(find.byTooltip('Ustawienia'));
+    await _settle(tester);
+    for (final palette in palettes.reversed) {
+      await tester.tap(find.text(palette.name));
+      await _settle(tester);
+      expect(activePalette.value, palette);
+      expect(Theme.of(tester.element(find.text('Pełna gra'))).scaffoldBackgroundColor, palette.base);
+      expect(tester.widget<Text>(find.text('Pełna gra')).style?.color, TileTone.primary.foreground);
+      expect(find.text('PALETA'), findsOneWidget);
+    }
+  });
+
+  testWidgets('karta systemu: warianty pod sobą, konwencja przy odzywce, karty upakowane w rzędy', (tester) async {
+    await _pumpPage(tester, const HomePage());
+    Rect card(String text) => tester.getRect(
+      find.ancestor(
+        of: find.byWidgetPredicate((widget) => widget is Text && (widget.data == text || widget.data == FactCard.unbroken(text))),
+        matching: find.byType(FactCard),
+      ),
+    );
+
+    expect(find.text('WJ Jassem'), findsOneWidget);
+    expect(card('18+ PC'), card('12-14 PC, zrównoważona'));
+    // Trzy obok siebie się nie mieszczą. Rząd dostaje ta wyższa, a dwie równe stoją razem.
+    expect(card('12-17 PC, 4+ kart').top, greaterThan(card('18+ PC').bottom));
+    expect(card('12-17 PC, 4+ kart').top, card('12-17 PC, 5+ kart').top);
+    expect(card('12-17 PC, 4+ kart').left, card('18+ PC').left);
+    expect(card('12-17 PC, 5+ kart').right, card('18+ PC').right);
+    expect(find.textContaining('Blok', findRichText: true), findsOneWidget);
+    expect(find.text('Stayman'), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('Zmień system'));
+    await _settle(tester);
+    expect(find.text(_summary['name'] as String), findsOneWidget);
+  });
+
+  testWidgets('social: zaproszenia, znajomi i co można z nimi zrobić', (tester) async {
+    await _pumpPage(tester, const HomePage());
+    await _loadFriends(tester);
+    await tester.tap(find.text('Social'));
+    await _settle(tester);
+    expect(find.text('zaprasza cię'), findsOneWidget);
+    await tester.tap(find.text('Ania'));
+    await _settle(tester);
+    expect(find.text('Zaproś do gry'), findsOneWidget);
+    await tester.tap(find.text('Ćwiczcie razem licytację'));
+    await _settle(tester);
+    expect(find.text('Ćwiczenie we dwoje'), findsOneWidget);
+  });
+
+  testWidgets('gra we troje: każdy etap', (tester) async {
+    await _pumpPage(tester, const TrioPage());
+    expect(find.text('Załóż stół'), findsOneWidget);
+    final realtime = tester.element(find.byType(TrioPage)).read<RealtimeController>();
+    Future<void> show(Map<String, dynamic> state) async {
+      realtime.trio = TrioState(state);
+      realtime.clearTrioEnded();
+      await _settle(tester);
+    }
+
+    Future<void> expectBelow(Finder finder) async {
+      await _reveal(tester, finder, find.byType(Scrollable).last);
+      expect(finder, findsWidgets);
+    }
+
+    await show(_trio('Lobby'));
+    expect(find.text('zaproszenie wysłane'), findsOneWidget);
+
+    await show(_trio('Cards'));
+    for (final value in ['A', 'K', 'Q']) {
+      await _reveal(tester, find.bySemanticsLabel('$value pik'), find.byType(Scrollable).last);
+      await tester.tap(find.bySemanticsLabel('$value pik'));
+    }
+    await _settle(tester);
+    expect(find.textContaining('3 z 13'), findsOneWidget);
+    await show(_trio('Cards', ready: true));
+    expect(find.textContaining('Karty wpisują jeszcze: Ania, Marek'), findsOneWidget);
+
+    await show(_trio('Auction'));
+    await expectBelow(find.text('Twoja odzywka'));
+    await show(_trio('Play'));
+    expect(find.textContaining('zamienia się miejscami z botem', findRichText: true), findsOneWidget);
+    await expectBelow(find.text('Zapisz wynik'));
+    await show(_trio('Result'));
+    expect(find.text('Wynik rozdania 1'), findsOneWidget);
+    expect(find.text('50 dla EW · lewy: 9'), findsOneWidget);
+    await expectBelow(find.text('Punkty w grze (IMP)'));
+    await show(_trio('Result', number: 3));
+    expect(find.text('Punkty w grze (IMP)'), findsOneWidget);
+    expect(find.bySemanticsLabel('Następne rozdanie'), findsNothing);
   });
 
   testWidgets('symulacja: konfiguracja, przebieg, filtry, analiza DDS, zapis', (tester) async {

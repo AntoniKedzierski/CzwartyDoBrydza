@@ -109,7 +109,7 @@ class _AccountPageState extends State<AccountPage> {
                   const SizedBox(height: Space.s3),
                   Text(
                     _notice!,
-                    style: const TextStyle(color: AppColors.accent, fontSize: AppText.sm),
+                    style: TextStyle(color: AppColors.accent, fontSize: AppText.sm),
                   ),
                 ],
                 if (_error != null) ...[const SizedBox(height: Space.s3), PanelNote(_error!, error: true)],
@@ -174,7 +174,7 @@ class _AccountPageState extends State<AccountPage> {
                   const SizedBox(height: Space.s2),
                   Text(
                     context.read<Api>().client.server,
-                    style: const TextStyle(fontSize: AppText.sm, color: AppColors.textMuted),
+                    style: TextStyle(fontSize: AppText.sm, color: AppColors.textMuted),
                   ),
                 ],
               ],
@@ -200,7 +200,7 @@ class _Fact extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(fontSize: AppText.xs, color: AppColors.textMuted),
+          style: TextStyle(fontSize: AppText.xs, color: AppColors.textMuted),
         ),
         Text(value, style: const TextStyle(fontSize: AppText.base)),
       ],

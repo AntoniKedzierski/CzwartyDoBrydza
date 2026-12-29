@@ -300,6 +300,7 @@ public class BiddingSystemStore : IBiddingSystemStore {
 
         system.SystemName = record.Name;
         record.GeneratorJson = BiddingSystemMapper.SerializeGenerator(system.Generator);
+        record.DetailsJson = BiddingSystemMapper.SerializeDetails(system.Details);
 
         if (replaceExisting) {
             await ClearTreeAsync(record.Id, cancellationToken);

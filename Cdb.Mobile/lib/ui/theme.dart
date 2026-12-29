@@ -1,21 +1,68 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
-/// Paleta przeniesiona 1:1 z `theme.css` klienta webowego.
-abstract final class AppColors {
-  static const surfaceBase = Color(0xFF131313);
-  static const surfaceRaised = Color(0xFF1E1E1E);
-  static const surfaceOverlay = Color(0xFF242424);
-  static const surfaceHover = Color(0xFF2B2B2B);
-  static const borderSubtle = Color(0xFF2E2E2E);
-  static const borderStrong = Color(0xFF3D3D3D);
-  static const textPrimary = Color(0xFFE6EFEE);
-  static const textMuted = Color(0xFF9AA3A2);
+import 'palette.dart';
+import 'squircle.dart';
 
-  static const accent = Color(0xFF4FBAB4);
-  static const accentSoft = Color(0x244FBAB4);
-  static const accentGlow = Color(0x4D4FBAB4);
-  static const pearlAqua = Color(0xFF9BD2CF);
-  static const onAccent = Color(0xFF0E1C1B);
+export 'squircle.dart';
+
+/// Role kolorów, czytane z palety, która jest akurat aktywna (`activePalette`). Dlatego to nie są stałe: `const` zamroziłby
+/// paletę z chwili kompilacji.
+abstract final class AppColors {
+  static AppPalette get _palette => activePalette.value;
+
+  /// Powierzchnie i ramki to tło z rosnącą domieszką koloru palety.
+  static Color _surface(double tint) => Color.lerp(_palette.base, _palette.tint, tint)!;
+
+  static Color get surfaceBase => _palette.base;
+  static Color get surfaceRaised => _surface(0.13);
+  static Color get surfaceOverlay => _surface(0.235);
+  static Color get surfaceHover => _surface(0.36);
+  static Color get borderSubtle => _surface(0.38);
+  static Color get borderStrong => _surface(0.66);
+
+  static Color get textPrimary => _palette.text;
+  static Color get textSoft => _palette.textSoft;
+  static Color get textMuted => Color.lerp(_palette.base, _palette.textSoft, 0.8)!;
+  static Color get highlight => _palette.highlight;
+
+  /// Najmocniejsza rzecz na ekranie, zarezerwowana dla jednej głównej akcji widoku.
+  static Color get primary => _palette.primary;
+  static Color get primaryEnd => _palette.primaryEnd;
+  static Color get onPrimary => _palette.base;
+
+  /// Kolory kart, kafli i poświaty w tle.
+  static Color get strong => _palette.strong;
+  static Color get soft => _palette.soft;
+
+  /// Stan: zaznaczenie, bieżące miejsce, fokus.
+  static Color get accent => _palette.accent;
+  static Color get accentSoft => accent.withValues(alpha: 0.17);
+  static Color get accentGlow => accent.withValues(alpha: 0.34);
+  static Color get accentBright => Color.lerp(accent, Colors.white, 0.35)!;
+  static Color get onAccent => _palette.base;
+
+  /// Kolor ściemniony do tła. Jasny gaśnie słabiej, żeby został sobą.
+  static Color deepen(Color color) => Color.lerp(color, _palette.base, color.computeLuminance() > 0.25 ? 0.25 : 0.6)!;
+
+  /// Kolor ściemniony tylko o tyle, żeby dało się na nim czytać jasny tekst. Ciemnego nie rusza.
+  static Color behindText(Color color) {
+    var result = color;
+    for (var step = 1; step <= 20 && contrast(textPrimary, result) < 3; step++) {
+      result = Color.lerp(color, _palette.base, step / 20)!;
+    }
+    return result;
+  }
+
+  /// Czytelny napis na danym kolorze: ciemny albo jasny, zależnie od tego, który bardziej się odcina.
+  static Color on(Color color) => contrast(_palette.text, color) >= contrast(_palette.base, color) ? _palette.text : _palette.base;
+
+  /// Kontrast według WCAG: od 1 do 21.
+  static double contrast(Color a, Color b) {
+    final (first, second) = (a.computeLuminance(), b.computeLuminance());
+    return (math.max(first, second) + 0.05) / (math.min(first, second) + 0.05);
+  }
 
   static const amberFlame = Color(0xFFFFB515);
   static const danger = Color(0xFFFF5757);
@@ -35,6 +82,8 @@ const appFontFeatures = [FontFeature.tabularFigures()];
 
 /// Skala pisma. Na telefonie o stopień wyżej niż w przeglądarce: tekst ciągły ma 16 px, żeby dało się go czytać z ręki.
 abstract final class AppText {
+  /// Wyłącznie podpisy zakładek w shellu - jak w pasku iOS.
+  static const xxs = 11.0;
   static const xs = 13.0;
   static const sm = 14.0;
   static const base = 16.0;
@@ -54,9 +103,11 @@ abstract final class Space {
 }
 
 abstract final class Radii {
-  static const sm = 6.0;
-  static const md = 10.0;
-  static const lg = 16.0;
+  static const xs = 6.0;
+  static const sm = 12.0;
+  static const md = 16.0;
+  static const lg = 22.0;
+  static const xl = 30.0;
 }
 
 abstract final class Motion {
@@ -64,14 +115,17 @@ abstract final class Motion {
   static const normal = Duration(milliseconds: 200);
   static const slow = Duration(milliseconds: 320);
   static const easeOut = Cubic(0.22, 1, 0.36, 1);
+
+  /// Powrót po dotknięciu: lekko przestrzelony, jak sprężyna.
+  static const spring = Cubic(0.34, 1.7, 0.5, 1);
 }
 
 /// Trzy rozmiary przycisku i żadnego czwartego (DESIGN.md, rozdz. 2), dostrojone do palca: każdy cel ma co najmniej 40 px.
 enum ButtonSize {
-  /// Nagłówek aplikacji i szuflada.
-  large(48, AppText.base, 20),
+  /// Główne akcje ekranu startowego.
+  large(56, AppText.lg, 22),
 
-  /// Paski narzędzi, strony, karty.
+  /// Nagłówek shella, paski narzędzi, strony, karty.
   normal(44, AppText.sm, 18),
 
   /// Wszystko w arkuszach, oknach i wiersze paginacji.
@@ -84,19 +138,21 @@ enum ButtonSize {
   final double iconSize;
 
   double get padding => switch (this) {
-    ButtonSize.large => 16,
+    ButtonSize.large => 20,
     ButtonSize.normal => 14,
     ButtonSize.small => 12,
   };
 
   double get gap => 8;
+
+  double get radius => this == ButtonSize.large ? Radii.lg : Radii.sm;
 }
 
 ThemeData buildTheme() {
-  const scheme = ColorScheme.dark(
+  final scheme = ColorScheme.dark(
     primary: AppColors.accent,
     onPrimary: AppColors.onAccent,
-    secondary: AppColors.pearlAqua,
+    secondary: AppColors.accentBright,
     surface: AppColors.surfaceRaised,
     onSurface: AppColors.textPrimary,
     error: AppColors.danger,
@@ -110,46 +166,36 @@ ThemeData buildTheme() {
     scaffoldBackgroundColor: AppColors.surfaceBase,
     canvasColor: AppColors.surfaceBase,
     dividerColor: AppColors.borderSubtle,
-    textTheme: base.textTheme.apply(
-      bodyColor: AppColors.textPrimary,
-      displayColor: AppColors.textPrimary,
-      fontFamily: appFont,
-      fontFeatures: appFontFeatures,
-    ),
-    textSelectionTheme: const TextSelectionThemeData(
-      cursorColor: AppColors.accent,
-      selectionColor: AppColors.accentGlow,
-      selectionHandleColor: AppColors.accent,
-    ),
-    appBarTheme: const AppBarTheme(
+    textTheme: base.textTheme.apply(bodyColor: AppColors.textPrimary, displayColor: AppColors.textPrimary, fontFamily: appFont, fontFeatures: appFontFeatures),
+    textSelectionTheme: TextSelectionThemeData(cursorColor: AppColors.accent, selectionColor: AppColors.accentGlow, selectionHandleColor: AppColors.accent),
+    appBarTheme: AppBarTheme(
       backgroundColor: AppColors.surfaceRaised,
       foregroundColor: AppColors.textPrimary,
       elevation: 0,
       scrolledUnderElevation: 0,
       titleSpacing: 0,
     ),
-    drawerTheme: const DrawerThemeData(backgroundColor: AppColors.surfaceRaised),
-    bottomSheetTheme: const BottomSheetThemeData(
+    textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(shape: squircle(Radii.sm))),
+    iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(shape: squircle(Radii.sm))),
+    bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: AppColors.surfaceOverlay,
       modalBackgroundColor: AppColors.surfaceOverlay,
       showDragHandle: true,
       dragHandleColor: AppColors.borderStrong,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.lg))),
+      shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.xl))),
     ),
-    dialogTheme: const DialogThemeData(
-      backgroundColor: AppColors.surfaceOverlay,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(Radii.lg))),
-    ),
-    snackBarTheme: const SnackBarThemeData(
+    dialogTheme: DialogThemeData(backgroundColor: AppColors.surfaceOverlay, shape: squircle(Radii.xl)),
+    snackBarTheme: SnackBarThemeData(
+      shape: squircle(Radii.md),
       backgroundColor: AppColors.surfaceOverlay,
       contentTextStyle: TextStyle(color: AppColors.textPrimary, fontSize: AppText.sm, height: 1.2, fontFamily: appFont, fontFeatures: appFontFeatures),
       behavior: SnackBarBehavior.floating,
     ),
-    tooltipTheme: const TooltipThemeData(
-      decoration: BoxDecoration(color: AppColors.surfaceOverlay, borderRadius: BorderRadius.all(Radius.circular(Radii.sm))),
+    tooltipTheme: TooltipThemeData(
+      decoration: squircleBox(color: AppColors.surfaceOverlay, radius: Radii.sm),
       textStyle: TextStyle(color: AppColors.textPrimary, fontSize: AppText.xs, height: 1.2, fontFamily: appFont, fontFeatures: appFontFeatures),
     ),
-    progressIndicatorTheme: const ProgressIndicatorThemeData(color: AppColors.accent),
+    progressIndicatorTheme: ProgressIndicatorThemeData(color: AppColors.accent),
     scrollbarTheme: ScrollbarThemeData(thumbColor: WidgetStateProperty.all(AppColors.borderStrong)),
   );
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -10,10 +12,14 @@ import 'features/home/home_page.dart';
 import 'shell/app_shell.dart';
 import 'shell/navigation.dart';
 import 'ui/controls.dart';
+import 'ui/palette.dart';
 import 'ui/theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Aplikacja rysuje pod paskami systemu - shell sam odsuwa od nich to, co klikalne.
+  unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
+  await restorePalette();
   final client = await ApiClient.create();
   runApp(CdbApp(api: Api(client)));
 }
@@ -36,16 +42,19 @@ class CdbApp extends StatelessWidget {
         ),
       ],
       child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle.light.copyWith(statusBarColor: AppColors.surfaceRaised, systemNavigationBarColor: AppColors.surfaceBase),
-        child: MaterialApp(
-          title: 'Czwarty do brydża',
-          debugShowCheckedModeBanner: false,
-          theme: buildTheme(),
-          darkTheme: buildTheme(),
-          themeMode: ThemeMode.dark,
-          navigatorKey: navigatorKey,
-          builder: (context, child) => RealtimeLayer(child: child ?? const SizedBox.shrink()),
-          home: const AuthGate(),
+        value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent, systemNavigationBarColor: Colors.transparent),
+        child: PaletteScope(
+          builder: (_) => MaterialApp(
+            title: 'Czwarty do brydża',
+            debugShowCheckedModeBanner: false,
+            theme: buildTheme(),
+            darkTheme: buildTheme(),
+            themeMode: ThemeMode.dark,
+            navigatorKey: navigatorKey,
+            navigatorObservers: [pageObserver],
+            builder: (context, child) => RealtimeLayer(child: child ?? const SizedBox.shrink()),
+            home: const AuthGate(),
+          ),
         ),
       ),
     );
@@ -81,13 +90,13 @@ class _AuthGateState extends State<AuthGate> {
     }
 
     if (auth.loading) {
-      return const Scaffold(
+      return Scaffold(
         body: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Spinner(size: 28),
-              SizedBox(height: Space.s4),
+              const Spinner(size: 28),
+              const SizedBox(height: Space.s4),
               Text('Sprawdzam sesję…', style: TextStyle(color: AppColors.textMuted)),
             ],
           ),
@@ -95,6 +104,6 @@ class _AuthGateState extends State<AuthGate> {
       );
     }
 
-    return auth.user == null ? const LoginPage() : const HomePage();
+    return auth.user == null ? const LoginPage() : HomePage(key: ValueKey(userId));
   }
 }

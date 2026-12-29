@@ -23,6 +23,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="..\Cdb.Engine\tests\systems\Naturalny.json.gz" LogicalName="%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\Cdb.Engine\tests\systems\WJ Jassem.json.gz" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>

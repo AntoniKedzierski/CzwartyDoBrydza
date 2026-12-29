@@ -6,6 +6,8 @@ import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart' show parseHttpDate;
 import 'package:shared_preferences/shared_preferences.dart';
 
+const _production = 'https://www.czwartydobrydza.pl/app';
+
 /// Gdzie na serwerze stoi aplikacja: wydana łączy się z produkcją, a uruchomiona z edytora - z serwerem wstającym obok, na tym samym
 /// komputerze. Inny adres, np. dla telefonu na kablu, podaje się przy uruchomieniu: `--dart-define=CDB_SERVER=…`.
 String _findServer() {
@@ -17,7 +19,7 @@ String _findServer() {
     return '${Uri.base.origin}/app';
   }
   if (kReleaseMode) {
-    return 'https://www.czwartydobrydza.pl/app';
+    return _production;
   }
 
   // Pod 10.0.2.2 emulator Androida widzi komputer, na którym działa; `localhost` to dla niego on sam.
@@ -68,8 +70,12 @@ class ApiClient {
 
   final String server = _findServer();
 
+  bool get isProduction => server == _production;
+
   /// Osobno dla każdego serwera: ciasteczka jednego nic nie znaczą dla drugiego.
   late final _cookiesKey = 'cdb.cookies.$server';
+
+  late final _userKey = 'cdb.user.$server';
 
   final Map<String, String> _cookies = {};
   String? _csrfToken;
@@ -241,6 +247,24 @@ class ApiClient {
       _cookies.addAll(Map<String, String>.from(jsonDecode(stored) as Map));
     } catch (_) {
       // Uszkodzony zapis znaczy tylko tyle, że trzeba się zalogować.
+    }
+  }
+
+  /// Kto był zalogowany ostatnio, żeby start aplikacji nie zależał od tego, czy serwer akurat odpowiada.
+  Map<String, dynamic>? get rememberedUser {
+    final stored = _prefs.getString(_userKey);
+    try {
+      return stored == null ? null : Map<String, dynamic>.from(jsonDecode(stored) as Map);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> rememberUser(Map<String, dynamic>? user) async {
+    if (user == null) {
+      await _prefs.remove(_userKey);
+    } else {
+      await _prefs.setString(_userKey, jsonEncode(user));
     }
   }
 

@@ -1,9 +1,12 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'glass.dart';
 import 'icons.dart';
+import 'motion.dart';
 import 'theme.dart';
 
 /// Kontrolki wspólne dla całej aplikacji - odpowiednik `src/ui` klienta webowego. Czego używa się drugi raz, to jest kontrolka:
@@ -24,7 +27,14 @@ class InPanel extends InheritedWidget {
 
 ButtonSize _sizeFor(BuildContext context, ButtonSize? requested) => requested ?? (InPanel.of(context) ? ButtonSize.small : ButtonSize.normal);
 
-enum ButtonVariant { standard, primary, danger }
+enum ButtonVariant {
+  standard,
+  primary,
+  danger,
+
+  /// Przycisk pływający nad treścią - shell i ekran startowy.
+  glass,
+}
 
 /// Przycisk: rozmiar, styl, ikonka, ewentualnie sama ikonka. Każdy przycisk z tekstem ma ikonkę (DESIGN.md, rozdz. 3).
 class AppButton extends StatelessWidget {
@@ -39,6 +49,8 @@ class AppButton extends StatelessWidget {
     this.badges = const [],
     this.selected = false,
     this.shrinkLabel = false,
+    this.shine = false,
+    this.minWidth = 0,
   });
 
   final String label;
@@ -54,6 +66,10 @@ class AppButton extends StatelessWidget {
 
   /// Etykieta może się skurczyć z wielokropkiem - dla komendy, która nie oddaje słowa, kiedy na pasku brakuje miejsca.
   final bool shrinkLabel;
+
+  /// Przycisk świeci, a co kilka sekund przebiega po nim błysk - dla tej jednej rzeczy, od której zaczyna się zabawa.
+  final bool shine;
+  final double minWidth;
 
   /// Szerokość, jaką przycisk zajmie, liczona tymi samymi miarami, którymi jest rysowany. Pasek narzędzi pyta o nią, żeby
   /// wiedzieć, kiedy słowa przestają się mieścić - mierzy, a nie zgaduje progiem szerokości ekranu.
@@ -87,11 +103,18 @@ class AppButton extends StatelessWidget {
     final resolved = _sizeFor(context, size);
     final enabled = onPressed != null;
     final primary = variant == ButtonVariant.primary;
+    // Szkło w nagłówku jest zaokrąglone do połowy wysokości; duży przycisk stoi obok `primary` i ma rogi takie jak on.
+    final radius = variant == ButtonVariant.glass && resolved != ButtonSize.large ? resolved.height / 2 : resolved.radius;
 
-    final background = primary ? AppColors.accent : (selected ? AppColors.accentSoft : AppColors.surfaceOverlay);
-    final foreground = primary ? AppColors.onAccent : (selected ? AppColors.accent : AppColors.textPrimary);
-    final border = primary ? AppColors.accent : (selected ? AppColors.accent : AppColors.borderStrong);
-    final pressed = variant == ButtonVariant.danger ? AppColors.dangerSoft : (primary ? AppColors.pearlAqua : AppColors.surfaceHover);
+    final background = primary ? AppColors.primary : (selected ? AppColors.accentSoft : AppColors.surfaceOverlay);
+    final foreground = primary ? AppColors.onPrimary : (selected ? AppColors.accent : AppColors.textPrimary);
+    final border = primary ? AppColors.primary : (selected ? AppColors.accent : AppColors.borderStrong);
+    final pressed = switch (variant) {
+      ButtonVariant.danger => AppColors.dangerSoft,
+      ButtonVariant.primary => AppColors.primaryEnd,
+      ButtonVariant.glass => AppColors.accentGlow,
+      ButtonVariant.standard => AppColors.surfaceHover,
+    };
 
     final text = Text(
       label,
@@ -113,7 +136,13 @@ class AppButton extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        if (icon != null) AppIconView(icon!, size: resolved.iconSize, color: variant == ButtonVariant.danger && iconOnly ? AppColors.danger : foreground),
+        if (icon != null)
+          AppIconView(
+            icon!,
+            // Bez słowa obok ikonka sama niesie znaczenie, więc jest większa.
+            size: resolved.iconSize + (iconOnly && variant == ButtonVariant.glass ? 6 : 0),
+            color: variant == ButtonVariant.danger && iconOnly ? AppColors.danger : foreground,
+          ),
         // Słowo zawsze może się skrócić: przycisk ściśnięty przez układ traci końcówkę słowa, a nie wystaje poza swoje miejsce.
         if (!iconOnly) ...[if (icon != null) SizedBox(width: resolved.gap), Flexible(child: text)],
         for (final badge in badges) Padding(padding: const EdgeInsets.only(left: 6), child: badge),
@@ -122,24 +151,33 @@ class AppButton extends StatelessWidget {
 
     final button = Opacity(
       opacity: enabled ? 1 : 0.45,
-      child: Material(
-        color: background,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Radii.sm),
-          side: BorderSide(color: border),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onPressed,
-          highlightColor: pressed,
-          splashColor: pressed.withValues(alpha: 0.5),
-          child: Container(
-            height: resolved.height,
-            constraints: BoxConstraints(minWidth: resolved.height),
-            padding: EdgeInsets.symmetric(horizontal: iconOnly ? 0 : resolved.padding),
-            alignment: Alignment.center,
-            child: content,
-          ),
+      child: Pressable(
+        onTap: onPressed,
+        shape: squircle(radius),
+        highlight: pressed,
+        haptic: primary ? HapticFeedback.mediumImpact : null,
+        surface: (child) => variant == ButtonVariant.glass || primary
+            ? GlassSurface(radius: radius, tint: primary ? background : null, glow: shine && enabled, child: child)
+            : DecoratedBox(
+                decoration: squircleBox(
+                  color: background,
+                  radius: radius,
+                  side: BorderSide(color: border),
+                ),
+                child: child,
+              ),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            if (shine && enabled) Positioned.fill(child: Shine(shape: squircle(radius))),
+            Container(
+              height: resolved.height,
+              constraints: BoxConstraints(minWidth: math.max(resolved.height, minWidth)),
+              padding: EdgeInsets.symmetric(horizontal: iconOnly ? 0 : resolved.padding),
+              // `Container.alignment` rozciągałoby przycisk na całą wolną szerokość.
+              child: Center(widthFactor: 1, child: content),
+            ),
+          ],
         ),
       ),
     );
@@ -150,10 +188,44 @@ class AppButton extends StatelessWidget {
       enabled: enabled,
       selected: selected,
       label: label,
+      onTap: onPressed,
       excludeSemantics: true,
       child: iconOnly ? Tooltip(message: label, child: button) : button,
     );
   }
+}
+
+/// Okrągły szklany przycisk z samą ikonką, przypięty do krawędzi czegoś większego.
+class RoundButton extends StatelessWidget {
+  const RoundButton({super.key, required this.label, required this.icon, required this.onPressed});
+
+  static const size = 48.0;
+
+  final String label;
+  final AppIcon icon;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    enabled: onPressed != null,
+    label: label,
+    onTap: onPressed,
+    excludeSemantics: true,
+    child: Tooltip(
+      message: label,
+      child: Pressable(
+        onTap: onPressed,
+        shape: const CircleBorder(),
+        surface: (child) => GlassSurface.round(child: child),
+        highlight: AppColors.accentGlow,
+        child: SizedBox.square(
+          dimension: size,
+          child: Center(child: AppIconView(icon, size: 26, color: AppColors.textPrimary)),
+        ),
+      ),
+    ),
+  );
 }
 
 /// Licznik na wyzwalaczu: liczba aktywnych filtrów, znajomi online, zaproszenia.
@@ -169,10 +241,10 @@ class CountBadge extends StatelessWidget {
     height: 20,
     padding: const EdgeInsets.symmetric(horizontal: 6),
     alignment: Alignment.center,
-    decoration: BoxDecoration(color: pending ? AppColors.amberFlame : AppColors.accent, borderRadius: BorderRadius.circular(999)),
+    decoration: squircleBox(color: pending ? AppColors.amberFlame : AppColors.accent, radius: 999),
     child: Text(
       '$count',
-      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.onAccent, height: 1),
+      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.onAccent, height: 1),
     ),
   );
 }
@@ -274,8 +346,12 @@ class _TextBoxState extends State<TextBox> {
     final fontSize = small ? InPanel.fontSize : AppText.base;
     final borderColor = widget.conflict ? AppColors.danger : AppColors.borderStrong;
 
-    OutlineInputBorder outline(Color color) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(Radii.sm),
+    // Ramka obejmuje tylko wiersz z marginesem, a nie całą wysokość pola, więc margines ma ją dopełnić (interlinia to 1,5).
+    final line = MediaQuery.textScalerOf(context).scale(fontSize) * 1.5;
+    final vertical = widget.maxLines > 1 ? 10.0 : math.max(0.0, (size.height - line) / 2);
+
+    SquircleInputBorder outline(Color color) => SquircleInputBorder(
+      radius: Radii.sm,
       borderSide: BorderSide(color: color),
     );
 
@@ -306,7 +382,7 @@ class _TextBoxState extends State<TextBox> {
           hintStyle: TextStyle(fontSize: fontSize, color: AppColors.textMuted.withValues(alpha: 0.7)),
           filled: true,
           fillColor: AppColors.surfaceBase,
-          contentPadding: EdgeInsets.symmetric(horizontal: widget.dense ? 4 : 12, vertical: widget.maxLines > 1 ? 10 : 0),
+          contentPadding: EdgeInsets.symmetric(horizontal: widget.dense ? 4 : 12, vertical: vertical),
           enabledBorder: outline(borderColor),
           disabledBorder: outline(AppColors.borderSubtle),
           focusedBorder: outline(widget.conflict ? AppColors.danger : AppColors.accent),
@@ -384,11 +460,11 @@ class CheckRow extends StatelessWidget {
     final box = Container(
       width: 20,
       height: 20,
-      decoration: BoxDecoration(
-        shape: radio ? BoxShape.circle : BoxShape.rectangle,
-        borderRadius: radio ? null : BorderRadius.circular(4),
+      decoration: ShapeDecoration(
+        shape: (radio ? const CircleBorder() : squircle(Radii.xs)).copyWith(
+          side: BorderSide(color: value ? AppColors.accent : AppColors.borderStrong, width: 2),
+        ),
         color: value && !radio ? AppColors.accent : AppColors.surfaceBase,
-        border: Border.all(color: value ? AppColors.accent : AppColors.borderStrong, width: 2),
       ),
       alignment: Alignment.center,
       child: !value
@@ -397,9 +473,9 @@ class CheckRow extends StatelessWidget {
           ? Container(
               width: 8,
               height: 8,
-              decoration: const BoxDecoration(color: AppColors.accent, shape: BoxShape.circle),
+              decoration: BoxDecoration(color: AppColors.accent, shape: BoxShape.circle),
             )
-          : const AppIconView(AppIcon.check, size: 14, color: AppColors.onAccent),
+          : AppIconView(AppIcon.check, size: 14, color: AppColors.onAccent),
     );
 
     return Semantics(
@@ -409,7 +485,7 @@ class CheckRow extends StatelessWidget {
       child: Opacity(
         opacity: enabled ? 1 : 0.45,
         child: InkWell(
-          borderRadius: BorderRadius.circular(Radii.sm),
+          customBorder: squircle(Radii.sm),
           onTap: enabled ? () => onChanged(radio ? true : !value) : null,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 44),
@@ -493,10 +569,7 @@ class ComboBox<T> extends StatelessWidget {
         opacity: active ? 1 : 0.5,
         child: Material(
           color: AppColors.surfaceBase,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(Radii.sm),
-            side: BorderSide(color: conflict ? AppColors.danger : AppColors.borderStrong),
-          ),
+          shape: squircle(Radii.sm, side: BorderSide(color: conflict ? AppColors.danger : AppColors.borderStrong)),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: active ? () => _open(context) : null,
@@ -515,7 +588,7 @@ class ComboBox<T> extends StatelessWidget {
                           : (chosen.valueWidget ?? chosen.labelWidget ?? Text(chosen.label, maxLines: 1, overflow: TextOverflow.ellipsis)),
                     ),
                   ),
-                  Transform.rotate(angle: 1.5708, child: const AppIconView(AppIcon.chevron, size: 16, color: AppColors.textMuted)),
+                  Transform.rotate(angle: 1.5708, child: AppIconView(AppIcon.chevron, size: 16, color: AppColors.textMuted)),
                 ],
               ),
             ),
@@ -564,13 +637,13 @@ class _OptionRow extends StatelessWidget {
     enabled: !disabled,
     button: true,
     child: InkWell(
-      borderRadius: BorderRadius.circular(Radii.sm),
+      customBorder: squircle(Radii.sm),
       onTap: disabled ? null : onTap,
       onLongPress: onLongPress,
       child: Container(
         constraints: const BoxConstraints(minHeight: 44),
         padding: const EdgeInsets.symmetric(horizontal: Space.s2, vertical: Space.s2),
-        decoration: BoxDecoration(color: selected ? AppColors.accentSoft : null, borderRadius: BorderRadius.circular(Radii.sm)),
+        decoration: squircleBox(color: selected ? AppColors.accentSoft : null, radius: Radii.sm),
         alignment: Alignment.centerLeft,
         child: DefaultTextStyle.merge(
           style: TextStyle(
@@ -586,17 +659,21 @@ class _OptionRow extends StatelessWidget {
 
 /// Arkusz od dołu - jedyny sposób, w jaki coś się w tej aplikacji otwiera (DESIGN.md, rozdz. 5: jeden komponent panelu).
 /// Przeciągnięcie w dół albo stuknięcie obok zamyka go; treść przewija się, kiedy jest dłuższa niż ekran.
+///
+/// `dimBackground: false` zostawia ekran nad arkuszem w pełnych kolorach - dla ustawień, których skutek widać od razu.
 Future<R?> showPanelSheet<R>(
   BuildContext context, {
   String? title,
   required WidgetBuilder builder,
   List<Widget> Function(BuildContext context)? footer,
   bool scroll = true,
+  bool dimBackground = true,
 }) {
   return showModalBottomSheet<R>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
+    barrierColor: dimBackground ? null : Colors.transparent,
     constraints: const BoxConstraints(maxWidth: 640),
     builder: (sheetContext) {
       final media = MediaQuery.of(sheetContext);
@@ -607,7 +684,7 @@ Future<R?> showPanelSheet<R>(
 
       return InPanel(
         child: DefaultTextStyle.merge(
-          style: const TextStyle(fontSize: InPanel.fontSize, color: AppColors.textPrimary),
+          style: TextStyle(fontSize: InPanel.fontSize, color: AppColors.textPrimary),
           child: Padding(
             padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
             child: ConstrainedBox(
@@ -621,13 +698,13 @@ Future<R?> showPanelSheet<R>(
                       padding: const EdgeInsets.fromLTRB(Space.s4, 0, Space.s4, Space.s3),
                       child: Text(
                         title,
-                        style: const TextStyle(fontSize: InPanel.fontSize, fontWeight: FontWeight.w700, color: AppColors.textMuted, letterSpacing: 0.4),
+                        style: TextStyle(fontSize: InPanel.fontSize, fontWeight: FontWeight.w700, color: AppColors.textMuted, letterSpacing: 0.4),
                       ),
                     ),
                   Flexible(child: scroll ? SingleChildScrollView(child: body) : body),
                   if (footer != null)
                     Container(
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         border: Border(top: BorderSide(color: AppColors.borderSubtle)),
                       ),
                       padding: const EdgeInsets.fromLTRB(Space.s4, Space.s3, Space.s4, Space.s3),
@@ -658,7 +735,7 @@ class PanelSection extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     decoration: first
         ? null
-        : const BoxDecoration(
+        : BoxDecoration(
             border: Border(top: BorderSide(color: AppColors.borderSubtle)),
           ),
     padding: EdgeInsets.only(top: first ? 0 : Space.s3, bottom: Space.s3),
@@ -670,7 +747,7 @@ class PanelSection extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: Space.s2),
             child: Text(
               title!.toUpperCase(),
-              style: const TextStyle(fontSize: InPanel.fontSize, fontWeight: FontWeight.w700, color: AppColors.textMuted, letterSpacing: 0.6),
+              style: TextStyle(fontSize: InPanel.fontSize, fontWeight: FontWeight.w700, color: AppColors.textMuted, letterSpacing: 0.6),
             ),
           ),
         ...spaced(children, Space.s2),
@@ -733,13 +810,13 @@ class MenuRow extends StatelessWidget {
       child: Opacity(
         opacity: enabled ? 1 : 0.45,
         child: InkWell(
-          borderRadius: BorderRadius.circular(Radii.sm),
+          customBorder: squircle(Radii.sm),
           onTap: enabled ? onTap : null,
           highlightColor: leave ? AppColors.dangerSoft : AppColors.surfaceHover,
           child: Container(
             height: resolved.height,
             padding: const EdgeInsets.symmetric(horizontal: Space.s3),
-            decoration: BoxDecoration(color: current ? AppColors.accentSoft : null, borderRadius: BorderRadius.circular(Radii.sm)),
+            decoration: squircleBox(color: current ? AppColors.accentSoft : null, radius: Radii.sm),
             child: Row(
               children: [
                 AppIconView(icon, size: resolved.iconSize, color: color),
@@ -781,13 +858,13 @@ Future<R?> showAppDialog<R>(
         actionsPadding: const EdgeInsets.all(Space.s4),
         title: Text(
           title,
-          style: const TextStyle(fontSize: AppText.lg, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+          style: TextStyle(fontSize: AppText.lg, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
         ),
         content: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 520, minWidth: 280),
           child: SingleChildScrollView(
             child: DefaultTextStyle.merge(
-              style: const TextStyle(fontSize: AppText.sm, color: AppColors.textPrimary, height: 1.45),
+              style: TextStyle(fontSize: AppText.sm, color: AppColors.textPrimary, height: 1.45),
               child: Builder(builder: builder),
             ),
           ),
@@ -857,20 +934,11 @@ OverlayEntry showBubble(BuildContext anchorContext, {required Widget child, doub
             child: Material(
               color: AppColors.surfaceOverlay,
               elevation: 8,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(Radii.md),
-                side: const BorderSide(color: AppColors.borderStrong),
-              ),
+              shape: squircle(Radii.md, side: BorderSide(color: AppColors.borderStrong)),
               child: Padding(
                 padding: const EdgeInsets.all(Space.s3),
                 child: DefaultTextStyle(
-                  style: const TextStyle(
-                    fontSize: AppText.xs,
-                    color: AppColors.textPrimary,
-                    height: 1.4,
-                    fontFamily: appFont,
-                    fontFeatures: appFontFeatures,
-                  ),
+                  style: TextStyle(fontSize: AppText.xs, color: AppColors.textPrimary, height: 1.4, fontFamily: appFont, fontFeatures: appFontFeatures),
                   child: child,
                 ),
               ),
@@ -938,7 +1006,7 @@ class HelpTip extends StatelessWidget {
               shape: BoxShape.circle,
               border: Border.all(color: AppColors.textMuted),
             ),
-            child: const Text(
+            child: Text(
               '?',
               style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textMuted, height: 1),
             ),
@@ -1015,7 +1083,7 @@ class StatusStrip extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(Space.s4, Space.s2, Space.s1, Space.s2),
       decoration: BoxDecoration(
         color: error ? AppColors.dangerSoft : AppColors.accentSoft,
-        border: const Border(bottom: BorderSide(color: AppColors.borderSubtle)),
+        border: Border(bottom: BorderSide(color: AppColors.borderSubtle)),
       ),
       child: Row(
         children: [
@@ -1059,10 +1127,7 @@ class AppCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     color: AppColors.surfaceRaised,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(Radii.lg),
-      side: BorderSide(color: borderColor ?? AppColors.borderSubtle),
-    ),
+    shape: squircle(Radii.lg, side: BorderSide(color: borderColor ?? AppColors.borderSubtle)),
     clipBehavior: Clip.antiAlias,
     child: onTap == null
         ? Padding(padding: padding, child: child)
@@ -1082,7 +1147,7 @@ class SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     text,
-    style: const TextStyle(fontSize: AppText.base, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+    style: TextStyle(fontSize: AppText.base, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
   );
 }
 

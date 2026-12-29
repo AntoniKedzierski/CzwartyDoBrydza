@@ -200,7 +200,7 @@ The format is described in section 5.4 of the reference. For `dump` to match C# 
 - Properties of a rule: `ruleId`, `section`, `priority`, `after`, `afterDefence`, `interjection`, `bid`, `pointsRange`, `bidSuitRange`,
   `partnerSuitRange`, `opponentSuitRange`, `otherSuitsRange`, `opponentStops`, `higherFirst`, `oneRoundForcing`, `gameForcing`, `signOff`,
   `settlesColor`, `condition`. Of a rule's bid: `kind`, `level`, `suits`, `jump`.
-- Properties of the document: `systemName`, `roots`, `generator`. Of a root: `name`, `bids`. Of a range: `lower`, `upper`.
+- Properties of the document: `systemName`, `roots`, `generator`, `details`. Of the details: `responses`, `leads`, `discards`. Of a root: `name`, `bids`. Of a range: `lower`, `upper`.
 - Null properties are left out. `interjections` is also left out when empty. `nextBids` is written even when empty, as `[]`. A range
   with neither bound is `{}`.
 - Characters written as `\uXXXX` with upper-case hex digits: everything outside ASCII (characters beyond U+FFFF as two

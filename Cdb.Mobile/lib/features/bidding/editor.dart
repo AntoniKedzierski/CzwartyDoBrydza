@@ -116,9 +116,9 @@ class _BidEditorPanelState extends State<BidEditorPanel> {
   Widget build(BuildContext context) {
     final node = widget.node;
     if (node == null) {
-      return const Center(
+      return Center(
         child: Padding(
-          padding: EdgeInsets.all(Space.s5),
+          padding: const EdgeInsets.all(Space.s5),
           child: Text(
             'Wybierz odzywkę, aby edytować jej szczegóły.',
             textAlign: TextAlign.center,
@@ -299,7 +299,7 @@ class _BidEditorPanelState extends State<BidEditorPanel> {
                 AnimatedRotation(
                   turns: _optionsOpen ? 0.25 : 0,
                   duration: Motion.fast,
-                  child: const AppIconView(AppIcon.chevron, size: 16, color: AppColors.textMuted),
+                  child: AppIconView(AppIcon.chevron, size: 16, color: AppColors.textMuted),
                 ),
               ],
             ),
@@ -317,9 +317,7 @@ class _BidEditorPanelState extends State<BidEditorPanel> {
           ),
         ),
         const SizedBox(height: Space.s4),
-        Row(
-          children: [const SectionTitle('Liczba zatrzymań'), const HelpTip('As (1), drugi król (1), trzecia dama (1). Król singiel (0.5), druga dama (0.5).')],
-        ),
+        const Row(children: [SectionTitle('Liczba zatrzymań'), HelpTip('As (1), drugi król (1), trzecia dama (1). Król singiel (0.5), druga dama (0.5).')]),
         const SizedBox(height: Space.s2),
         Row(
           children: [
@@ -399,10 +397,10 @@ class BidPath extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.only(bottom: Space.s4),
         padding: const EdgeInsets.symmetric(vertical: Space.s2),
-        decoration: BoxDecoration(
+        decoration: squircleBox(
           color: AppColors.surfaceBase,
-          borderRadius: BorderRadius.circular(Radii.md),
-          border: Border.all(color: AppColors.borderSubtle),
+          radius: Radii.md,
+          side: BorderSide(color: AppColors.borderSubtle),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -411,7 +409,7 @@ class BidPath extends StatelessWidget {
               padding: const EdgeInsets.only(left: 12),
               child: Text(
                 rootName ?? '',
-                style: const TextStyle(fontSize: AppText.xs, fontWeight: FontWeight.w700, color: AppColors.accent),
+                style: TextStyle(fontSize: AppText.xs, fontWeight: FontWeight.w700, color: AppColors.accent),
               ),
             ),
             for (var depth = 0; depth < ancestors.length; depth++)
@@ -421,10 +419,10 @@ class BidPath extends StatelessWidget {
                   padding: EdgeInsets.only(left: 12.0 + (depth + 1) * 12, right: 8, top: 2),
                   child: Text.rich(
                     TextSpan(
-                      style: const TextStyle(fontSize: AppText.xs, color: AppColors.textMuted),
+                      style: TextStyle(fontSize: AppText.xs, color: AppColors.textMuted),
                       children: [
                         TextSpan(
-                          style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+                          style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.textPrimary),
                           children: bidSpans(type: ancestors[depth].type, color: ancestors[depth].color, value: ancestors[depth].value, fontSize: AppText.xs),
                         ),
                         if (ancestors[depth].interjections.isNotEmpty)
@@ -510,10 +508,7 @@ class InterjectionPicker extends StatelessWidget {
       excludeSemantics: true,
       child: Material(
         color: AppColors.surfaceBase,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Radii.sm),
-          side: BorderSide(color: conflict ? AppColors.danger : AppColors.borderStrong),
-        ),
+        shape: squircle(Radii.sm, side: BorderSide(color: conflict ? AppColors.danger : AppColors.borderStrong)),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () => _open(context),
@@ -619,10 +614,7 @@ class _InterjectionCell extends StatelessWidget {
         opacity: enabled ? 1 : 0.3,
         child: Material(
           color: chosen ? AppColors.accentSoft : AppColors.surfaceRaised,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(Radii.sm),
-            side: BorderSide(color: chosen ? (option.available ? AppColors.accent : AppColors.danger) : AppColors.borderSubtle),
-          ),
+          shape: squircle(Radii.sm, side: BorderSide(color: chosen ? (option.available ? AppColors.accent : AppColors.danger) : AppColors.borderSubtle)),
           child: InkWell(
             onTap: enabled ? onTap : null,
             child: SizedBox(
@@ -664,7 +656,7 @@ class RangeMatrix extends StatelessWidget {
                   child: Text(
                     label,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: AppText.xs, color: AppColors.textMuted, fontWeight: FontWeight.w600),
+                    style: TextStyle(fontSize: AppText.xs, color: AppColors.textMuted, fontWeight: FontWeight.w600),
                   ),
                 ),
             ],
@@ -679,7 +671,7 @@ class RangeMatrix extends StatelessWidget {
                     width: 28,
                     child: Text(
                       label,
-                      style: const TextStyle(fontSize: AppText.xs, color: AppColors.textMuted),
+                      style: TextStyle(fontSize: AppText.xs, color: AppColors.textMuted),
                     ),
                   ),
                   for (final (field, _) in _rangeColumns)
@@ -753,7 +745,7 @@ class FigureMatrix extends StatelessWidget {
     children: [
       const SectionTitle('Figury w kolorach'),
       const SizedBox(height: Space.s1),
-      const Text(
+      Text(
         'Stukaj: brak → wymagana → wykluczona.',
         style: TextStyle(fontSize: AppText.xs, color: AppColors.textMuted),
       ),
@@ -796,17 +788,14 @@ class FigureMatrix extends StatelessWidget {
                             'excluded' => AppColors.dangerSoft,
                             _ => AppColors.surfaceBase,
                           },
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(Radii.sm),
-                            side: const BorderSide(color: AppColors.borderSubtle),
-                          ),
+                          shape: squircle(Radii.sm, side: BorderSide(color: AppColors.borderSubtle)),
                           child: InkWell(
                             onTap: () => _change(key),
                             child: SizedBox(
                               height: 44,
                               child: Center(
                                 child: switch (state) {
-                                  'required' => const AppIconView(AppIcon.check, size: 18, color: AppColors.accent),
+                                  'required' => AppIconView(AppIcon.check, size: 18, color: AppColors.accent),
                                   'excluded' => const AppIconView(AppIcon.close, size: 18, color: AppColors.danger),
                                   _ => const SizedBox.shrink(),
                                 },
@@ -849,10 +838,7 @@ class ContinuationPicker extends StatelessWidget {
             label: 'Wybierz odzywkę, do której przechodzi licytacja',
             child: Material(
               color: AppColors.surfaceBase,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(Radii.sm),
-                side: const BorderSide(color: AppColors.borderStrong),
-              ),
+              shape: squircle(Radii.sm, side: BorderSide(color: AppColors.borderStrong)),
               clipBehavior: Clip.antiAlias,
               child: InkWell(
                 onTap: () => _pick(context, target),
@@ -948,7 +934,7 @@ class _ContinuationDialogState extends State<_ContinuationDialog> {
               padding: const EdgeInsets.all(Space.s3),
               color: AppColors.surfaceRaised,
               child: picked == null
-                  ? const Text(
+                  ? Text(
                       'Zaznacz w drzewie odzywkę, do której ma przejść licytacja.',
                       style: TextStyle(fontSize: AppText.sm, color: AppColors.textMuted),
                     )
@@ -959,7 +945,7 @@ class _ContinuationDialogState extends State<_ContinuationDialog> {
                       style: TextStyle(fontSize: AppText.sm, color: AppColors.danger),
                     ),
             ),
-            const Divider(height: 1, color: AppColors.borderSubtle),
+            Divider(height: 1, color: AppColors.borderSubtle),
             // Bez edycji: to drzewo do czytania i wskazywania, a nie drugie miejsce, z którego edytuje się system.
             Expanded(
               child: BidTreeView(
@@ -997,10 +983,10 @@ class ContinuationLabel extends StatelessWidget {
         children: [
           TextSpan(
             text: rootName.length > 3 ? rootName.substring(0, 3) : rootName,
-            style: const TextStyle(color: AppColors.accent, fontWeight: FontWeight.w700),
+            style: TextStyle(color: AppColors.accent, fontWeight: FontWeight.w700),
           ),
           for (final step in steps) ...[
-            const TextSpan(
+            TextSpan(
               text: ' › ',
               style: TextStyle(color: AppColors.textMuted),
             ),
@@ -1009,7 +995,7 @@ class ContinuationLabel extends StatelessWidget {
           if ((node.condition ?? '').isNotEmpty)
             TextSpan(
               text: '  ${node.condition}',
-              style: const TextStyle(color: AppColors.textMuted),
+              style: TextStyle(color: AppColors.textMuted),
             ),
         ],
       ),

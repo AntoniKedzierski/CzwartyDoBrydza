@@ -168,7 +168,7 @@ class _ManageSystemsPageState extends State<ManageSystemsPage> {
                     admin
                         ? 'Twoje systemy są systemami wzorcowymi (seed). Każdy nowy system, który utworzysz lub zaimportujesz, staje się seedem dostępnym dla wszystkich użytkowników.'
                         : 'Tutaj zarządzasz swoimi systemami. Systemy wzorcowe możesz skopiować do siebie i dowolnie zmieniać kopię.',
-                    style: const TextStyle(fontSize: AppText.sm, color: AppColors.textMuted, height: 1.45),
+                    style: TextStyle(fontSize: AppText.sm, color: AppColors.textMuted, height: 1.45),
                   ),
                   const SizedBox(height: Space.s4),
                   SectionTitle(admin ? 'Seedy' : 'Twoje systemy'),
@@ -247,7 +247,7 @@ class _SystemCard extends StatelessWidget {
           if (system.forkedFromName != null)
             Text(
               'kopia „${system.forkedFromName}”',
-              style: const TextStyle(fontSize: AppText.xs, color: AppColors.textMuted),
+              style: TextStyle(fontSize: AppText.xs, color: AppColors.textMuted),
             ),
           if (system.seedUpdateAvailable)
             const Text(
@@ -257,7 +257,7 @@ class _SystemCard extends StatelessWidget {
           const SizedBox(height: Space.s1),
           Text(
             '${inflect(system.bidCount, 'odzywka', 'odzywki', 'odzywek')} · zmiana ${formatDateTime(DateTime.tryParse(system.modifiedUtc)?.toLocal())}',
-            style: const TextStyle(fontSize: AppText.xs, color: AppColors.textMuted),
+            style: TextStyle(fontSize: AppText.xs, color: AppColors.textMuted),
           ),
           const SizedBox(height: Space.s3),
           Wrap(spacing: Space.s2, runSpacing: Space.s2, children: actions),

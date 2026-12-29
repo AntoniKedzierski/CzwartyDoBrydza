@@ -400,7 +400,6 @@ class _DealAnalyzerState extends State<_DealAnalyzer> {
 
         return AppScaffold(
           title: deal?.summary.name ?? 'Analiza rozdania',
-          topLevel: false,
           body: !showSplit
               ? analysis
               : Row(
@@ -479,7 +478,7 @@ class _DealAnalyzerState extends State<_DealAnalyzer> {
             children: [
               Text(
                 meta,
-                style: const TextStyle(fontSize: AppText.xs, color: AppColors.textMuted),
+                style: TextStyle(fontSize: AppText.xs, color: AppColors.textMuted),
               ),
               Text(
                 'Zobaczysz tylko karty z miejsca ${positionLabels[_seat]} i wylicytujesz to rozdanie od nowa przeciwko trzem botom. Reszta rąk odkryje się po zakończeniu licytacji. Miejsce i system zmienisz na pasku.',
@@ -589,11 +588,7 @@ class _Splitter extends StatelessWidget {
         child: SizedBox(
           width: 20,
           child: Center(
-            child: Container(
-              width: 6,
-              height: 48,
-              decoration: BoxDecoration(color: AppColors.borderStrong, borderRadius: BorderRadius.circular(3)),
-            ),
+            child: Container(width: 6, height: 48, decoration: squircleBox(color: AppColors.borderStrong, radius: 3)),
           ),
         ),
       ),

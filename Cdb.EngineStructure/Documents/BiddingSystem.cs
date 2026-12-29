@@ -11,6 +11,21 @@ public class BiddingSystem {
 
     /// <summary>The rules the tree was last generated from. Null for a system written by hand.</summary>
     public List<SystemRule>? Generator { get; set; }
+
+    /// <summary>What the partners agreed besides the bids. Null when nothing was written down.</summary>
+    public SystemDetails? Details { get; set; }
+}
+
+
+/// <summary>Agreements the tree has no place for, as the author wrote them. The engine carries them along and does not read them.</summary>
+public class SystemDetails {
+
+    /// <summary>One agreement per line. What stands before a colon names it.</summary>
+    public string? Responses { get; set; }
+
+    public string? Leads { get; set; }
+
+    public string? Discards { get; set; }
 }
 
 

@@ -239,9 +239,11 @@ public sealed class BiddingTests : IDisposable {
         var hearts = generated.System.Roots[0].Bids[0];
         hearts.PointsRange = new NumberRange { Lower = 11 };
         rule.PointsRange = new NumberRange { Lower = 13 };
+        generated.System.Details = new SystemDetails { Leads = "odmienny" };
         var again = editor.Generate(generated.System, [rule]);
         Assert.Equal([new GeneratorConflict(hearts.NodeId, "1♡")], again.Conflicts);
         Assert.Equal(13, again.System.Roots[0].Bids[0].PointsRange!.Lower);
+        Assert.Equal("odmienny", again.System.Details?.Leads);
     }
 
 

@@ -426,7 +426,7 @@ class _SystemWorkspaceState extends State<SystemWorkspace> {
                 ],
               ),
             ),
-            const Divider(height: 1, color: AppColors.borderSubtle),
+            Divider(height: 1, color: AppColors.borderSubtle),
             Expanded(
               child: Padding(
                 padding: EdgeInsets.only(bottom: MediaQuery.of(sheetContext).viewInsets.bottom),
@@ -472,7 +472,7 @@ class _SystemWorkspaceState extends State<SystemWorkspace> {
                   Text.rich(
                     TextSpan(
                       children: [
-                        const TextSpan(
+                        TextSpan(
                           text: 'Edytujesz  ',
                           style: TextStyle(color: AppColors.textMuted),
                         ),
@@ -534,6 +534,44 @@ class _SystemWorkspaceState extends State<SystemWorkspace> {
         },
       ),
     );
+  }
+
+  /// Ustalenia, na które nie ma miejsca w drzewie odzywek. Pokazuje je podsumowanie systemu.
+  Future<void> _openDetails() async {
+    final details = _state.system.details;
+    Widget field(String key, String label, String placeholder, {int maxLines = 1, String? hint}) => Field(
+      label: label,
+      hint: hint,
+      child: TextBox(value: asStr(details[key]) ?? '', placeholder: placeholder, maxLines: maxLines, onChanged: (text) => details[key] = text),
+    );
+
+    final confirmed = await showAppDialog<bool>(
+      context,
+      title: 'Szczegóły systemu',
+      builder: (_) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.s3,
+        children: [
+          field(
+            'responses',
+            'Odpowiedzi',
+            'Czwarty kolor: forsuje',
+            maxLines: 4,
+            hint: 'Jedno ustalenie w wierszu. To, co stoi przed dwukropkiem, jest jego nazwą.',
+          ),
+          field('leads', 'Wist', 'odmienny'),
+          field('discards', 'Zrzutki', 'ilościowe'),
+        ],
+      ),
+      actions: (dialogContext) => [
+        AppButton(label: 'Anuluj', icon: AppIcon.close, onPressed: () => Navigator.of(dialogContext).pop(false)),
+        AppButton(label: 'Gotowe', icon: AppIcon.check, variant: ButtonVariant.primary, onPressed: () => Navigator.of(dialogContext).pop(true)),
+      ],
+    );
+    if (confirmed == true) {
+      _dispatch((state) => state.replaceSystem(state.system.withDetails(details)));
+    }
   }
 
   void _openBranchMenu() {
@@ -606,9 +644,9 @@ class _SystemWorkspaceState extends State<SystemWorkspace> {
                     Container(
                       width: 140,
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                      decoration: BoxDecoration(
-                        border: Border.all(color: AppColors.borderStrong),
-                        borderRadius: BorderRadius.circular(4),
+                      decoration: squircleBox(
+                        side: BorderSide(color: AppColors.borderStrong),
+                        radius: Radii.xs,
                       ),
                       child: Text(keys, style: const TextStyle(fontFamily: 'monospace')),
                     ),
@@ -691,6 +729,7 @@ class _SystemWorkspaceState extends State<SystemWorkspace> {
                     ),
                     ToolCommand(label: 'Usuń', icon: AppIcon.trash, onPressed: canEdit ? () => _dispatch((current) => current.deleteBid()) : null),
                     ToolCommand(label: 'Gałąź', icon: AppIcon.branch, onPressed: _openBranchMenu),
+                    ToolCommand(label: 'Szczegóły', icon: AppIcon.text, onPressed: _openDetails),
                     // Jedyna komenda, która pisze na serwer, wygląda, jakby to robiła - i jako ostatnia oddaje słowo.
                     ToolCommand(
                       label: state.dirty ? 'Zapisz *' : 'Zapisz',
@@ -704,8 +743,8 @@ class _SystemWorkspaceState extends State<SystemWorkspace> {
                   ],
                 ),
                 if (narrow)
-                  const Padding(
-                    padding: EdgeInsets.fromLTRB(Space.s4, Space.s2, Space.s4, 0),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(Space.s4, Space.s2, Space.s4, 0),
                     child: Text(
                       'Przytrzymaj odzywkę albo stuknij ołówek przy zaznaczonej, aby ją edytować.',
                       style: TextStyle(fontSize: AppText.xs, color: AppColors.textMuted),
@@ -740,7 +779,7 @@ class _SystemWorkspaceState extends State<SystemWorkspace> {
                                 child: Container(
                                   width: 12,
                                   color: AppColors.surfaceBase,
-                                  child: const VerticalDivider(width: 12, color: AppColors.borderSubtle),
+                                  child: VerticalDivider(width: 12, color: AppColors.borderSubtle),
                                 ),
                               ),
                             ),
@@ -822,7 +861,7 @@ class ValidationPanel extends StatelessWidget {
 
     return Container(
       constraints: BoxConstraints(maxHeight: height * 0.4),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surfaceRaised,
         border: Border(top: BorderSide(color: AppColors.borderStrong)),
       ),
@@ -844,7 +883,7 @@ class ValidationPanel extends StatelessWidget {
                 ],
               ),
             ),
-            const Divider(height: 1, color: AppColors.borderSubtle),
+            Divider(height: 1, color: AppColors.borderSubtle),
             Flexible(
               child: ListView.separated(
                 shrinkWrap: true,
@@ -868,7 +907,7 @@ class ValidationPanel extends StatelessWidget {
                         Tooltip(
                           message: stale ? 'Ta odzywka została usunięta po walidacji. Sprawdź system ponownie.' : 'Pokaż odzywkę w drzewku',
                           child: InkWell(
-                            borderRadius: BorderRadius.circular(Radii.sm),
+                            customBorder: squircle(Radii.sm),
                             onTap: stale ? null : () => onSelect(issue),
                             child: Container(
                               padding: const EdgeInsets.all(Space.s2),
@@ -883,8 +922,8 @@ class ValidationPanel extends StatelessWidget {
                                     style: TextStyle(fontWeight: FontWeight.w700, color: color),
                                   ),
                                   Text(issue.message),
-                                  Text(issue.path, style: const TextStyle(color: AppColors.textMuted)),
-                                  if (issue.conventionContext != null) Text(issue.conventionContext!, style: const TextStyle(color: AppColors.pearlAqua)),
+                                  Text(issue.path, style: TextStyle(color: AppColors.textMuted)),
+                                  if (issue.conventionContext != null) Text(issue.conventionContext!, style: TextStyle(color: AppColors.accentBright)),
                                 ],
                               ),
                             ),
