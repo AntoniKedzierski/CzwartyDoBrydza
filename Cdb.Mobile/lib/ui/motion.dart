@@ -1,252 +1,134 @@
-import 'dart:math' as math;
+import 'dart:math';
 
+import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'theme.dart';
+import 'choice.dart';
 
-/// Dotyk, który czuć: rzecz ugina się natychmiast, a wraca sprężyście. Każda klikalna rzecz w aplikacji stoi na tym.
-class Pressable extends StatefulWidget {
-  const Pressable({
-    super.key,
-    required this.child,
-    required this.onTap,
-    required this.shape,
-    this.surface,
-    this.highlight = const Color(0x1FF3F3F3),
-    this.haptic,
-    this.scale = 0.95,
-  });
+/// Parametry ruchu całej aplikacji. Nowa animacja bierze je stąd, a nie wymyśla własnych.
+abstract final class Motion {
+  /// Wjazd linijki tekstu od lewej, odstęp między kolejnymi linijkami i najwięcej, ile może czekać ostatnia.
+  static const line = Duration(milliseconds: 270);
+  static const step = Duration(milliseconds: 30);
+  static const queue = Duration(milliseconds: 540);
+  static const distance = 72.0;
+  static const curve = Curves.easeOutCubic;
+
+  /// Zmiana kształtu czegoś, co już stoi na ekranie.
+  static const shape = Duration(milliseconds: 270);
+
+  /// Pozycja listy do wyboru ([ChoiceTile]): błysk prostokąta, odstęp między kolejnymi i najwięcej, ile może czekać ostatnia.
+  static const flash = Duration(milliseconds: 256);
+  static const flashStep = Duration(milliseconds: 90);
+  static const flashQueue = Duration(milliseconds: 700);
+
+  /// Okno, arkusz i lista razem z tłem.
+  static const popup = AnimationStyle(duration: Duration(milliseconds: 280), reverseDuration: Duration(milliseconds: 220));
+}
+
+/// Tekst wjeżdża od lewej, linijka po linijce, raz przy pojawieniu się; od nowa - z nowym kluczem. Tylko na karcie systemu i w listach
+/// do wyboru: wszędzie indziej tekst jest statyczny.
+///
+/// Linijkami są prawdziwe wiersze po złamaniu, a nie widżety, więc długi akapit też wchodzi po wierszu. W trakcie ruchu rysowany
+/// jest sam tekst, dlatego w środku nie może stać nic innego.
+class LinesIn extends StatefulWidget {
+  const LinesIn({super.key, required this.child});
 
   final Widget child;
-  final VoidCallback? onTap;
-  final ShapeBorder shape;
-
-  /// Powierzchnia pod treścią; ugina się razem z nią.
-  final Widget Function(Widget child)? surface;
-  final Color highlight;
-
-  /// Wibracja tylko dla decyzji - przy każdym stuknięciu byłaby szumem.
-  final Future<void> Function()? haptic;
-
-  /// Im większa rzecz, tym mniej ma się ugiąć.
-  final double scale;
 
   @override
-  State<Pressable> createState() => _PressableState();
+  State<LinesIn> createState() => _LinesInState();
 }
 
-class _PressableState extends State<Pressable> {
-  bool _down = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final onTap = widget.onTap;
-    final still = MediaQuery.disableAnimationsOf(context);
-    final touchable = Material(
-      type: MaterialType.transparency,
-      child: InkWell(
-        customBorder: widget.shape,
-        splashFactory: NoSplash.splashFactory,
-        highlightColor: widget.highlight,
-        onHighlightChanged: (down) => setState(() => _down = down),
-        onTap: onTap == null
-            ? null
-            : () {
-                widget.haptic?.call();
-                onTap();
-              },
-        child: widget.child,
-      ),
-    );
-
-    return AnimatedScale(
-      scale: _down && !still ? widget.scale : 1,
-      duration: _down ? const Duration(milliseconds: 70) : Motion.slow,
-      curve: _down ? Curves.easeOut : Motion.spring,
-      child: widget.surface?.call(touchable) ?? touchable,
-    );
-  }
-}
-
-/// Wejście na scenę: rzeczy wskakują jedna po drugiej w kolejności `order`.
-class Reveal extends StatefulWidget {
-  const Reveal({super.key, required this.child, this.order = 0});
-
-  final Widget child;
-  final int order;
-
-  @override
-  State<Reveal> createState() => _RevealState();
-}
-
-class _RevealState extends State<Reveal> with SingleTickerProviderStateMixin {
-  static const _step = Duration(milliseconds: 45);
-
-  late final Duration _total = Motion.slow + _step * widget.order;
-  late final _controller = AnimationController(vsync: this, duration: _total);
-  late final _shown = CurvedAnimation(
-    parent: _controller,
-    curve: Interval((_step * widget.order).inMilliseconds / _total.inMilliseconds, 1, curve: Motion.easeOut),
-  );
+class _LinesInState extends State<LinesIn> with SingleTickerProviderStateMixin {
+  late final _controller = AnimationController(vsync: this, duration: Motion.queue + Motion.line);
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (MediaQuery.disableAnimationsOf(context)) {
       _controller.value = 1;
-    } else {
+    } else if (_controller.isDismissed) {
       _controller.forward();
     }
   }
 
   @override
   void dispose() {
-    _shown.dispose();
     _controller.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) => FadeTransition(
-    opacity: _shown,
-    child: AnimatedBuilder(
-      animation: _shown,
-      builder: (context, child) => Transform.translate(offset: Offset(0, 28 * (1 - _shown.value)), child: child),
-      child: widget.child,
-    ),
-  );
+  Widget build(BuildContext context) => _Lines(animation: _controller, child: widget.child);
 }
 
-/// Powtarzana w kółko animacja, która staje, kiedy użytkownik wyłączył ruch w systemie.
-mixin LoopingMotion<T extends StatefulWidget> on State<T>, SingleTickerProviderStateMixin<T> {
-  Duration get loop;
+class _Lines extends SingleChildRenderObjectWidget {
+  const _Lines({required this.animation, super.child});
 
-  late final AnimationController motion = AnimationController(vsync: this, duration: loop);
+  final Animation<double> animation;
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
-      motion.reset();
-    } else if (!motion.isAnimating) {
-      motion.repeat();
-    }
+  RenderObject createRenderObject(BuildContext context) => _RenderLinesIn(animation);
+}
+
+class _RenderLinesIn extends RenderProxyBox {
+  _RenderLinesIn(this._animation);
+
+  final Animation<double> _animation;
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _animation.addListener(markNeedsPaint);
   }
 
   @override
-  void dispose() {
-    motion.dispose();
-    super.dispose();
+  void detach() {
+    _animation.removeListener(markNeedsPaint);
+    super.detach();
   }
-}
-
-/// Błysk przebiegający co kilka sekund po powierzchni o danym kształcie.
-class Shine extends StatefulWidget {
-  const Shine({super.key, required this.shape});
-
-  final ShapeBorder shape;
 
   @override
-  State<Shine> createState() => _ShineState();
-}
-
-class _ShineState extends State<Shine> with SingleTickerProviderStateMixin, LoopingMotion {
-  @override
-  Duration get loop => const Duration(milliseconds: 3800);
-
-  @override
-  Widget build(BuildContext context) => IgnorePointer(child: CustomPaint(painter: _ShinePainter(motion, widget.shape)));
-}
-
-class _ShinePainter extends CustomPainter {
-  _ShinePainter(this.motion, this.shape) : super(repaint: motion);
-
-  final Animation<double> motion;
-  final ShapeBorder shape;
-
-  /// Część pętli zajęta błyskiem; reszta to przerwa.
-  static const _active = 0.24;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (motion.value == 0 || motion.value > _active) {
+  void paint(PaintingContext context, Offset offset) {
+    if (_animation.isCompleted) {
+      super.paint(context, offset);
       return;
     }
-    final band = size.width * 0.35;
-    final left = -band + (size.width + 2 * band) * Curves.easeInOut.transform(motion.value / _active) - band / 2;
-    canvas
-      ..clipPath(shape.getOuterPath(Offset.zero & size))
-      ..skew(-0.35, 0)
-      ..drawRect(
-        Rect.fromLTWH(left, 0, band, size.height),
-        Paint()
-          ..shader = const LinearGradient(colors: [Color(0x00FFFFFF), Color(0xE6FFFFFF), Color(0x00FFFFFF)])
-              .createShader(Rect.fromLTWH(left, 0, band, size.height)),
-      );
-  }
 
-  @override
-  bool shouldRepaint(_ShinePainter oldDelegate) => oldDelegate.shape != shape;
-}
-
-/// Rzecz, która oddycha: rozciąga się w górę od nieruchomej dolnej krawędzi, a pod palcem przechyla się w jego stronę.
-class Floating extends StatefulWidget {
-  const Floating({super.key, required this.child, this.amount = 1});
-
-  final Widget child;
-
-  /// Siła ruchu: 0 zatrzymuje, wartości pośrednie wygaszają go płynnie.
-  final double amount;
-
-  @override
-  State<Floating> createState() => _FloatingState();
-}
-
-class _FloatingState extends State<Floating> with SingleTickerProviderStateMixin, LoopingMotion {
-  static const _maxTilt = 0.16;
-  static const _stretch = 0.01;
-
-  Offset _tilt = Offset.zero;
-
-  @override
-  Duration get loop => const Duration(seconds: 5);
-
-  void _follow(PointerEvent event) {
-    final size = context.size;
-    if (size == null || MediaQuery.disableAnimationsOf(context)) {
-      return;
+    final lines = <(RenderParagraph, Rect)>[];
+    void collect(RenderObject node) {
+      if (node is! RenderParagraph) {
+        node.visitChildren(collect);
+        return;
+      }
+      final count = max(1, (node.size.height / node.getFullHeightForCaret(const TextPosition(offset: 0))).round());
+      final height = node.size.height / count;
+      for (var line = 0; line < count; line++) {
+        lines.add((node, Rect.fromLTWH(0, line * height, node.size.width, height)));
+      }
     }
-    final x = (event.localPosition.dx / size.width * 2 - 1).clamp(-1.0, 1.0);
-    final y = (event.localPosition.dy / size.height * 2 - 1).clamp(-1.0, 1.0);
-    setState(() => _tilt = Offset(x, y));
+
+    visitChildren(collect);
+
+    final elapsed = _animation.value * (Motion.queue + Motion.line).inMilliseconds;
+    final step = min(Motion.step.inMilliseconds, Motion.queue.inMilliseconds / max(1, lines.length));
+    for (final (index, (paragraph, line)) in lines.indexed) {
+      final progress = ((elapsed - index * step) / Motion.line.inMilliseconds).clamp(0.0, 1.0);
+      if (progress == 0) {
+        break;
+      }
+      final entered = Motion.curve.transform(progress);
+      final origin = offset + MatrixUtils.transformPoint(paragraph.getTransformTo(this), Offset.zero) + Offset((entered - 1) * Motion.distance, 0);
+      final bounds = line.shift(origin);
+      context.canvas
+        ..save()
+        ..clipRect(bounds)
+        ..saveLayer(bounds, Paint()..color = Color.fromRGBO(0, 0, 0, entered));
+      context.paintChild(paragraph, origin);
+      context.canvas
+        ..restore()
+        ..restore();
+    }
   }
-
-  void _release(PointerEvent _) => setState(() => _tilt = Offset.zero);
-
-  @override
-  Widget build(BuildContext context) => Listener(
-    onPointerDown: _follow,
-    onPointerMove: _follow,
-    onPointerUp: _release,
-    onPointerCancel: _release,
-    child: TweenAnimationBuilder<Offset>(
-      tween: Tween(end: _tilt),
-      duration: Motion.slow,
-      curve: Motion.easeOut,
-      builder: (context, tilt, child) => AnimatedBuilder(
-        animation: motion,
-        builder: (context, child) => Transform(
-          alignment: Alignment.bottomCenter,
-          transform: Matrix4.identity()
-            ..setEntry(3, 2, 0.0012)
-            ..scaleByDouble(1, 1 + widget.amount * _stretch * (1 - math.cos(motion.value * 2 * math.pi)) / 2, 1, 1)
-            ..rotateX(-tilt.dy * _maxTilt * widget.amount)
-            ..rotateY(tilt.dx * _maxTilt * widget.amount),
-          child: child,
-        ),
-        child: child,
-      ),
-      child: widget.child,
-    ),
-  );
 }

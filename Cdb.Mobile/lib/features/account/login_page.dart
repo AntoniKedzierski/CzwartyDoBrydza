@@ -85,14 +85,8 @@ class _LoginPageState extends State<LoginPage> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text(
-                                  'Czwarty do brydża',
-                                  style: TextStyle(fontSize: AppText.xl, fontWeight: FontWeight.w700),
-                                ),
-                                Text(
-                                  login ? 'Zaloguj się, aby przeglądać swoje systemy.' : 'Załóż konto, aby tworzyć własne systemy.',
-                                  style: TextStyle(fontSize: AppText.sm, color: AppColors.textMuted),
-                                ),
+                                const Text('Czwarty do brydża', style: AppText.title),
+                                Text(login ? 'Zaloguj się, aby przeglądać swoje systemy.' : 'Załóż konto, aby tworzyć własne systemy.'),
                               ],
                             ),
                           ),
@@ -143,18 +137,13 @@ class _LoginPageState extends State<LoginPage> {
                       const SizedBox(height: Space.s4),
                       Wrap(
                         crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: Space.s2,
                         children: [
-                          Text(
-                            login ? 'Nie masz konta?' : 'Masz już konto?',
-                            style: TextStyle(fontSize: AppText.sm, color: AppColors.textMuted),
-                          ),
-                          TextButton(
-                            style: TextButton.styleFrom(minimumSize: const Size(44, 44), foregroundColor: AppColors.accent),
+                          Text(login ? 'Nie masz konta?' : 'Masz już konto?'),
+                          AppButton(
+                            label: login ? 'Zarejestruj się' : 'Zaloguj się',
+                            icon: login ? AppIcon.userPlus : AppIcon.logIn,
                             onPressed: () => _switch(login ? _Mode.register : _Mode.login),
-                            child: Text(
-                              login ? 'Zarejestruj się' : 'Zaloguj się',
-                              style: const TextStyle(fontSize: AppText.sm, fontWeight: FontWeight.w700),
-                            ),
                           ),
                         ],
                       ),

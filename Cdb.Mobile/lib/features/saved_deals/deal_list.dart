@@ -251,7 +251,7 @@ class _DealListState extends State<DealList> {
           ],
         ),
         Expanded(
-          child: RefreshIndicator(
+          child: RefreshIndicator.noSpinner(
             onRefresh: _ask,
             child: ListView(
               padding: const EdgeInsets.all(Space.s4),
@@ -261,17 +261,12 @@ class _DealListState extends State<DealList> {
                     padding: const EdgeInsets.only(bottom: Space.s3),
                     child: Text(
                       'Stuknij rozdanie, żeby obejrzeć je ze wszystkimi kartami. Strzałką otworzysz je w trybie replay: widzisz wtedy tylko swoje karty i licytujesz je od nowa.',
-                      style: TextStyle(fontSize: AppText.sm, color: AppColors.textMuted, height: 1.45),
                     ),
                   ),
                 if (rows != null && rows.isEmpty)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: Space.s5),
-                    child: Text(
-                      _emptyText(),
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: AppColors.textMuted, fontSize: AppText.base),
-                    ),
+                    child: Text(_emptyText(), textAlign: TextAlign.center),
                   ),
                 for (final row in rows ?? const <_Row>[])
                   Padding(

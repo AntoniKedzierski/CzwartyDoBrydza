@@ -127,6 +127,12 @@ class DigestCard {
 
   late final List<DigestCall> calls = asList(json['calls']).map(DigestCall.new).toList();
 
+  /// To samo ustalenie dla części odzywek.
+  DigestCard withCalls(List<DigestCall> calls) => DigestCard({
+    ...json,
+    'calls': [for (final call in calls) call.json],
+  });
+
   /// Konwencja albo nazwa ustalenia.
   String? get title => asStr(json['title']);
 

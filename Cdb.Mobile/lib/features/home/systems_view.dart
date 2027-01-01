@@ -6,7 +6,6 @@ import '../../core/models.dart';
 import '../../shell/navigation.dart';
 import '../../ui/controls.dart';
 import '../../ui/icons.dart';
-import '../../ui/motion.dart';
 import '../../ui/theme.dart';
 import '../../ui/tiles.dart';
 import '../bidding/bidding_page.dart';
@@ -44,38 +43,33 @@ class SystemsView extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = context.watch<SystemsController>();
     final systems = controller.systems;
-    final padding = MediaQuery.paddingOf(context);
 
     if (!controller.loaded) {
-      return controller.error == null ? const Center(child: Spinner(size: 28)) : RetryNote(text: controller.error!, onRetry: controller.refresh);
+      return controller.error == null ? const Loading() : RetryNote(text: controller.error!, onRetry: controller.refresh);
     }
 
-    return RefreshIndicator(
-      edgeOffset: padding.top,
+    return RefreshIndicator.noSpinner(
       onRefresh: controller.refresh,
       child: ListView.separated(
         key: const PageStorageKey('systems'),
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: padding + const EdgeInsets.symmetric(horizontal: Space.s4),
+        padding: const EdgeInsets.all(Space.s4),
         itemCount: systems.length + 1,
         separatorBuilder: (_, _) => const SizedBox(height: Space.s3),
         itemBuilder: (context, index) {
           if (index == systems.length) {
-            return Reveal(
-              order: 3,
-              child: DashedCard(label: 'Nowy', onTap: () => _create(context)),
+            return Align(
+              alignment: Alignment.centerLeft,
+              child: AppButton(label: 'Nowy', icon: AppIcon.plus, onPressed: () => _create(context)),
             );
           }
           final system = systems[index];
-          return Reveal(
-            order: index.clamp(0, 7),
-            child: ListCard(
-              leading: const IconMedallion(AppIcon.layers),
-              title: system.name,
-              subtitle: inflect(system.bidCount, 'odzywka', 'odzywki', 'odzywek'),
-              trailing: AppIconView(AppIcon.chevron, color: AppColors.textSoft),
-              onTap: () => _open(system),
-            ),
+          return ListCard(
+            leading: const AppIconView(AppIcon.layers),
+            title: system.name,
+            subtitle: inflect(system.bidCount, 'odzywka', 'odzywki', 'odzywek'),
+            trailing: const AppIconView(AppIcon.chevron),
+            onTap: () => _open(system),
           );
         },
       ),
@@ -94,6 +88,6 @@ class RetryNote extends StatelessWidget {
   Widget build(BuildContext context) => EmptyState(
     icon: AppIcon.server,
     text: text,
-    action: AppButton(label: 'Spróbuj ponownie', icon: AppIcon.repeat, variant: ButtonVariant.glass, onPressed: onRetry),
+    action: AppButton(label: 'Spróbuj ponownie', icon: AppIcon.repeat, onPressed: onRetry),
   );
 }

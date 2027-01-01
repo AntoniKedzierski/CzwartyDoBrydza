@@ -215,7 +215,7 @@ class _DuoPageState extends State<DuoPage> {
                   SetupCard(
                     title: 'Koniec sesji',
                     children: [
-                      Text(ended.message, style: const TextStyle(fontSize: AppText.base, height: 1.45)),
+                      Text(ended.message),
                       Align(
                         alignment: Alignment.centerLeft,
                         child: AppButton(label: 'Wróć do ustawień', icon: AppIcon.back, variant: ButtonVariant.primary, onPressed: realtime.clearEnded),
@@ -327,7 +327,6 @@ class _DuoPageState extends State<DuoPage> {
       children: [
         Text(
           'Siadacie jako para — ty i znajomy przeciwko dwóm botom. Otwierającego losuje się w każdym rozdaniu, więc obaj ćwiczycie obie strony sekwencji. Ustawienia poniżej obowiązują oboje.',
-          style: TextStyle(fontSize: AppText.sm, color: AppColors.textMuted, height: 1.45),
         ),
         Field(
           label: 'System licytacyjny',

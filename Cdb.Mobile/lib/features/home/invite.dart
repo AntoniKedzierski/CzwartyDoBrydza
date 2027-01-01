@@ -26,7 +26,7 @@ Future<void> inviteToGame(BuildContext context, String friendUserId) {
 /// Kogo zaprosić do gry - tylko ci, którzy mogą teraz usiąść.
 Future<void> chooseWhomToInvite(BuildContext context) => showPanelSheet<void>(
   context,
-  title: 'ZAPROŚ DO GRY',
+  title: 'Zaproś do gry',
   builder: (sheetContext) {
     final friends = (sheetContext.watch<RealtimeController>().friends?.friends ?? const []).where((friend) => friend.presence == 'Online').toList();
     if (friends.isEmpty) {

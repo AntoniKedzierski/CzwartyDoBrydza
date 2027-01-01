@@ -1,300 +1,223 @@
-import 'dart:math' as math;
+import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/models.dart';
+import '../../ui/choice.dart';
 import '../../ui/controls.dart';
 import '../../ui/icons.dart';
-import '../../ui/packed_rows.dart';
+import '../../ui/motion.dart';
+import '../../ui/suits.dart';
 import '../../ui/theme.dart';
 import '../../ui/tiles.dart';
+import 'openings_flow.dart';
 import 'systems_controller.dart';
 
-/// System jako karta kolekcjonerska z herbem. Zwinięta pokazuje skrót, rozwinięta (`progress` = 1) dokłada pod nim wszystkie
-/// założenia i przewija je pod nieruchomą nazwą. Rozmiar nadaje jej ten, kto ją stawia.
+/// Skrót systemu w karcie, którą wyciąga się jak z bidding boxa. Zwinięta pokazuje opis i otwarcia na wysokości jednego, a na jej
+/// dolnej krawędzi leżą przyciski ekranu. Pociągnięta w górę rośnie za palcem w obie strony, odsłania resztę systemu i wypycha
+/// przyciski dołem; pociągnięta w dół - wraca.
+///
+/// Zwinięta ma tyle wysokości, ile potrzebuje treść, ale nie więcej, niż zostawia `above`. Dół stoi w miejscu, zmienia się góra.
 class SystemCard extends StatelessWidget {
-  const SystemCard({super.key, required this.progress, required this.scrolled, required this.header, required this.highlight, required this.details});
+  const SystemCard(this.system, {super.key, required this.above, required this.below, required this.actionsHeight, required this.actions});
 
-  final double progress;
-  final double scrolled;
-  final Widget header;
-  final Widget highlight;
-  final Widget details;
+  final SystemDigest system;
 
-  /// Jeden odstęp dla całego widoku: opis - otwarcia - przyciski - pasek zakładek.
-  static const gap = Space.s5;
+  /// Najmniejsza pusta przestrzeń nad zwiniętą kartą i ta pod przyciskami.
+  final double above;
+  final double below;
+  final double actionsHeight;
+  final Widget actions;
 
-  /// Odstęp treści od boków karty i otwarć od siebie nawzajem.
-  static const inset = Space.s3;
+  static const _gap = Space.s3;
 
-  /// Nazwa i opis trzymają się dalej od boków niż reszta treści: razem z `inset` 36 px.
-  static const textInset = EdgeInsets.symmetric(horizontal: 36 - inset);
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final BoxConstraints(maxWidth: outer, maxHeight: height) = constraints;
+      final width = outer - 2 * Space.s4;
+      final column = (width - _gap) / 2;
 
-  static CrestBorder get _shape => CrestBorder(
-    radius: 40,
-    bottomRadius: 36,
-    crestHeight: 44,
-    crestWidth: 210,
-    // Krawędź rysuje `_CardLight`; tu zajmuje tylko swoje miejsce.
-    side: const BorderSide(color: Colors.transparent, width: 1.5),
-  );
+      // Wszystko, co w zwiniętej karcie nie jest opisem ani otwarciami: uchwyt, marginesy i dół zasłonięty przez przyciski.
+      final frame = BidBoxCard.handleHeight(context) + 2 * Space.s4 + actionsHeight / 2;
+      final room = height - above - below - actionsHeight / 2 - frame;
 
-  static const gradientStops = [0.0, 0.4, 1.0];
+      double summaryHeight(int? maxLines) =>
+          system.summary.isEmpty ? 0 : measureHeight(context, TextSpan(children: labelSpans(system.summary, AppText.small)), width, maxLines: maxLines) + _gap;
 
-  static List<Color> get gradientColors {
-    final top = AppColors.behindText(Color.lerp(AppColors.strong, AppColors.surfaceBase, 0.35)!);
-    return [top, Color.lerp(top, AppColors.surfaceBase, 0.55)!, Color.lerp(top, AppColors.surfaceBase, 0.82)!];
-  }
-
-  /// Treść rozpływa się u góry, gdy wjeżdża pod nazwę, i u dołu, przy zaokrąglonej krawędzi.
-  Shader _fade(Rect bounds) {
-    final top = math.min(scrolled, 20) / bounds.height;
-    return LinearGradient(
-      begin: Alignment.topCenter,
-      end: Alignment.bottomCenter,
-      colors: const [Colors.transparent, Colors.black, Colors.black, Colors.transparent],
-      stops: [0, top, 1 - 28 / bounds.height, 1],
-    ).createShader(bounds);
-  }
-
-  static Future<void> _change(BuildContext context) => showPanelSheet<void>(
-    context,
-    title: 'TWÓJ SYSTEM',
-    builder: (sheetContext) {
-      final controller = context.read<SystemsController>();
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final system in controller.systems)
-            MenuRow(
-              icon: AppIcon.layers,
-              label: system.name,
-              current: system.id == controller.chosen?.id,
-              onTap: () {
-                Navigator.of(sheetContext).pop();
-                controller.choose(system.id);
-              },
-            ),
-        ],
+      final flow = OpeningsFlow.fit(
+        system.openings,
+        room: room - summaryHeight(null),
+        tightRoom: room - summaryHeight(1),
+        gap: _gap,
+        heightOf: (card, {required wide, most}) => FactCard(card, most: most).measure(context, wide ? width : column),
       );
+      final content = summaryHeight(flow.tight ? 1 : null) + flow.height;
+      final collapsed = (1 - (above + max(0, room - content)) / height).clamp(0.0, 1.0);
+
+      return _PulledCard(card: this, flow: flow, collapsed: collapsed, height: height);
     },
   );
-
-  @override
-  Widget build(BuildContext context) => Stack(
-    fit: StackFit.expand,
-    children: [
-      DecoratedBox(
-        decoration: ShapeDecoration(
-          shape: _shape,
-          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: gradientColors, stops: gradientStops),
-          shadows: [
-            BoxShadow(color: AppColors.strong.withValues(alpha: 0.18), blurRadius: 40, offset: const Offset(0, -4)),
-            const BoxShadow(color: Color(0x99000000), blurRadius: 32, offset: Offset(0, 18)),
-          ],
-        ),
-      ),
-      CustomPaint(painter: _CardLight(_shape, AppColors.highlight, AppColors.strong)),
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: inset),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            header,
-            Expanded(
-              child: ShaderMask(
-                blendMode: BlendMode.dstIn,
-                shaderCallback: _fade,
-                child: ClipRect(
-                  child: OverflowBox(
-                    alignment: Alignment.topCenter,
-                    minHeight: 0,
-                    maxHeight: double.infinity,
-                    child: Transform.translate(
-                      offset: Offset(0, -scrolled),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          highlight,
-                          ExcludeSemantics(
-                            excluding: progress < 1,
-                            child: Transform.translate(
-                              offset: Offset(0, 32 * (1 - progress)),
-                              child: Opacity(opacity: const Interval(0.25, 0.9).transform(progress), child: details),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-      Positioned.fill(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final center = _shape.shoulderCenter(constraints.maxWidth);
-            return Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Positioned(
-                  left: center.dx - RoundButton.size / 2,
-                  top: center.dy - RoundButton.size / 2,
-                  child: RoundButton(label: 'Zmień system', icon: AppIcon.swap, onPressed: () => _change(context)),
-                ),
-              ],
-            );
-          },
-        ),
-      ),
-    ],
-  );
 }
 
-/// Światło pada z góry, zza herbu: rozjaśnia garb od środka i gaśnie na krawędzi, im niżej, tym mocniej.
-class _CardLight extends CustomPainter {
-  const _CardLight(this.shape, this.edge, this.light);
+class _PulledCard extends StatefulWidget {
+  const _PulledCard({required this.card, required this.flow, required this.collapsed, required this.height});
 
-  final ShapeBorder shape;
-  final Color edge;
-  final Color light;
+  final SystemCard card;
+  final OpeningsFlow flow;
+
+  /// Jaką część widoku zajmuje zwinięta karta i jak wysoki jest widok.
+  final double collapsed;
+  final double height;
+
+  /// Dół karty wyciągniętej w danym stopniu, od dołu widoku.
+  double bottom(double pulled) => (1 - pulled) * (card.below + card.actionsHeight / 2);
+
+  /// Góra karty wyciągniętej w danym stopniu, od góry widoku.
+  double top(double pulled) => (1 - pulled) * (1 - collapsed) * height;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    final outline = shape.getOuterPath(rect.deflate(0.75));
-    final crest = Offset(size.width / 2, SystemHeader.emblemCentre);
-    Shader fade(double radius, List<(Color, double)> colors) =>
-        RadialGradient(colors: [for (final (color, alpha) in colors) color.withValues(alpha: alpha)])
-            .createShader(Rect.fromCircle(center: crest, radius: radius));
+  State<_PulledCard> createState() => _PulledCardState();
+}
 
-    canvas
-      ..save()
-      ..clipPath(outline)
-      ..drawRect(rect, Paint()..shader = fade(130, [(light, 0.3), (light, 0.1), (light, 0)]))
-      ..restore()
-      ..drawPath(
-        outline,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.5
-          ..shader = fade(size.width, [(edge, 0.7), (edge, 0.35), (edge, 0.14)]),
-      );
+class _PulledCardState extends State<_PulledCard> with SingleTickerProviderStateMixin {
+  /// Jak daleko karta jest wyciągnięta: od 0 (zwinięta) do 1.
+  final _pulled = ValueNotifier(0.0);
+
+  /// Przejście z karty poprzedniego systemu: krawędzie dojeżdżają z miejsca, w którym stały.
+  late final _change = AnimationController(vsync: this, duration: Motion.shape, value: 1);
+  ({String title, double top, double bottom, double pulled})? _from;
+
+  late final _moving = Listenable.merge([_pulled, _change]);
+
+  double get _left => 1 - Curves.easeInOutCubic.transform(_change.value);
+
+  @override
+  void didUpdateWidget(_PulledCard old) {
+    super.didUpdateWidget(old);
+    final pulled = _pulled.value;
+    if (old.card.system.systemId != widget.card.system.systemId) {
+      _from = (title: old.card.system.name, top: old.top(pulled), bottom: old.bottom(pulled), pulled: pulled);
+      _pulled.value = 0;
+      if (!MediaQuery.disableAnimationsOf(context)) {
+        _change.forward(from: 0);
+      }
+    } else if (old.collapsed != widget.collapsed) {
+      _pulled.value = 0;
+    }
   }
 
   @override
-  bool shouldRepaint(_CardLight oldDelegate) => oldDelegate.shape != shape || oldDelegate.edge != edge || oldDelegate.light != light;
-}
+  void dispose() {
+    _change.dispose();
+    _pulled.dispose();
+    super.dispose();
+  }
 
-/// Herb i nazwa.
-class SystemHeader extends StatelessWidget {
-  const SystemHeader(this.system, {super.key});
+  bool _onDrag(DraggableScrollableNotification drag) {
+    final way = drag.maxExtent - drag.minExtent;
+    _pulled.value = way <= 0 ? 0 : ((drag.extent - drag.minExtent) / way).clamp(0.0, 1.0);
+    return true;
+  }
 
-  final SystemDigest system;
-
-  static const _emblem = 64.0;
-
-  /// Wysokość środka herbu na karcie - stąd pada światło.
-  static const emblemCentre = Space.s3 + _emblem / 2;
+  static Future<void> _choose(BuildContext context) async {
+    final controller = context.read<SystemsController>();
+    final id = await showChoice<String>(
+      context,
+      label: 'Twój system',
+      choices: [
+        for (final system in controller.systems)
+          (value: system.id, label: system.name, child: null, current: system.id == controller.chosen?.id, enabled: true, onLongPress: null),
+      ],
+    );
+    if (id != null && id != controller.chosen?.id) {
+      await controller.choose(id);
+    }
+  }
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: Space.s3),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
+  Widget build(BuildContext context) {
+    final SystemCard(:below, :actionsHeight, :actions, :system) = widget.card;
+
+    return Stack(
+      fit: StackFit.expand,
       children: [
-        Container(
-          width: _emblem,
-          height: _emblem,
-          alignment: Alignment.center,
-          decoration: squircleBox(
-            radius: Radii.lg,
-            color: AppColors.surfaceBase,
-            side: BorderSide(color: AppColors.highlight.withValues(alpha: 0.4)),
+        NotificationListener<DraggableScrollableNotification>(
+          onNotification: _onDrag,
+          child: DraggableScrollableSheet(
+            key: ValueKey((system.systemId, widget.collapsed)),
+            initialChildSize: widget.collapsed,
+            minChildSize: widget.collapsed,
+            snap: true,
+            builder: (context, controller) => AnimatedBuilder(animation: _moving, builder: (context, _) => _card(context, controller, _pulled.value, _left)),
           ),
-          child: const AppLogo(size: 46),
         ),
-        const SizedBox(height: Space.s3),
-        Padding(
-          padding: SystemCard.textInset,
-          child: Text(
-            system.name,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: AppText.xxl + 2, letterSpacing: -1, fontWeight: FontWeight.w800, height: 1.2, color: AppColors.highlight),
+        AnimatedBuilder(
+          animation: _moving,
+          builder: (context, child) => Positioned(
+            left: 0,
+            right: 0,
+            bottom: below - max(_pulled.value, _left * (_from?.pulled ?? 0)) * (below + actionsHeight),
+            height: actionsHeight,
+            child: child!,
           ),
+          child: actions,
         ),
       ],
-    ),
+    );
+  }
+
+  /// Klucz z systemem: po jego zmianie tekst wjeżdża od nowa.
+  Widget _lines(String part, List<Widget> children) => LinesIn(
+    key: ValueKey((widget.card.system.systemId, part)),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: SystemCard._gap, children: children),
   );
-}
 
-/// To, po czym poznaje się system: typ i otwarcia na wysokości jednego.
-class SystemHighlight extends StatelessWidget {
-  const SystemHighlight(this.system, {super.key});
+  Widget _card(BuildContext context, ScrollController controller, double pulled, double left) {
+    final SystemCard(:system, :actionsHeight) = widget.card;
+    final covered = (1 - pulled) * actionsHeight / 2;
+    final cut = pulled == 0 && widget.flow.tight;
 
-  final SystemDigest system;
+    final from = left > 0 ? _from : null;
+    final (top, bottom) = (widget.top(pulled), widget.bottom(pulled));
+    final rise = from == null ? 0.0 : left * (top - from.top);
+    final tall = from == null ? null : widget.height - top + rise;
 
-  @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      const SizedBox(height: Space.s2),
-      if (system.summary.isNotEmpty)
-        Padding(
-          padding: SystemCard.textInset,
-          child: Text(
-            system.summary,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: AppText.base, height: 1.4),
-          ),
-        ),
-      const SizedBox(height: SystemCard.gap),
-      PackedRows(spacing: SystemCard.inset, children: [for (final card in system.openings) FactCard(card)]),
-    ],
-  );
-}
-
-/// Pozostałe założenia, sekcja pod sekcją: te same karty co w skrócie, tak samo upakowane.
-class SystemDetails extends StatelessWidget {
-  const SystemDetails(this.system, {super.key});
-
-  final SystemDigest system;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: Space.s6),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final section in system.sections) ...[
-          Padding(
-            padding: const EdgeInsets.only(top: SystemCard.gap, bottom: SystemCard.inset),
-            child: Text(
-              section.title,
-              style: TextStyle(fontSize: AppText.base, fontWeight: FontWeight.w700, color: AppColors.highlight),
-            ),
-          ),
-          Column(
+    // Panel stoi już w nowym miejscu, a karta w trakcie przejścia wystaje ponad niego albo jeszcze go nie wypełnia.
+    return OverflowBox(
+      alignment: Alignment.bottomCenter,
+      minHeight: tall,
+      maxHeight: tall,
+      child: Padding(
+        padding: EdgeInsets.only(bottom: from == null ? bottom : bottom + left * (from.bottom - bottom)),
+        child: BidBoxCard(
+          from: from == null ? null : (from.title, left),
+          title: system.name,
+          corner: AppButton(label: 'Zmień system', icon: AppIcon.swap, iconOnly: true, framed: false, onPressed: () => _choose(context)),
+          controller: controller,
+          // Ostatni wiersz musi dać się wysunąć nad przyciski, dopóki leżą na karcie.
+          padding: EdgeInsets.fromLTRB(Space.s4, Space.s4, Space.s4, Space.s4 + covered),
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: SystemCard.inset,
+            spacing: SystemCard._gap,
             children: [
-              if (section.cards.isNotEmpty) PackedRows(spacing: SystemCard.inset, children: [for (final card in section.cards) FactCard(card)]),
-              if (section.tags.isNotEmpty) TagWrap(section.tags),
+              _lines('zwinięta', [
+                if (system.summary.isNotEmpty) SuitedText(system.summary, maxLines: cut ? 1 : null, overflow: cut ? TextOverflow.ellipsis : null),
+                OpeningsView(widget.flow, cut: cut),
+              ]),
+              if (pulled > 0)
+                _lines('reszta', [
+                  for (final section in system.sections) ...[
+                    SectionTitle(section.title),
+                    for (final card in section.cards) FactCard(card),
+                    if (section.tags.isNotEmpty) SuitedText(section.tags.join(', ')),
+                  ],
+                ]),
             ],
           ),
-        ],
-      ],
-    ),
-  );
+        ),
+      ),
+    );
+  }
 }

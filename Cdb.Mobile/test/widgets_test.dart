@@ -19,9 +19,11 @@ import 'package:cdb_client/features/simulation/logic.dart';
 import 'package:cdb_client/features/simulation/simulation_page.dart';
 import 'package:cdb_client/features/trio/trio_page.dart';
 import 'package:cdb_client/shell/navigation.dart';
-import 'package:cdb_client/ui/palette.dart';
+import 'package:cdb_client/ui/settings.dart';
+import 'package:cdb_client/ui/suits.dart';
 import 'package:cdb_client/ui/theme.dart';
 import 'package:cdb_client/ui/tiles.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -429,33 +431,44 @@ final _server = MockClient((request) async {
   return http.Response('Nie ma: $method $path', 404);
 });
 
+/// Domyślne pismo testów ma każdy znak szeroki na em, więc nic by się nie mieściło.
 Future<void> _loadFonts() async {
-  final loader = FontLoader(appFont);
-  for (final name in ['Regular', 'Bold', 'Light', 'ExtraBold']) {
-    final bytes = File('assets/fonts/PlusJakartaSans-$name.ttf').readAsBytesSync();
-    loader.addFont(Future.value(ByteData.view(bytes.buffer)));
+  for (final (family, file) in [
+    ('Inconsolata', 'Inconsolata-Variable'),
+    ('Kode Mono', 'KodeMono-Variable'),
+    ('Suits Inconsolata', 'Suits-Inconsolata'),
+    ('Suits KodeMono', 'Suits-KodeMono'),
+  ]) {
+    final bytes = File('assets/fonts/$file.ttf').readAsBytesSync();
+    await (FontLoader(family)..addFont(Future.value(ByteData.view(bytes.buffer)))).load();
   }
-  await loader.load();
 }
 
-Future<void> _pumpPage(WidgetTester tester, Widget page) async {
+Future<void> _pumpPage(WidgetTester tester, Widget page, {AppFont font = AppFont.kodeMono, bool light = false}) async {
   tester.view.physicalSize = const Size(360, 780);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 
-  SharedPreferences.setMockInitialValues({});
+  SharedPreferences.setMockInitialValues({'cdb.font': font.name, 'cdb.light': light});
   final api = Api(await ApiClient.create(httpClient: _server));
   final auth = AuthController(api);
+  final settings = AppSettings(await SharedPreferences.getInstance());
 
   await tester.pumpWidget(
     MultiProvider(
       providers: [
         Provider<Api>.value(value: api),
+        ChangeNotifierProvider<AppSettings>.value(value: settings),
         ChangeNotifierProvider<AuthController>.value(value: auth),
         ChangeNotifierProvider<RealtimeController>(create: (_) => RealtimeController(api, auth)),
       ],
-      child: PaletteScope(
-        builder: (_) => MaterialApp(theme: buildTheme(), navigatorKey: navigatorKey, home: page),
+      child: Consumer<AppSettings>(
+        builder: (_, settings, _) => MaterialApp(
+          theme: buildTheme(font: settings.font, light: settings.light),
+          themeAnimationStyle: AnimationStyle.noAnimation,
+          navigatorKey: navigatorKey,
+          home: page,
+        ),
       ),
     ),
   );
@@ -489,6 +502,85 @@ Future<void> _settle(WidgetTester tester, [int steps = 10]) async {
 void main() {
   setUpAll(_loadFonts);
 
+  test('znaki kolorów: ta sama wysokość, rysunek od krawędzi do krawędzi', () {
+    final files = Directory('assets/suits').listSync().whereType<File>().toList();
+    expect(files, hasLength(5));
+    for (final file in files) {
+      final svg = file.readAsStringSync();
+      final box = RegExp(r'viewBox="0 0 (\d+) 100"').firstMatch(svg)!;
+      final numbers = [for (final match in RegExp(r'[\d.]+').allMatches(RegExp(' d="([^"]+)"').firstMatch(svg)![1]!)) double.parse(match[0]!)];
+      final xs = [for (var i = 0; i < numbers.length; i += 2) numbers[i]]..sort();
+      final ys = [for (var i = 1; i < numbers.length; i += 2) numbers[i]]..sort();
+      expect((xs.first, xs.last, ys.first, ys.last), (0.0, double.parse(box[1]!), 0.0, 100.0), reason: file.path);
+    }
+  });
+
+  // Gęstość emulatora i ułamkowe położenie - to na nich znaki wisiały o piksel nad linią pisma.
+  for (final font in AppFont.values) {
+    testWidgets('znaki kolorów stoją na linii pisma jak litery: ${font.family}', (tester) async {
+      tester.view.physicalSize = const Size(2000, 1200);
+      tester.view.devicePixelRatio = 2.625;
+      addTearDown(tester.view.reset);
+      final area = GlobalKey();
+      final marks = suitNames.keys.where((suit) => suit != 'NoColor').toList();
+      for (final (size, weight, shift) in [
+        (14.0, FontWeight.w400, 0.0),
+        (14.0, FontWeight.w700, 0.3),
+        (16.0, FontWeight.w700, 0.55),
+        (22.0, FontWeight.w400, 0.8),
+      ]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: buildTheme(font: font, light: false),
+            home: Material(
+              child: RepaintBoundary(
+                key: area,
+                child: Padding(
+                  padding: EdgeInsets.only(top: 10 + shift),
+                  child: Text.rich(
+                    TextSpan(
+                      style: TextStyle(fontSize: size, fontWeight: weight),
+                      children: [
+                        for (final suit in marks) ...[const TextSpan(text: 'E '), suitSpan(suit, size), const TextSpan(text: ' ')],
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        final boundary = area.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+        final image = await tester.runAsync(() => boundary.toImage(pixelRatio: 2.625));
+        final pixels = (await tester.runAsync(() => image!.toByteData()))!;
+        // Kolejne kształty w wierszu: przedziały kolumn, w których coś jest, z górą i dołem.
+        final shapes = <(int, int)>[];
+        (int, int)? open;
+        for (var x = 0; x < image!.width; x++) {
+          int? top, bottom;
+          for (var y = 0; y < image.height; y++) {
+            final at = (y * image.width + x) * 4;
+            if ([0, 1, 2].any((channel) => pixels.getUint8(at + channel) > 128) && pixels.getUint8(at + 3) > 128) {
+              top ??= y;
+              bottom = y;
+            }
+          }
+          if (top != null) {
+            open = open == null ? (top, bottom!) : (top < open.$1 ? top : open.$1, bottom! > open.$2 ? bottom : open.$2);
+          } else if (open != null) {
+            shapes.add(open);
+            open = null;
+          }
+        }
+        // Między N i T jest prześwit, więc bez atu to dwa kształty.
+        expect(shapes, hasLength(marks.length * 2 + 1), reason: '$size $weight');
+        expect({for (final shape in shapes) shape.$2}, hasLength(1), reason: 'wspólny dół, $size $weight: $shapes');
+        final tops = [for (final shape in shapes) shape.$1]..sort();
+        expect(tops.last - tops.first, lessThanOrEqualTo(1), reason: 'wspólna góra, $size $weight: $shapes');
+      }
+    });
+  }
+
   testWidgets('logowanie', (tester) async {
     await _pumpPage(tester, const LoginPage());
     expect(find.text('Zaloguj się'), findsWidgets);
@@ -510,7 +602,6 @@ void main() {
       await _settle(tester);
       expect(find.text(content), findsOneWidget);
       expect(find.text('Dodaj'), tab == 'Social' ? findsOneWidget : findsNothing);
-      expect(find.bySemanticsLabel('Ustawienia'), findsOneWidget);
     }
 
     await tester.fling(find.text('Pełna gra'), const Offset(300, 0), 1000);
@@ -545,46 +636,74 @@ void main() {
     }
   });
 
-  testWidgets('paleta zmienia się na żywo, a widok zostaje ten sam', (tester) async {
-    addTearDown(() => activePalette.value = palettes.first);
+  testWidgets('karta systemu: warianty pod sobą, konwencja przy odzywce, zmiana systemu', (tester) async {
     await _pumpPage(tester, const HomePage());
-    await tester.tap(find.text('Trening'));
-    await _settle(tester);
-    await tester.tap(find.byTooltip('Ustawienia'));
-    await _settle(tester);
-    for (final palette in palettes.reversed) {
-      await tester.tap(find.text(palette.name));
-      await _settle(tester);
-      expect(activePalette.value, palette);
-      expect(Theme.of(tester.element(find.text('Pełna gra'))).scaffoldBackgroundColor, palette.base);
-      expect(tester.widget<Text>(find.text('Pełna gra')).style?.color, TileTone.primary.foreground);
-      expect(find.text('PALETA'), findsOneWidget);
-    }
-  });
-
-  testWidgets('karta systemu: warianty pod sobą, konwencja przy odzywce, karty upakowane w rzędy', (tester) async {
-    await _pumpPage(tester, const HomePage());
-    Rect card(String text) => tester.getRect(
-      find.ancestor(
-        of: find.byWidgetPredicate((widget) => widget is Text && (widget.data == text || widget.data == FactCard.unbroken(text))),
-        matching: find.byType(FactCard),
-      ),
-    );
+    Rect card(String text) => tester.getRect(find.ancestor(of: find.text(text), matching: find.byType(FactCard)));
 
     expect(find.text('WJ Jassem'), findsOneWidget);
     expect(card('18+ PC'), card('12-14 PC, zrównoważona'));
-    // Trzy obok siebie się nie mieszczą. Rząd dostaje ta wyższa, a dwie równe stoją razem.
     expect(card('12-17 PC, 4+ kart').top, greaterThan(card('18+ PC').bottom));
-    expect(card('12-17 PC, 4+ kart').top, card('12-17 PC, 5+ kart').top);
-    expect(card('12-17 PC, 4+ kart').left, card('18+ PC').left);
-    expect(card('12-17 PC, 5+ kart').right, card('18+ PC').right);
+    await _reveal(tester, find.text('Stayman'), find.byType(Scrollable).last);
     expect(find.textContaining('Blok', findRichText: true), findsOneWidget);
-    expect(find.text('Stayman'), findsOneWidget);
 
     await tester.tap(find.bySemanticsLabel('Zmień system'));
     await _settle(tester);
     expect(find.text(_summary['name'] as String), findsOneWidget);
   });
+
+  testWidgets('ustawienia: motyw i czcionka zmieniają się na żywo i zostają zapamiętane', (tester) async {
+    await _pumpPage(tester, const HomePage(), font: AppFont.inconsolata);
+    ThemeData theme() => Theme.of(tester.element(find.text('Granie')));
+    expect((theme().colorScheme.surface, theme().colorScheme.onSurface), (AppColors.black, AppColors.white));
+    await tester.tap(find.byTooltip('Ustawienia'));
+    await _settle(tester);
+    await tester.tap(find.text('Jasny'));
+    await tester.tap(find.text('Kode Mono'));
+    await _settle(tester);
+    expect((theme().colorScheme.surface, theme().colorScheme.onSurface), (AppColors.white, AppColors.black));
+    expect(theme().textTheme.bodyMedium!.fontFamily, 'Kode Mono');
+    expect(find.text('Czcionka'), findsOneWidget);
+
+    final restored = AppSettings(await SharedPreferences.getInstance());
+    expect((restored.font, restored.light), (AppFont.kodeMono, true));
+  });
+
+  // Czerń, biel i kolory kart, żadnych zaokrągleń ani cieni - na każdym ekranie, który da się narysować bez huba.
+  for (final light in [false, true]) {
+    testWidgets('monochrom: ${light ? 'jasny' : 'ciemny'}', (tester) async {
+      final allowed = {AppColors.black, AppColors.white, Colors.transparent};
+      for (final page in const [
+        LoginPage(),
+        HomePage(),
+        SimulationPage(),
+        PracticePage(),
+        BiddingPage(systemId: 's1'),
+        ManageSystemsPage(),
+        SavedDealsPage(),
+        AnalyzerPage(dealId: 'd1'),
+      ]) {
+        // Szersze pismo i tak sprawdzają pozostałe testy.
+        await _pumpPage(tester, page, font: AppFont.inconsolata, light: light);
+        await _settle(tester);
+        expect(Theme.of(tester.element(find.byType(Scaffold).first)).colorScheme.surface, light ? AppColors.white : AppColors.black);
+        for (final widget in tester.allWidgets) {
+          if (widget is DecoratedBox && widget.decoration is BoxDecoration) {
+            final box = widget.decoration as BoxDecoration;
+            expect(allowed, contains(box.color ?? AppColors.black), reason: '$page: $box');
+            expect([box.borderRadius, box.boxShadow, box.gradient], everyElement(isNull), reason: '$page: $box');
+            expect(box.shape, BoxShape.rectangle);
+          }
+          if (widget is RichText) {
+            expect(widget.text.toPlainText(includePlaceholders: false), isNot(matches(RegExp('[♠♥♦♣♤♡♢♧]'))), reason: '$page');
+            expect(allowed, contains(widget.text.style?.color ?? AppColors.white), reason: '$page: ${widget.text.toPlainText()}');
+          }
+          if (widget is Material) {
+            expect(allowed, contains(widget.color ?? AppColors.black), reason: '$page: $widget');
+          }
+        }
+      }
+    });
+  }
 
   testWidgets('social: zaproszenia, znajomi i co można z nimi zrobić', (tester) async {
     await _pumpPage(tester, const HomePage());
@@ -670,7 +789,7 @@ void main() {
     expect(find.text('Wartość kontraktu'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('Lewy'));
     await _settle(tester);
-    expect(find.text('ILE LEW BIORĄ'), findsOneWidget);
+    expect(find.text('Ile lew biorą'), findsOneWidget);
     await tester.tapAt(const Offset(180, 20));
     await _settle(tester);
 
@@ -745,11 +864,14 @@ void main() {
     await _pumpPage(tester, const SavedDealsPage());
     await _settle(tester);
     expect(find.text('120 rozdań'), findsOneWidget);
-    expect(find.text('4♥ N · rozdanie 1'), findsOneWidget);
+    expect(find.byWidgetPredicate((widget) => widget is SuitedText && widget.text == '4♥ N · rozdanie 1'), findsOneWidget);
     expect(find.bySemanticsLabel('Następna strona'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('Edytuj nazwę, tagi i komentarz'));
     await _settle(tester);
     expect(find.text('Edytuj zapisane rozdanie'), findsOneWidget);
+    // W polu widać nasz znak, a wartość zostaje zwykłym tekstem.
+    expect(tester.renderObject<RenderEditable>(find.byElementPredicate((e) => e.renderObject is RenderEditable).first).plainText, '4\uE003 N · rozdanie 1');
+    expect(tester.widget<TextField>(find.byType(TextField).first).controller!.text, '4♥ N · rozdanie 1');
 
     await _pumpPage(tester, const SharedDealsPage());
     await _settle(tester);

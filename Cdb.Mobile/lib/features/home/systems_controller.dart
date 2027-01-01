@@ -25,7 +25,8 @@ class SystemsController extends ChangeNotifier {
 
   int _generation = 0;
 
-  /// Pobiera wszystko od nowa, a do tego czasu pokazuje to, co było.
+  /// Pobiera wszystko od nowa, a do tego czasu pokazuje to, co było - także skrót poprzedniego systemu, bo karta przechodzi z niego
+  /// płynnie w nowy.
   Future<void> refresh() async {
     final generation = ++_generation;
     final api = _auth.api;
@@ -39,7 +40,7 @@ class SystemsController extends ChangeNotifier {
       systems = list;
       loaded = true;
       chosen = list.where((system) => system.id == remembered).firstOrNull ?? _richest(list);
-      if (digest?.systemId != chosen?.id) {
+      if (chosen == null) {
         digest = null;
       }
       error = null;
@@ -57,6 +58,9 @@ class SystemsController extends ChangeNotifier {
     } catch (reason) {
       if (generation == _generation) {
         error = describeError(reason);
+        if (digest?.systemId != chosen?.id) {
+          digest = null;
+        }
         notifyListeners();
       }
     }

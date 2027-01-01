@@ -10,8 +10,10 @@ import '../../core/api_client.dart';
 import '../../core/models.dart';
 import '../../core/session.dart';
 import '../../shell/navigation.dart';
+import '../../ui/box.dart';
 import '../../ui/controls.dart';
 import '../../ui/icons.dart';
+import '../../ui/suits.dart';
 import '../../ui/theme.dart';
 import '../../ui/toolbar.dart';
 import '../practice/pickers.dart';
@@ -400,10 +402,8 @@ class _SystemWorkspaceState extends State<SystemWorkspace> {
   /// Edytor nad drzewem - na wąskim ekranie jedyna droga do niego. Przeciągnięcie w dół go chowa.
   void _openEditor(NodePath target) {
     _dispatch((state) => state.select(target));
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
+    showSheet<void>(
+      context,
       builder: (sheetContext) => DraggableScrollableSheet(
         expand: false,
         initialChildSize: 0.92,
@@ -413,20 +413,15 @@ class _SystemWorkspaceState extends State<SystemWorkspace> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(Space.s4, 0, Space.s4, Space.s2),
+              padding: const EdgeInsets.symmetric(horizontal: Space.s4, vertical: Space.s2),
               child: Row(
                 children: [
-                  const Expanded(
-                    child: Text(
-                      'Edycja odzywki',
-                      style: TextStyle(fontSize: AppText.base, fontWeight: FontWeight.w700),
-                    ),
-                  ),
+                  const Expanded(child: Text('Edycja odzywki', style: AppText.heading)),
                   AppButton(label: 'Gotowe', icon: AppIcon.check, size: ButtonSize.small, onPressed: () => Navigator.of(sheetContext).pop()),
                 ],
               ),
             ),
-            Divider(height: 1, color: AppColors.borderSubtle),
+            Divider(),
             Expanded(
               child: Padding(
                 padding: EdgeInsets.only(bottom: MediaQuery.of(sheetContext).viewInsets.bottom),
@@ -447,7 +442,7 @@ class _SystemWorkspaceState extends State<SystemWorkspace> {
     final locked = _embedded;
     showPanelSheet<void>(
       context,
-      title: 'SYSTEM',
+      title: 'System',
       builder: (sheetContext) => StatefulBuilder(
         builder: (_, setSheet) {
           void close(VoidCallback action) {
@@ -472,14 +467,8 @@ class _SystemWorkspaceState extends State<SystemWorkspace> {
                   Text.rich(
                     TextSpan(
                       children: [
-                        TextSpan(
-                          text: 'Edytujesz  ',
-                          style: TextStyle(color: AppColors.textMuted),
-                        ),
-                        TextSpan(
-                          text: _state.system.systemName,
-                          style: const TextStyle(fontWeight: FontWeight.w700),
-                        ),
+                        TextSpan(text: 'Edytujesz  '),
+                        TextSpan(text: _state.system.systemName, style: AppText.strong),
                       ],
                     ),
                   ),
@@ -580,7 +569,7 @@ class _SystemWorkspaceState extends State<SystemWorkspace> {
 
     showPanelSheet<void>(
       context,
-      title: 'GAŁĄŹ',
+      title: 'Gałąź',
       builder: (sheetContext) {
         MenuRow row(AppIcon icon, String label, VoidCallback action, {bool enabled = true}) => MenuRow(
           icon: icon,
@@ -629,7 +618,7 @@ class _SystemWorkspaceState extends State<SystemWorkspace> {
 
   void _openShortcuts() => showPanelSheet<void>(
     context,
-    title: 'SKRÓTY KLAWISZOWE',
+    title: 'Skróty klawiszowe',
     builder: (_) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -641,15 +630,7 @@ class _SystemWorkspaceState extends State<SystemWorkspace> {
               for (final (keys, what) in shortcutGroups[index].shortcuts)
                 Row(
                   children: [
-                    Container(
-                      width: 140,
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                      decoration: squircleBox(
-                        side: BorderSide(color: AppColors.borderStrong),
-                        radius: Radii.xs,
-                      ),
-                      child: Text(keys, style: const TextStyle(fontFamily: 'monospace')),
-                    ),
+                    SizedBox(width: 140, child: Tag(child: Text(keys))),
                     const SizedBox(width: Space.s3),
                     Expanded(child: Text(what)),
                   ],
@@ -690,17 +671,11 @@ class _SystemWorkspaceState extends State<SystemWorkspace> {
               children: [
                 // Tylko kopia może zostać w tyle za wzorcem, i tylko jej właściciel dostaje propozycję aktualizacji.
                 if (current?.seedUpdateAvailable == true)
-                  Container(
-                    color: AppColors.surfaceOverlay,
+                  Padding(
                     padding: const EdgeInsets.all(Space.s3),
                     child: Row(
                       children: [
-                        Expanded(
-                          child: Text(
-                            'System wzorcowy „${current!.forkedFromName}” został zmieniony po utworzeniu tej kopii.',
-                            style: const TextStyle(fontSize: AppText.sm),
-                          ),
-                        ),
+                        Expanded(child: Text('System wzorcowy „${current!.forkedFromName}” został zmieniony po utworzeniu tej kopii.')),
                         const SizedBox(width: Space.s2),
                         AppButton(label: 'Pobierz zmiany', icon: AppIcon.download, size: ButtonSize.small, onPressed: _busy ? null : _refork),
                       ],
@@ -745,10 +720,7 @@ class _SystemWorkspaceState extends State<SystemWorkspace> {
                 if (narrow)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(Space.s4, Space.s2, Space.s4, 0),
-                    child: Text(
-                      'Przytrzymaj odzywkę albo stuknij ołówek przy zaznaczonej, aby ją edytować.',
-                      style: TextStyle(fontSize: AppText.xs, color: AppColors.textMuted),
-                    ),
+                    child: Text('Przytrzymaj odzywkę albo stuknij ołówek przy zaznaczonej, aby ją edytować.'),
                   ),
                 Expanded(
                   child: narrow
@@ -776,17 +748,10 @@ class _SystemWorkspaceState extends State<SystemWorkspace> {
                                   setState(() => _editorWidth = (_editorWidth - details.delta.dx).clamp(320, constraints.maxWidth - 360)),
                               child: MouseRegion(
                                 cursor: SystemMouseCursors.resizeColumn,
-                                child: Container(
-                                  width: 12,
-                                  color: AppColors.surfaceBase,
-                                  child: VerticalDivider(width: 12, color: AppColors.borderSubtle),
-                                ),
+                                child: Container(width: 12, alignment: Alignment.center, child: const VerticalDivider(width: 12)),
                               ),
                             ),
-                            SizedBox(
-                              width: _editorWidth,
-                              child: ColoredBox(color: AppColors.surfaceRaised, child: _editor()),
-                            ),
+                            SizedBox(width: _editorWidth, child: _editor()),
                           ],
                         ),
                 ),
@@ -861,10 +826,7 @@ class ValidationPanel extends StatelessWidget {
 
     return Container(
       constraints: BoxConstraints(maxHeight: height * 0.4),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceRaised,
-        border: Border(top: BorderSide(color: AppColors.borderStrong)),
-      ),
+      decoration: BoxDecoration(border: Border(top: appLine(context))),
       child: InPanel(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -873,17 +835,12 @@ class ValidationPanel extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(Space.s4, Space.s2, Space.s3, Space.s2),
               child: Row(
                 children: [
-                  Expanded(
-                    child: Text(
-                      'Wynik walidacji ${issues.isEmpty ? '- brak problemów.' : '- ${issues.length} problem(ów).'}',
-                      style: const TextStyle(fontSize: InPanel.fontSize, fontWeight: FontWeight.w700),
-                    ),
-                  ),
+                  Expanded(child: Text('Wynik walidacji ${issues.isEmpty ? '- brak problemów.' : '- ${issues.length} problem(ów).'}', style: AppText.strong)),
                   AppButton(label: 'Zamknij', icon: AppIcon.close, onPressed: onClose),
                 ],
               ),
             ),
-            Divider(height: 1, color: AppColors.borderSubtle),
+            Divider(),
             Flexible(
               child: ListView.separated(
                 shrinkWrap: true,
@@ -893,39 +850,26 @@ class ValidationPanel extends StatelessWidget {
                 itemBuilder: (_, index) {
                   final issue = issues[index];
                   final stale = !targets.containsKey(issue);
-                  final color = switch (issue.severity) {
-                    'Error' => AppColors.danger,
-                    'Warning' => AppColors.amberFlame,
-                    _ => AppColors.accent,
-                  };
 
-                  return Opacity(
-                    opacity: stale ? 0.5 : 1,
+                  return AppCard(
+                    padding: const EdgeInsets.all(Space.s2),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Tooltip(
                           message: stale ? 'Ta odzywka została usunięta po walidacji. Sprawdź system ponownie.' : 'Pokaż odzywkę w drzewku',
-                          child: InkWell(
-                            customBorder: squircle(Radii.sm),
+                          child: Box(
+                            framed: false,
+                            crossed: stale,
                             onTap: stale ? null : () => onSelect(issue),
-                            child: Container(
-                              padding: const EdgeInsets.all(Space.s2),
-                              decoration: BoxDecoration(
-                                border: Border(left: BorderSide(color: color, width: 3)),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    _severityLabels[issue.severity] ?? issue.severity,
-                                    style: TextStyle(fontWeight: FontWeight.w700, color: color),
-                                  ),
-                                  Text(issue.message),
-                                  Text(issue.path, style: TextStyle(color: AppColors.textMuted)),
-                                  if (issue.conventionContext != null) Text(issue.conventionContext!, style: TextStyle(color: AppColors.accentBright)),
-                                ],
-                              ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Text(_severityLabels[issue.severity] ?? issue.severity, style: AppText.strong),
+                                SuitedText(issue.message),
+                                SuitedText(issue.path),
+                                if (issue.conventionContext != null) SuitedText(issue.conventionContext!),
+                              ],
                             ),
                           ),
                         ),

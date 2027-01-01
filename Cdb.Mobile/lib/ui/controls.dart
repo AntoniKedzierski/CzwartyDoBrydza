@@ -1,42 +1,43 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'glass.dart';
+import 'box.dart';
 import 'icons.dart';
-import 'motion.dart';
+import 'mosaic.dart';
+import 'suits.dart';
 import 'theme.dart';
+import 'motion.dart';
+import 'choice.dart';
 
-/// Kontrolki wspólne dla całej aplikacji - odpowiednik `src/ui` klienta webowego. Czego używa się drugi raz, to jest kontrolka:
-/// widoki nie ustawiają wysokości, wcięć ani stopnia pisma klikalnych rzeczy, tylko biorą je stąd (DESIGN.md, rozdz. 6 i 8).
+/// Kontrolki wspólne dla całej aplikacji. Czego używa się drugi raz, to jest kontrolka: widoki nie rysują ramek ani nie
+/// ustawiają kolorów, tylko składają się z tego, co jest tutaj (DESIGN.md, rozdz. 6 i 8).
 
-/// Znacznik „to stoi w arkuszu albo oknie": wszystko pod nim jest `small` i pisane jednym stopniem (DESIGN.md, rozdz. 5).
+/// Znacznik „to stoi w arkuszu albo oknie": wszystko pod nim jest `small` (DESIGN.md, rozdz. 5).
 class InPanel extends InheritedWidget {
   const InPanel({super.key, required super.child});
 
   static bool of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<InPanel>() != null;
 
-  /// Stopień pisma w panelu - jeden dla etykiet, pozycji, przycisków i komentarzy.
-  static const fontSize = AppText.xs;
-
   @override
   bool updateShouldNotify(InPanel oldWidget) => false;
 }
 
-ButtonSize _sizeFor(BuildContext context, ButtonSize? requested) => requested ?? (InPanel.of(context) ? ButtonSize.small : ButtonSize.normal);
+ButtonSize sizeOf(BuildContext context) => InPanel.of(context) ? ButtonSize.small : ButtonSize.normal;
 
 enum ButtonVariant {
   standard,
-  primary,
-  danger,
 
-  /// Przycisk pływający nad treścią - shell i ekran startowy.
-  glass,
+  /// Jedna rzecz na widok - ta, od której się zaczyna.
+  primary,
+
+  /// Rzecz nieodwracalna. Na razie wygląda jak każda inna.
+  danger,
 }
 
 /// Przycisk: rozmiar, styl, ikonka, ewentualnie sama ikonka. Każdy przycisk z tekstem ma ikonkę (DESIGN.md, rozdz. 3).
+/// Wyłączony traci ramkę.
 class AppButton extends StatelessWidget {
   const AppButton({
     super.key,
@@ -46,11 +47,9 @@ class AppButton extends StatelessWidget {
     this.size,
     this.variant = ButtonVariant.standard,
     this.iconOnly = false,
+    this.framed = true,
     this.badges = const [],
     this.selected = false,
-    this.shrinkLabel = false,
-    this.shine = false,
-    this.minWidth = 0,
   });
 
   final String label;
@@ -59,125 +58,56 @@ class AppButton extends StatelessWidget {
   final ButtonSize? size;
   final ButtonVariant variant;
   final bool iconOnly;
+  final bool framed;
   final List<Widget> badges;
 
-  /// Stan, a nie komenda - bieżąca strona pagera. Tło akcentu, ale nie `primary`.
+  /// Stan, a nie komenda - bieżąca strona pagera.
   final bool selected;
 
-  /// Etykieta może się skurczyć z wielokropkiem - dla komendy, która nie oddaje słowa, kiedy na pasku brakuje miejsca.
-  final bool shrinkLabel;
+  static const _badge = 28.0;
 
-  /// Przycisk świeci, a co kilka sekund przebiega po nim błysk - dla tej jednej rzeczy, od której zaczyna się zabawa.
-  final bool shine;
-  final double minWidth;
-
-  /// Szerokość, jaką przycisk zajmie, liczona tymi samymi miarami, którymi jest rysowany. Pasek narzędzi pyta o nią, żeby
-  /// wiedzieć, kiedy słowa przestają się mieścić - mierzy, a nie zgaduje progiem szerokości ekranu.
-  static double measure({
-    required String label,
-    AppIcon? icon,
-    ButtonSize size = ButtonSize.normal,
-    bool iconOnly = false,
-    int badges = 0,
-    TextScaler textScaler = TextScaler.noScaling,
-  }) {
-    final iconWidth = icon == null ? 0.0 : size.iconSize;
-    final badgeWidth = badges * 26.0;
-    if (iconOnly) {
-      return size.height + badgeWidth;
-    }
-    final painter = TextPainter(
-      text: TextSpan(
-        text: label,
-        style: TextStyle(fontSize: size.fontSize, fontWeight: FontWeight.w600, fontFamily: appFont, fontFeatures: appFontFeatures, letterSpacing: 0),
-      ),
-      textDirection: TextDirection.ltr,
-      textScaler: textScaler,
-      maxLines: 1,
-    )..layout();
-    return size.padding * 2 + iconWidth + (icon == null ? 0 : size.gap) + painter.width + badgeWidth + 1;
-  }
+  /// Szerokość, jaką przycisk zajmie przy danym stylu tekstu. Pasek narzędzi pyta o nią, żeby wiedzieć, kiedy słowa przestają
+  /// się mieścić - mierzy, a nie zgaduje progiem szerokości ekranu.
+  static double measure(String label, {required TextStyle style, required TextScaler textScaler, bool iconOnly = false, int badges = 0}) =>
+      (iconOnly
+          ? ButtonSize.normal.height
+          : ButtonSize.padding * 2 + ButtonSize.icon + ButtonSize.gap + measureText(label, style.merge(AppText.strong), textScaler)) +
+      badges * (_badge + ButtonSize.gap);
 
   @override
   Widget build(BuildContext context) {
-    final resolved = _sizeFor(context, size);
+    final ButtonSize(:height, :scale) = size ?? sizeOf(context);
     final enabled = onPressed != null;
-    final primary = variant == ButtonVariant.primary;
-    // Szkło w nagłówku jest zaokrąglone do połowy wysokości; duży przycisk stoi obok `primary` i ma rogi takie jak on.
-    final radius = variant == ButtonVariant.glass && resolved != ButtonSize.large ? resolved.height / 2 : resolved.radius;
 
-    final background = primary ? AppColors.primary : (selected ? AppColors.accentSoft : AppColors.surfaceOverlay);
-    final foreground = primary ? AppColors.onPrimary : (selected ? AppColors.accent : AppColors.textPrimary);
-    final border = primary ? AppColors.primary : (selected ? AppColors.accent : AppColors.borderStrong);
-    final pressed = switch (variant) {
-      ButtonVariant.danger => AppColors.dangerSoft,
-      ButtonVariant.primary => AppColors.primaryEnd,
-      ButtonVariant.glass => AppColors.accentGlow,
-      ButtonVariant.standard => AppColors.surfaceHover,
-    };
-
-    final text = Text(
-      label,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      softWrap: false,
-      style: TextStyle(
-        fontSize: resolved.fontSize,
-        fontWeight: FontWeight.w600,
-        color: foreground,
-        height: 1.2,
-        letterSpacing: 0,
-        fontFamily: appFont,
-        fontFeatures: appFontFeatures,
-      ),
-    );
-
-    final content = Row(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        if (icon != null)
-          AppIconView(
-            icon!,
-            // Bez słowa obok ikonka sama niesie znaczenie, więc jest większa.
-            size: resolved.iconSize + (iconOnly && variant == ButtonVariant.glass ? 6 : 0),
-            color: variant == ButtonVariant.danger && iconOnly ? AppColors.danger : foreground,
-          ),
-        // Słowo zawsze może się skrócić: przycisk ściśnięty przez układ traci końcówkę słowa, a nie wystaje poza swoje miejsce.
-        if (!iconOnly) ...[if (icon != null) SizedBox(width: resolved.gap), Flexible(child: text)],
-        for (final badge in badges) Padding(padding: const EdgeInsets.only(left: 6), child: badge),
-      ],
-    );
-
-    final button = Opacity(
-      opacity: enabled ? 1 : 0.45,
-      child: Pressable(
-        onTap: onPressed,
-        shape: squircle(radius),
-        highlight: pressed,
-        haptic: primary ? HapticFeedback.mediumImpact : null,
-        surface: (child) => variant == ButtonVariant.glass || primary
-            ? GlassSurface(radius: radius, tint: primary ? background : null, glow: shine && enabled, child: child)
-            : DecoratedBox(
-                decoration: squircleBox(
-                  color: background,
-                  radius: radius,
-                  side: BorderSide(color: border),
+    final button = Box(
+      onTap: onPressed,
+      framed: framed && enabled,
+      selected: selected,
+      filled: enabled && variant == ButtonVariant.primary,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: height, maxHeight: height, minWidth: height),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: iconOnly ? 0 : ButtonSize.padding * scale),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: ButtonSize.gap * scale,
+            children: [
+              if (icon != null) AppIconView(icon!, size: (framed ? ButtonSize.icon : ButtonSize.bareIcon) * scale),
+              // Przycisk ściśnięty przez układ traci końcówkę słowa, a nie wystaje poza swoje miejsce.
+              if (!iconOnly)
+                Flexible(
+                  child: SuitedText(
+                    label,
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.strong.copyWith(fontSize: AppText.small * scale),
+                  ),
                 ),
-                child: child,
-              ),
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            if (shine && enabled) Positioned.fill(child: Shine(shape: squircle(radius))),
-            Container(
-              height: resolved.height,
-              constraints: BoxConstraints(minWidth: math.max(resolved.height, minWidth)),
-              padding: EdgeInsets.symmetric(horizontal: iconOnly ? 0 : resolved.padding),
-              // `Container.alignment` rozciągałoby przycisk na całą wolną szerokość.
-              child: Center(widthFactor: 1, child: content),
-            ),
-          ],
+              for (final badge in badges) SizedBox(width: _badge, child: badge),
+            ],
+          ),
         ),
       ),
     );
@@ -195,58 +125,84 @@ class AppButton extends StatelessWidget {
   }
 }
 
-/// Okrągły szklany przycisk z samą ikonką, przypięty do krawędzi czegoś większego.
-class RoundButton extends StatelessWidget {
-  const RoundButton({super.key, required this.label, required this.icon, required this.onPressed});
+double measureText(String text, TextStyle style, TextScaler textScaler) {
+  final painter = TextPainter(
+    text: TextSpan(text: text, style: style),
+    textDirection: TextDirection.ltr,
+    textScaler: textScaler,
+    maxLines: 1,
+  )..layout();
+  return painter.width.ceilToDouble() + 1;
+}
 
-  static const size = 48.0;
+/// Nazwa skrócona tak, żeby się zmieściła. Wielokropek staje zawsze za literą albo cyfrą, a nie za spacją czy znakiem, i nigdy w
+/// środku nawiasu - zaczęty nawias znika w całości.
+String shortenName(String name, bool Function(String) fits) {
+  if (fits(name)) {
+    return name;
+  }
+  final letters = name.characters;
+  for (var length = letters.length - 1; length > 0; length--) {
+    final start = letters.take(length).string.replaceFirst(RegExp(r'[(\[][^)\]]*$'), '').replaceFirst(RegExp(r'[^\p{L}\p{N}]+$', unicode: true), '');
+    if (start.isNotEmpty && fits('$start…')) {
+      return '$start…';
+    }
+  }
+  return '…';
+}
 
-  final String label;
-  final AppIcon icon;
-  final VoidCallback? onPressed;
+/// Wysokość, jaką tekst zajmie po złamaniu do podanej szerokości.
+double measureHeight(BuildContext context, InlineSpan text, double width, {int? maxLines}) {
+  final painter = TextPainter(
+    text: TextSpan(style: DefaultTextStyle.of(context).style, children: [text]),
+    textDirection: TextDirection.ltr,
+    textScaler: MediaQuery.textScalerOf(context),
+    maxLines: maxLines,
+    ellipsis: maxLines == null ? null : '…',
+  )..layout(maxWidth: width);
+  final height = painter.height;
+  painter.dispose();
+  return height;
+}
+
+/// Naklejka: kontrakt, słowo kluczowe, licznik.
+class Tag extends StatelessWidget {
+  const Tag({super.key, required this.child, this.onTap});
+
+  final Widget child;
+  final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    enabled: onPressed != null,
-    label: label,
-    onTap: onPressed,
-    excludeSemantics: true,
-    child: Tooltip(
-      message: label,
-      child: Pressable(
-        onTap: onPressed,
-        shape: const CircleBorder(),
-        surface: (child) => GlassSurface.round(child: child),
-        highlight: AppColors.accentGlow,
-        child: SizedBox.square(
-          dimension: size,
-          child: Center(child: AppIconView(icon, size: 26, color: AppColors.textPrimary)),
-        ),
+  Widget build(BuildContext context) => Box(
+    onTap: onTap,
+    child: ConstrainedBox(
+      constraints: BoxConstraints(minHeight: onTap == null ? 24 : ButtonSize.normal.height, minWidth: 24),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Space.s1),
+        child: Center(widthFactor: 1, heightFactor: 1, child: child),
       ),
     ),
   );
 }
 
-/// Licznik na wyzwalaczu: liczba aktywnych filtrów, znajomi online, zaproszenia.
+/// Licznik na wyzwalaczu: liczba aktywnych filtrów, znajomi w grupie.
 class CountBadge extends StatelessWidget {
-  const CountBadge(this.count, {super.key, this.pending = false});
+  const CountBadge(this.count, {super.key});
 
   final int count;
-  final bool pending;
 
   @override
-  Widget build(BuildContext context) => Container(
-    constraints: const BoxConstraints(minWidth: 20),
-    height: 20,
-    padding: const EdgeInsets.symmetric(horizontal: 6),
-    alignment: Alignment.center,
-    decoration: squircleBox(color: pending ? AppColors.amberFlame : AppColors.accent, radius: 999),
-    child: Text(
-      '$count',
-      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.onAccent, height: 1),
-    ),
-  );
+  Widget build(BuildContext context) => Tag(child: Text('$count', maxLines: 1));
+}
+
+/// Znak rozwinięcia: w prawo - zwinięte, w dół - rozwinięte.
+class Disclosure extends StatelessWidget {
+  const Disclosure({super.key, this.open = true});
+
+  final bool open;
+
+  @override
+  Widget build(BuildContext context) => RotatedBox(quarterTurns: open ? 1 : 0, child: const AppIconView(AppIcon.chevron, size: 16));
 }
 
 /// Pole tekstowe trzymające wartość, a nie kontroler - widoki trzymają tekst, kontrolka trzyma kursor.
@@ -297,7 +253,7 @@ class TextBox extends StatefulWidget {
 }
 
 class _TextBoxState extends State<TextBox> {
-  late final TextEditingController _controller = TextEditingController(text: widget.value);
+  late final TextEditingController _controller = SuitedController(text: widget.value);
   FocusNode? _ownFocus;
 
   FocusNode get _focus => widget.focusNode ?? (_ownFocus ??= FocusNode());
@@ -312,6 +268,7 @@ class _TextBoxState extends State<TextBox> {
     if (_focus.hasFocus && widget.selectAllOnFocus) {
       _controller.selection = TextSelection(baseOffset: 0, extentOffset: _controller.text.length);
     }
+    setState(() {});
   }
 
   @override
@@ -341,52 +298,47 @@ class _TextBoxState extends State<TextBox> {
 
   @override
   Widget build(BuildContext context) {
-    final small = InPanel.of(context);
-    final size = small ? ButtonSize.small : ButtonSize.normal;
-    final fontSize = small ? InPanel.fontSize : AppText.base;
-    final borderColor = widget.conflict ? AppColors.danger : AppColors.borderStrong;
-
-    // Ramka obejmuje tylko wiersz z marginesem, a nie całą wysokość pola, więc margines ma ją dopełnić (interlinia to 1,5).
-    final line = MediaQuery.textScalerOf(context).scale(fontSize) * 1.5;
-    final vertical = widget.maxLines > 1 ? 10.0 : math.max(0.0, (size.height - line) / 2);
-
-    SquircleInputBorder outline(Color color) => SquircleInputBorder(
-      radius: Radii.sm,
-      borderSide: BorderSide(color: color),
+    final style = DefaultTextStyle.of(context).style.copyWith(fontSize: AppText.small);
+    final field = TextField(
+      controller: _controller,
+      focusNode: _focus,
+      enabled: widget.enabled,
+      obscureText: widget.obscure,
+      autofocus: widget.autofocus,
+      maxLines: widget.maxLines,
+      minLines: widget.maxLines > 1 ? widget.maxLines : null,
+      textAlign: widget.textAlign,
+      autofillHints: widget.autofillHints,
+      keyboardType: widget.number
+          ? TextInputType.numberWithOptions(decimal: widget.decimal, signed: false)
+          : (widget.maxLines > 1 ? TextInputType.multiline : TextInputType.text),
+      inputFormatters: widget.number ? [FilteringTextInputFormatter.allow(RegExp(widget.decimal ? r'[0-9.,]' : r'[0-9]'))] : null,
+      textInputAction: widget.maxLines > 1 ? TextInputAction.newline : (widget.onSubmit != null ? TextInputAction.done : TextInputAction.next),
+      onChanged: widget.onChanged,
+      onSubmitted: widget.onSubmit == null ? null : (_) => widget.onSubmit!(),
+      style: style,
+      cursorOpacityAnimates: false,
+      // Ramkę rysuje `Box`. Podpowiedź odróżnia od wartości kursywa.
+      decoration: InputDecoration.collapsed(
+        hintText: widget.placeholder,
+        hintStyle: style.copyWith(fontStyle: FontStyle.italic),
+      ),
     );
 
-    return SizedBox(
-      height: widget.maxLines == 1 ? size.height : null,
-      child: TextField(
-        controller: _controller,
-        focusNode: _focus,
-        enabled: widget.enabled,
-        obscureText: widget.obscure,
-        autofocus: widget.autofocus,
-        maxLines: widget.maxLines,
-        minLines: widget.maxLines > 1 ? widget.maxLines : null,
-        textAlign: widget.textAlign,
-        autofillHints: widget.autofillHints,
-        keyboardType: widget.number
-            ? TextInputType.numberWithOptions(decimal: widget.decimal, signed: false)
-            : (widget.maxLines > 1 ? TextInputType.multiline : TextInputType.text),
-        inputFormatters: widget.number ? [FilteringTextInputFormatter.allow(RegExp(widget.decimal ? r'[0-9.,]' : r'[0-9]'))] : null,
-        textInputAction: widget.maxLines > 1 ? TextInputAction.newline : (widget.onSubmit != null ? TextInputAction.done : TextInputAction.next),
-        onChanged: widget.onChanged,
-        onSubmitted: widget.onSubmit == null ? null : (_) => widget.onSubmit!(),
-        style: TextStyle(fontSize: fontSize, color: AppColors.textPrimary),
-        cursorColor: AppColors.accent,
-        decoration: InputDecoration(
-          isDense: true,
-          hintText: widget.placeholder,
-          hintStyle: TextStyle(fontSize: fontSize, color: AppColors.textMuted.withValues(alpha: 0.7)),
-          filled: true,
-          fillColor: AppColors.surfaceBase,
-          contentPadding: EdgeInsets.symmetric(horizontal: widget.dense ? 4 : 12, vertical: vertical),
-          enabledBorder: outline(borderColor),
-          disabledBorder: outline(AppColors.borderSubtle),
-          focusedBorder: outline(widget.conflict ? AppColors.danger : AppColors.accent),
-          border: outline(borderColor),
+    return Box(
+      framed: widget.enabled,
+      selected: _focus.hasFocus || widget.conflict,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.enabled ? _focus.requestFocus : null,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: widget.dense ? Space.s1 : Space.s3, vertical: widget.maxLines > 1 ? Space.s3 : 0),
+          child: widget.maxLines > 1
+              ? field
+              : SizedBox(
+                  height: sizeOf(context).height,
+                  child: Center(child: field),
+                ),
         ),
       ),
     );
@@ -406,41 +358,30 @@ class Field extends StatelessWidget {
   final Widget? trailing;
 
   @override
-  Widget build(BuildContext context) {
-    final fontSize = InPanel.of(context) ? InPanel.fontSize : AppText.sm;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: Space.s1),
-          child: Row(
-            children: [
-              Flexible(
-                child: Text(
-                  label,
-                  style: TextStyle(fontSize: fontSize, color: AppColors.textMuted, fontWeight: FontWeight.w600),
-                ),
-              ),
-              if (hint != null) HelpTip(hint!),
-              const Spacer(),
-              ?trailing,
-            ],
-          ),
-        ),
-        child,
-        if (note != null)
-          Padding(
-            padding: const EdgeInsets.only(top: Space.s1),
-            child: Text(
-              note!,
-              style: TextStyle(fontSize: fontSize, color: AppColors.textMuted),
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    mainAxisSize: MainAxisSize.min,
+    spacing: Space.s1,
+    children: [
+      Row(
+        children: [
+          // Tyle ma `HelpTip` - pola obok siebie stoją równo, także gdy tylko jedno go ma.
+          const SizedBox(height: HelpTip.size),
+          Expanded(
+            child: Row(
+              children: [
+                Flexible(child: Text(label, style: AppText.strong)),
+                if (hint != null) HelpTip(hint!),
+              ],
             ),
           ),
-      ],
-    );
-  }
+          ?trailing,
+        ],
+      ),
+      child,
+      if (note != null) SuitedText(note!),
+    ],
+  );
 }
 
 /// Wiersz zaznaczenia: celem jest cały wiersz, nie samo pudełko.
@@ -455,58 +396,30 @@ class CheckRow extends StatelessWidget {
   final Widget? trailing;
 
   @override
-  Widget build(BuildContext context) {
-    final fontSize = InPanel.of(context) ? InPanel.fontSize : AppText.base;
-    final box = Container(
-      width: 20,
-      height: 20,
-      decoration: ShapeDecoration(
-        shape: (radio ? const CircleBorder() : squircle(Radii.xs)).copyWith(
-          side: BorderSide(color: value ? AppColors.accent : AppColors.borderStrong, width: 2),
-        ),
-        color: value && !radio ? AppColors.accent : AppColors.surfaceBase,
-      ),
-      alignment: Alignment.center,
-      child: !value
-          ? null
-          : radio
-          ? Container(
-              width: 8,
-              height: 8,
-              decoration: BoxDecoration(color: AppColors.accent, shape: BoxShape.circle),
-            )
-          : AppIconView(AppIcon.check, size: 14, color: AppColors.onAccent),
-    );
-
-    return Semantics(
-      checked: value,
-      inMutuallyExclusiveGroup: radio,
-      enabled: enabled,
-      child: Opacity(
-        opacity: enabled ? 1 : 0.45,
-        child: InkWell(
-          customBorder: squircle(Radii.sm),
-          onTap: enabled ? () => onChanged(radio ? true : !value) : null,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 44),
-            child: Row(
-              children: [
-                box,
-                const SizedBox(width: Space.s3),
-                Expanded(
-                  child: Text(
-                    label,
-                    style: TextStyle(fontSize: fontSize, color: AppColors.textPrimary),
-                  ),
-                ),
-                ?trailing,
-              ],
+  Widget build(BuildContext context) => Semantics(
+    checked: value,
+    inMutuallyExclusiveGroup: radio,
+    enabled: enabled,
+    child: Box(
+      framed: false,
+      crossed: !enabled,
+      onTap: enabled ? () => onChanged(radio ? true : !value) : null,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 44),
+        child: Row(
+          spacing: Space.s3,
+          children: [
+            Box(
+              filled: value,
+              child: SizedBox.square(dimension: 20, child: value && !radio ? const Center(child: AppIconView(AppIcon.check, size: 14)) : null),
             ),
-          ),
+            Expanded(child: SuitedText(label)),
+            ?trailing,
+          ],
         ),
       ),
-    );
-  }
+    ),
+  );
 }
 
 class ComboOption<T> {
@@ -548,15 +461,12 @@ class ComboBox<T> extends StatelessWidget {
   final String? placeholder;
   final bool enabled;
 
-  /// Nagłówek arkusza z listą - zwykle etykieta pola.
+  /// Czym jest lista dla czytnika ekranu - zwykle etykieta pola.
   final String? title;
   final bool conflict;
 
   @override
   Widget build(BuildContext context) {
-    final small = InPanel.of(context);
-    final size = small ? ButtonSize.small : ButtonSize.normal;
-    final fontSize = small ? InPanel.fontSize : AppText.base;
     final chosen = options.where((option) => option.value == value).firstOrNull;
     final active = enabled && options.isNotEmpty;
 
@@ -565,56 +475,29 @@ class ComboBox<T> extends StatelessWidget {
       enabled: active,
       label: '${title ?? ''} ${chosen?.label ?? placeholder ?? ''}'.trim(),
       excludeSemantics: true,
-      child: Opacity(
-        opacity: active ? 1 : 0.5,
-        child: Material(
-          color: AppColors.surfaceBase,
-          shape: squircle(Radii.sm, side: BorderSide(color: conflict ? AppColors.danger : AppColors.borderStrong)),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: active ? () => _open(context) : null,
-            child: Container(
-              constraints: BoxConstraints(minHeight: size.height),
-              padding: const EdgeInsets.only(left: 12, right: 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: DefaultTextStyle.merge(
-                      style: TextStyle(fontSize: fontSize, color: chosen == null ? AppColors.textMuted : AppColors.textPrimary),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      child: chosen == null
-                          ? Text(placeholder ?? '', maxLines: 1, overflow: TextOverflow.ellipsis)
-                          : (chosen.valueWidget ?? chosen.labelWidget ?? Text(chosen.label, maxLines: 1, overflow: TextOverflow.ellipsis)),
-                    ),
-                  ),
-                  Transform.rotate(angle: 1.5708, child: AppIconView(AppIcon.chevron, size: 16, color: AppColors.textMuted)),
-                ],
-              ),
-            ),
-          ),
-        ),
+      child: PickerBox(
+        conflict: conflict,
+        onTap: active ? () => _open(context) : null,
+        child: chosen?.valueWidget ?? chosen?.labelWidget ?? SuitedText(chosen?.label ?? placeholder ?? '', maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
     );
   }
 
   Future<void> _open(BuildContext context) async {
-    final picked = await showPanelSheet<ComboOption<T>>(
+    final picked = await showChoice<ComboOption<T>>(
       context,
-      title: title,
-      builder: (sheetContext) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final option in options)
-            _OptionRow(
-              selected: option.value == value,
-              disabled: option.disabled,
-              onTap: () => Navigator.of(sheetContext).pop(option),
-              onLongPress: option.onLongPress,
-              child: option.labelWidget ?? Text(option.label),
-            ),
-        ],
-      ),
+      label: title ?? 'Wybierz',
+      choices: [
+        for (final option in options)
+          (
+            value: option,
+            label: option.label,
+            child: option.labelWidget,
+            current: option.value == value,
+            enabled: !option.disabled,
+            onLongPress: option.onLongPress,
+          ),
+      ],
     );
     if (picked != null && picked.value != value) {
       onChanged(picked.value);
@@ -622,106 +505,133 @@ class ComboBox<T> extends StatelessWidget {
   }
 }
 
-class _OptionRow extends StatelessWidget {
-  const _OptionRow({required this.selected, required this.disabled, required this.onTap, required this.child, this.onLongPress});
+/// Zamknięte pole wyboru: pokazuje wartość, a stuknięte otwiera to, z czego się wybiera.
+class PickerBox extends StatelessWidget {
+  const PickerBox({super.key, required this.child, required this.onTap, this.conflict = false});
 
-  final bool selected;
-  final bool disabled;
-  final VoidCallback onTap;
-  final VoidCallback? onLongPress;
   final Widget child;
+  final VoidCallback? onTap;
+  final bool conflict;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    selected: selected,
-    enabled: !disabled,
-    button: true,
-    child: InkWell(
-      customBorder: squircle(Radii.sm),
-      onTap: disabled ? null : onTap,
-      onLongPress: onLongPress,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 44),
-        padding: const EdgeInsets.symmetric(horizontal: Space.s2, vertical: Space.s2),
-        decoration: squircleBox(color: selected ? AppColors.accentSoft : null, radius: Radii.sm),
-        alignment: Alignment.centerLeft,
-        child: DefaultTextStyle.merge(
-          style: TextStyle(
-            fontSize: InPanel.fontSize,
-            color: disabled ? AppColors.danger.withValues(alpha: 0.8) : (selected ? AppColors.accent : AppColors.textPrimary),
-          ),
-          child: child,
-        ),
+  Widget build(BuildContext context) => Box(
+    framed: onTap != null,
+    selected: conflict,
+    onTap: onTap,
+    child: Container(
+      constraints: BoxConstraints(minHeight: sizeOf(context).height),
+      padding: const EdgeInsets.symmetric(horizontal: Space.s3),
+      child: Row(
+        children: [
+          Expanded(child: child),
+          const Disclosure(),
+        ],
       ),
     ),
   );
 }
 
+/// Komórka siatki, w której się wybiera: odzywka, karta, figura. Niedostępna traci ramkę.
+class CellBox extends StatelessWidget {
+  const CellBox({super.key, required this.name, required this.onTap, this.child, this.enabled = true, this.selected = false});
+
+  final String name;
+  final VoidCallback onTap;
+  final Widget? child;
+  final bool enabled;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    enabled: enabled,
+    selected: selected,
+    label: name,
+    onTap: enabled ? onTap : null,
+    excludeSemantics: true,
+    child: Box(
+      framed: enabled,
+      selected: selected,
+      onTap: enabled ? onTap : null,
+      child: SizedBox(height: 44, child: Center(child: child)),
+    ),
+  );
+}
+
+/// Arkusz od dołu bez żadnej treści - rama dla `showPanelSheet` i edytora odzywki.
+Future<R?> showSheet<R>(BuildContext context, {required WidgetBuilder builder}) {
+  final navigator = Navigator.of(context);
+  return navigator.push(
+    _SheetRoute<R>(
+      builder: builder,
+      capturedThemes: InheritedTheme.capture(from: context, to: navigator.context),
+      isScrollControlled: true,
+      useSafeArea: true,
+      barrierLabel: 'Zamknij',
+      modalBarrierColor: Colors.transparent,
+      sheetAnimationStyle: Motion.popup,
+      constraints: const BoxConstraints(maxWidth: 640),
+    ),
+  );
+}
+
+class _SheetRoute<R> extends ModalBottomSheetRoute<R> with MosaicRoute<R> {
+  _SheetRoute({
+    required super.builder,
+    required super.isScrollControlled,
+    super.capturedThemes,
+    super.useSafeArea,
+    super.barrierLabel,
+    super.modalBarrierColor,
+    super.sheetAnimationStyle,
+    super.constraints,
+  });
+}
+
 /// Arkusz od dołu - jedyny sposób, w jaki coś się w tej aplikacji otwiera (DESIGN.md, rozdz. 5: jeden komponent panelu).
 /// Przeciągnięcie w dół albo stuknięcie obok zamyka go; treść przewija się, kiedy jest dłuższa niż ekran.
-///
-/// `dimBackground: false` zostawia ekran nad arkuszem w pełnych kolorach - dla ustawień, których skutek widać od razu.
 Future<R?> showPanelSheet<R>(
   BuildContext context, {
   String? title,
   required WidgetBuilder builder,
   List<Widget> Function(BuildContext context)? footer,
   bool scroll = true,
-  bool dimBackground = true,
-}) {
-  return showModalBottomSheet<R>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    barrierColor: dimBackground ? null : Colors.transparent,
-    constraints: const BoxConstraints(maxWidth: 640),
-    builder: (sheetContext) {
-      final media = MediaQuery.of(sheetContext);
-      final body = Padding(
-        padding: const EdgeInsets.fromLTRB(Space.s4, 0, Space.s4, Space.s4),
-        child: Builder(builder: builder),
-      );
+}) => showSheet<R>(
+  context,
+  builder: (sheetContext) {
+    final media = MediaQuery.of(sheetContext);
+    final body = Padding(
+      padding: const EdgeInsets.all(Space.s4),
+      child: Builder(builder: builder),
+    );
 
-      return InPanel(
-        child: DefaultTextStyle.merge(
-          style: TextStyle(fontSize: InPanel.fontSize, color: AppColors.textPrimary),
-          child: Padding(
-            padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: media.size.height * 0.85),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (title != null)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(Space.s4, 0, Space.s4, Space.s3),
-                      child: Text(
-                        title,
-                        style: TextStyle(fontSize: InPanel.fontSize, fontWeight: FontWeight.w700, color: AppColors.textMuted, letterSpacing: 0.4),
-                      ),
-                    ),
-                  Flexible(child: scroll ? SingleChildScrollView(child: body) : body),
-                  if (footer != null)
-                    Container(
-                      decoration: BoxDecoration(
-                        border: Border(top: BorderSide(color: AppColors.borderSubtle)),
-                      ),
-                      padding: const EdgeInsets.fromLTRB(Space.s4, Space.s3, Space.s4, Space.s3),
-                      child: Builder(
-                        builder: (footerContext) =>
-                            Wrap(alignment: WrapAlignment.end, spacing: Space.s2, runSpacing: Space.s2, children: footer(footerContext)),
-                      ),
-                    ),
-                ],
-              ),
-            ),
+    return InPanel(
+      child: Padding(
+        padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: media.size.height * 0.85),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (title != null) Padding(padding: const EdgeInsets.fromLTRB(Space.s4, Space.s4, Space.s4, 0), child: SectionTitle(title)),
+              Flexible(child: scroll ? SingleChildScrollView(child: body) : body),
+              if (footer != null) ...[
+                const Divider(),
+                Padding(
+                  padding: const EdgeInsets.all(Space.s3),
+                  child: Builder(
+                    builder: (footerContext) => Wrap(alignment: WrapAlignment.end, spacing: Space.s2, runSpacing: Space.s2, children: footer(footerContext)),
+                  ),
+                ),
+              ],
+            ],
           ),
         ),
-      );
-    },
-  );
-}
+      ),
+    );
+  },
+);
 
 /// Część arkusza, oddzielona od poprzedniej kreską.
 class PanelSection extends StatelessWidget {
@@ -732,30 +642,23 @@ class PanelSection extends StatelessWidget {
   final bool first;
 
   @override
-  Widget build(BuildContext context) => Container(
-    decoration: first
-        ? null
-        : BoxDecoration(
-            border: Border(top: BorderSide(color: AppColors.borderSubtle)),
-          ),
-    padding: EdgeInsets.only(top: first ? 0 : Space.s3, bottom: Space.s3),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: Space.s3),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (title != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: Space.s2),
-            child: Text(
-              title!.toUpperCase(),
-              style: TextStyle(fontSize: InPanel.fontSize, fontWeight: FontWeight.w700, color: AppColors.textMuted, letterSpacing: 0.6),
-            ),
+        if (!first)
+          const Padding(
+            padding: EdgeInsets.only(bottom: Space.s3),
+            child: Divider(),
           ),
-        ...spaced(children, Space.s2),
+        ...spaced([if (title != null) SuitedText(title!, style: AppText.strong), ...children], Space.s2),
       ],
     ),
   );
 }
 
+/// Uwaga pod kontrolką; błąd jest w negatywie.
 class PanelNote extends StatelessWidget {
   const PanelNote(this.text, {super.key, this.error = false});
 
@@ -763,10 +666,12 @@ class PanelNote extends StatelessWidget {
   final bool error;
 
   @override
-  Widget build(BuildContext context) => Text(
-    text,
-    style: TextStyle(fontSize: InPanel.of(context) ? InPanel.fontSize : AppText.sm, color: error ? AppColors.danger : AppColors.textMuted, height: 1.4),
-  );
+  Widget build(BuildContext context) => error
+      ? Box(
+          filled: true,
+          child: Padding(padding: const EdgeInsets.all(Space.s2), child: SuitedText(text)),
+        )
+      : SuitedText(text);
 }
 
 List<Widget> spaced(List<Widget> children, double gap) => [
@@ -775,105 +680,107 @@ List<Widget> spaced(List<Widget> children, double gap) => [
 
 /// Pozycja listy komend albo miejsc: do lewej, z ikonką (DESIGN.md, rozdz. 3).
 class MenuRow extends StatelessWidget {
-  const MenuRow({
-    super.key,
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    this.size,
-    this.leave = false,
-    this.current = false,
-    this.trailing,
-    this.enabled = true,
-  });
+  const MenuRow({super.key, required this.icon, required this.label, required this.onTap, this.current = false, this.trailing, this.enabled = true});
 
   final AppIcon icon;
   final String label;
   final VoidCallback onTap;
-  final ButtonSize? size;
-
-  /// Wyjście (wylogowanie): czerwony kolor przy dotknięciu, oddzielone od zwykłych pozycji.
-  final bool leave;
   final bool current;
   final Widget? trailing;
   final bool enabled;
 
   @override
-  Widget build(BuildContext context) {
-    final resolved = _sizeFor(context, size);
-    final color = current ? AppColors.accent : AppColors.textPrimary;
-
-    return Semantics(
-      button: true,
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    selected: current,
+    enabled: enabled,
+    child: Box(
+      framed: false,
       selected: current,
-      enabled: enabled,
-      child: Opacity(
-        opacity: enabled ? 1 : 0.45,
-        child: InkWell(
-          customBorder: squircle(Radii.sm),
-          onTap: enabled ? onTap : null,
-          highlightColor: leave ? AppColors.dangerSoft : AppColors.surfaceHover,
-          child: Container(
-            height: resolved.height,
-            padding: const EdgeInsets.symmetric(horizontal: Space.s3),
-            decoration: squircleBox(color: current ? AppColors.accentSoft : null, radius: Radii.sm),
-            child: Row(
-              children: [
-                AppIconView(icon, size: resolved.iconSize, color: color),
-                const SizedBox(width: Space.s3),
-                Expanded(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: resolved.fontSize, color: color, fontWeight: FontWeight.w600),
-                  ),
-                ),
-                ?trailing,
-              ],
-            ),
-          ),
+      crossed: !enabled,
+      onTap: enabled ? onTap : null,
+      child: Container(
+        height: sizeOf(context).height,
+        padding: const EdgeInsets.symmetric(horizontal: Space.s2),
+        child: Row(
+          spacing: Space.s3,
+          children: [
+            AppIconView(icon),
+            Expanded(child: SuitedText(label, maxLines: 1, overflow: TextOverflow.ellipsis)),
+            ?trailing,
+          ],
         ),
       ),
-    );
-  }
+    ),
+  );
+}
+
+class _DialogRoute<R> extends DialogRoute<R> with MosaicRoute<R> {
+  _DialogRoute({required super.context, required super.builder, super.themes, super.barrierDismissible, super.barrierColor, super.animationStyle});
 }
 
 /// Okno modalne: tytuł, treść, odpowiedzi - małe, przy prawej krawędzi.
+class AppDialog extends StatelessWidget {
+  const AppDialog({super.key, required this.title, required this.child, required this.actions});
+
+  final String title;
+  final Widget child;
+  final List<Widget> actions;
+
+  static Future<R?> open<R>(BuildContext context, {required WidgetBuilder builder, bool dismissible = true}) {
+    final navigator = Navigator.of(context, rootNavigator: true);
+    return navigator.push(
+      _DialogRoute<R>(
+        context: context,
+        builder: builder,
+        themes: InheritedTheme.capture(from: context, to: navigator.context),
+        barrierDismissible: dismissible,
+        barrierColor: Colors.transparent,
+        animationStyle: Motion.popup,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => InPanel(
+    child: Dialog(
+      insetPadding: const EdgeInsets.all(Space.s4),
+      insetAnimationDuration: Duration.zero,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 520),
+        child: Padding(
+          padding: const EdgeInsets.all(Space.s4),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.s4,
+            children: [
+              SectionTitle(title),
+              Flexible(child: SingleChildScrollView(child: child)),
+              Wrap(alignment: WrapAlignment.end, spacing: Space.s2, runSpacing: Space.s2, children: actions),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 Future<R?> showAppDialog<R>(
   BuildContext context, {
   required String title,
   required WidgetBuilder builder,
   required List<Widget> Function(BuildContext dialogContext) actions,
   bool dismissible = true,
-}) {
-  return showDialog<R>(
-    context: context,
-    barrierDismissible: dismissible,
-    builder: (dialogContext) => InPanel(
-      child: AlertDialog(
-        insetPadding: const EdgeInsets.symmetric(horizontal: Space.s4, vertical: Space.s5),
-        titlePadding: const EdgeInsets.fromLTRB(Space.s5, Space.s5, Space.s5, Space.s2),
-        contentPadding: const EdgeInsets.symmetric(horizontal: Space.s5),
-        actionsPadding: const EdgeInsets.all(Space.s4),
-        title: Text(
-          title,
-          style: TextStyle(fontSize: AppText.lg, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
-        ),
-        content: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 520, minWidth: 280),
-          child: SingleChildScrollView(
-            child: DefaultTextStyle.merge(
-              style: TextStyle(fontSize: AppText.sm, color: AppColors.textPrimary, height: 1.45),
-              child: Builder(builder: builder),
-            ),
-          ),
-        ),
-        actions: [Wrap(alignment: WrapAlignment.end, spacing: Space.s2, runSpacing: Space.s2, children: actions(dialogContext))],
-      ),
-    ),
-  );
-}
+}) => AppDialog.open<R>(
+  context,
+  dismissible: dismissible,
+  builder: (dialogContext) => AppDialog(
+    title: title,
+    actions: actions(dialogContext),
+    child: Builder(builder: builder),
+  ),
+);
 
 /// Pytanie z dwiema odpowiedziami. Odpowiada `true` tylko na potwierdzenie.
 Future<bool> confirm(
@@ -888,7 +795,7 @@ Future<bool> confirm(
   final answer = await showAppDialog<bool>(
     context,
     title: title,
-    builder: (_) => Text(question),
+    builder: (_) => SuitedText(question),
     actions: (dialogContext) => [
       AppButton(label: cancelLabel, icon: AppIcon.close, onPressed: () => Navigator.of(dialogContext).pop(false)),
       AppButton(
@@ -932,16 +839,9 @@ OverlayEntry showBubble(BuildContext anchorContext, {required Widget child, doub
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: maxWidth),
             child: Material(
-              color: AppColors.surfaceOverlay,
-              elevation: 8,
-              shape: squircle(Radii.md, side: BorderSide(color: AppColors.borderStrong)),
-              child: Padding(
-                padding: const EdgeInsets.all(Space.s3),
-                child: DefaultTextStyle(
-                  style: TextStyle(fontSize: AppText.xs, color: AppColors.textPrimary, height: 1.4, fontFamily: appFont, fontFeatures: appFontFeatures),
-                  child: child,
-                ),
-              ),
+              color: AppColors.paper(context),
+              shape: Border.fromBorderSide(appLine(context)),
+              child: Padding(padding: const EdgeInsets.all(Space.s3), child: child),
             ),
           ),
         ),
@@ -983,6 +883,8 @@ class _BubbleLayout extends SingleChildLayoutDelegate {
 class HelpTip extends StatelessWidget {
   const HelpTip(this.text, {super.key});
 
+  static const size = 28.0;
+
   final String text;
 
   @override
@@ -991,25 +893,13 @@ class HelpTip extends StatelessWidget {
     label: 'Co to znaczy? $text',
     excludeSemantics: true,
     child: Builder(
-      builder: (anchorContext) => InkResponse(
-        radius: 22,
-        onTap: () => showBubble(anchorContext, child: Text(text)),
-        child: Container(
-          width: 32,
-          height: 28,
-          alignment: Alignment.center,
-          child: Container(
-            width: 18,
-            height: 18,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: AppColors.textMuted),
-            ),
-            child: Text(
-              '?',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textMuted, height: 1),
-            ),
+      builder: (anchorContext) => Padding(
+        padding: const EdgeInsets.only(left: Space.s2),
+        child: Box(
+          onTap: () => showBubble(anchorContext, child: SuitedText(text)),
+          child: const SizedBox.square(
+            dimension: size,
+            child: Center(child: Text('?')),
           ),
         ),
       ),
@@ -1017,7 +907,7 @@ class HelpTip extends StatelessWidget {
   );
 }
 
-/// Pasek stron: ‹ + okno pięciu numerów wokół bieżącej + › (DESIGN.md, rozdz. 9).
+/// Pasek stron: strzałka + okno pięciu numerów wokół bieżącej + strzałka (DESIGN.md, rozdz. 9).
 class Pager extends StatelessWidget {
   const Pager({super.key, required this.page, required this.pages, required this.busy, required this.onPage});
 
@@ -1035,6 +925,14 @@ class Pager extends StatelessWidget {
     final first = (page - 2).clamp(1, (pages - 4).clamp(1, pages));
     final shown = [for (var offset = 0; offset < 5; offset++) first + offset].where((number) => number <= pages).toList();
 
+    Widget arrow(String label, AppIcon icon, int target) => AppButton(
+      label: label,
+      icon: icon,
+      iconOnly: true,
+      size: ButtonSize.small,
+      onPressed: busy || target < 1 || target > pages ? null : () => onPage(target),
+    );
+
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: Space.s3),
       child: Wrap(
@@ -1042,32 +940,18 @@ class Pager extends StatelessWidget {
         spacing: Space.s2,
         runSpacing: Space.s2,
         children: [
-          Transform.flip(
-            flipX: true,
-            child: AppButton(
-              label: 'Poprzednia strona',
-              icon: AppIcon.chevron,
-              iconOnly: true,
-              size: ButtonSize.small,
-              onPressed: busy || page <= 1 ? null : () => onPage(page - 1),
-            ),
-          ),
+          arrow('Poprzednia strona', AppIcon.back, page - 1),
           for (final number in shown)
             AppButton(label: '$number', size: ButtonSize.small, selected: number == page, onPressed: busy ? null : () => onPage(number)),
-          AppButton(
-            label: 'Następna strona',
-            icon: AppIcon.chevron,
-            iconOnly: true,
-            size: ButtonSize.small,
-            onPressed: busy || page >= pages ? null : () => onPage(page + 1),
-          ),
+          arrow('Następna strona', AppIcon.arrowRight, page + 1),
         ],
       ),
     );
   }
 }
 
-/// Komunikat widoku pod paskiem: błąd albo informacja. Na telefonie nie mieści się obok komend, więc dostaje własny wiersz.
+/// Komunikat widoku pod paskiem: błąd (w negatywie) albo informacja. Na telefonie nie mieści się obok komend, więc dostaje własny
+/// wiersz.
 class StatusStrip extends StatelessWidget {
   const StatusStrip({super.key, required this.text, this.error = false, this.onDismiss});
 
@@ -1078,77 +962,59 @@ class StatusStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     liveRegion: true,
-    child: Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(Space.s4, Space.s2, Space.s1, Space.s2),
-      decoration: BoxDecoration(
-        color: error ? AppColors.dangerSoft : AppColors.accentSoft,
-        border: Border(bottom: BorderSide(color: AppColors.borderSubtle)),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              text,
-              style: TextStyle(fontSize: AppText.sm, color: error ? AppColors.danger : AppColors.accent),
-            ),
-          ),
-          if (onDismiss != null)
-            IconButton(
-              tooltip: 'Zamknij komunikat',
-              onPressed: onDismiss,
-              icon: AppIconView(AppIcon.close, size: 16, color: error ? AppColors.danger : AppColors.accent),
-            ),
-        ],
+    child: Box(
+      filled: error,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Space.s4, vertical: Space.s2),
+        child: Row(
+          children: [
+            Expanded(child: SuitedText(text)),
+            if (onDismiss != null) AppButton(label: 'Zamknij komunikat', icon: AppIcon.close, iconOnly: true, size: ButtonSize.small, onPressed: onDismiss),
+          ],
+        ),
       ),
     ),
   );
 }
 
-/// Kręcące się kółko: coś trwa.
-class Spinner extends StatelessWidget {
-  const Spinner({super.key, this.size = 16});
+/// Coś trwa.
+class Loading extends StatelessWidget {
+  const Loading({super.key, this.text = 'Wczytuję…'});
 
-  final double size;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(width: size, height: size, child: const CircularProgressIndicator(strokeWidth: 2));
-}
-
-/// Karta - powierzchnia o jeden stopień wyżej niż tło, z ramką.
-class AppCard extends StatelessWidget {
-  const AppCard({super.key, required this.child, this.padding = const EdgeInsets.all(Space.s4), this.borderColor, this.onTap});
-
-  final Widget child;
-  final EdgeInsets padding;
-  final Color? borderColor;
-  final VoidCallback? onTap;
+  final String text;
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: AppColors.surfaceRaised,
-    shape: squircle(Radii.lg, side: BorderSide(color: borderColor ?? AppColors.borderSubtle)),
-    clipBehavior: Clip.antiAlias,
-    child: onTap == null
-        ? Padding(padding: padding, child: child)
-        : InkWell(
-            onTap: onTap,
-            child: Padding(padding: padding, child: child),
-          ),
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: true,
+    child: Center(heightFactor: 1, child: SuitedText(text, textAlign: TextAlign.center)),
   );
 }
 
-/// Nagłówek sekcji w karcie.
+/// Karta: ramka z marginesem. `emphasis` pogrubia ramkę tej, na którą trzeba spojrzeć.
+class AppCard extends StatelessWidget {
+  const AppCard({super.key, required this.child, this.padding = const EdgeInsets.all(Space.s4), this.emphasis = false, this.onTap});
+
+  final Widget child;
+  final EdgeInsets padding;
+  final bool emphasis;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => Box(
+    selected: emphasis,
+    onTap: onTap,
+    child: Padding(padding: padding, child: child),
+  );
+}
+
+/// Nagłówek sekcji w karcie, arkuszu i oknie.
 class SectionTitle extends StatelessWidget {
   const SectionTitle(this.text, {super.key});
 
   final String text;
 
   @override
-  Widget build(BuildContext context) => Text(
-    text,
-    style: TextStyle(fontSize: AppText.base, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
-  );
+  Widget build(BuildContext context) => SuitedText(text, style: AppText.heading);
 }
 
 /// Wykonuje operację z „zajętym" i błędem - wzór, który każdy widok webowy pisał sam jako `run`.

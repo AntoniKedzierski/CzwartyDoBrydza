@@ -7,7 +7,6 @@ import '../../core/session.dart';
 import '../../shell/navigation.dart';
 import '../../ui/controls.dart';
 import '../../ui/icons.dart';
-import '../../ui/motion.dart';
 import '../../ui/theme.dart';
 import '../../ui/tiles.dart';
 import '../duo/duo_page.dart';
@@ -67,7 +66,7 @@ class SocialView extends StatelessWidget {
             enabled: online,
             onTap: () => choose(() => goTo(DuoPage(partnerId: friend.userId), DuoPage.routeName)),
           ),
-          MenuRow(icon: AppIcon.trash, label: 'Usuń ze znajomych', leave: true, onTap: () => choose(() => _remove(context, friend))),
+          MenuRow(icon: AppIcon.trash, label: 'Usuń ze znajomych', onTap: () => choose(() => _remove(context, friend))),
         ],
       );
     },
@@ -94,7 +93,7 @@ class SocialView extends StatelessWidget {
     if (view == null) {
       return realtime.connection == ConnectionStatus.disconnected
           ? const EmptyState(icon: AppIcon.server, text: 'Brak połączenia z serwerem. Aplikacja próbuje je odzyskać.')
-          : const Center(child: Spinner(size: 28));
+          : const Loading();
     }
 
     final online = view.friends.where((friend) => friend.presence != 'Offline').toList();
@@ -103,27 +102,10 @@ class SocialView extends StatelessWidget {
       return const EmptyState(icon: AppIcon.users, text: 'Nikogo tu jeszcze nie ma. Zaproś kogoś po nazwie użytkownika.');
     }
 
-    Widget decline(FriendSummary friend, String label) => AppButton(
-      label: label,
-      icon: AppIcon.close,
-      iconOnly: true,
-      variant: ButtonVariant.glass,
-      onPressed: () => _change(context, (api) => api.removeFriend(friend.friendshipId)),
-    );
-    Widget friendCard(FriendSummary friend) => ListCard(
-      leading: Avatar(
-        name: friend.name,
-        status: switch (friend.presence) {
-          'Online' => AppColors.accentBright,
-          'Busy' => AppColors.amberFlame,
-          _ => null,
-        },
-        dimmed: friend.presence == 'Offline',
-      ),
-      title: friend.name,
-      subtitle: _presenceLabels[friend.presence],
-      onTap: () => _openFriend(context, friend),
-    );
+    Widget decline(FriendSummary friend, String label) =>
+        AppButton(label: label, icon: AppIcon.close, iconOnly: true, onPressed: () => _change(context, (api) => api.removeFriend(friend.friendshipId)));
+    Widget friendCard(FriendSummary friend) =>
+        ListCard(title: friend.name, subtitle: _presenceLabels[friend.presence], onTap: () => _openFriend(context, friend));
 
     final groups = <(String, List<Widget>)>[
       (
@@ -131,7 +113,6 @@ class SocialView extends StatelessWidget {
         [
           for (final friend in view.incoming)
             ListCard(
-              leading: Avatar(name: friend.name),
               title: friend.name,
               subtitle: 'zaprasza cię',
               trailing: Row(
@@ -143,7 +124,6 @@ class SocialView extends StatelessWidget {
                     label: 'Przyjmij',
                     icon: AppIcon.check,
                     iconOnly: true,
-                    variant: ButtonVariant.glass,
                     onPressed: () => _change(context, (api) => api.acceptFriend(friend.friendshipId)),
                   ),
                 ],
@@ -158,38 +138,28 @@ class SocialView extends StatelessWidget {
         'Wysłane',
         [
           for (final friend in view.outgoing)
-            ListCard(
-              leading: Avatar(name: friend.name, dimmed: true),
-              title: friend.name,
-              subtitle: 'czeka na odpowiedź',
-              trailing: decline(friend, 'Cofnij zaproszenie'),
-              onTap: null,
-            ),
+            ListCard(title: friend.name, subtitle: 'czeka na odpowiedź', trailing: decline(friend, 'Cofnij zaproszenie'), onTap: null),
         ],
       ),
     ].where((group) => group.$2.isNotEmpty);
 
-    var order = 0;
     return ListView(
       key: const PageStorageKey('social'),
-      padding: MediaQuery.paddingOf(context) + const EdgeInsets.symmetric(horizontal: Space.s4),
+      padding: const EdgeInsets.all(Space.s4),
       children: [
         for (final (index, (title, cards)) in groups.indexed) ...[
           if (index > 0) const SizedBox(height: Space.s5),
-          Reveal(
-            order: order++,
-            child: Row(
-              children: [
-                SectionTitle(title),
-                const SizedBox(width: Space.s2),
-                CountBadge(cards.length),
-              ],
-            ),
+          Row(
+            children: [
+              SectionTitle(title),
+              const SizedBox(width: Space.s2),
+              CountBadge(cards.length),
+            ],
           ),
           for (final card in cards)
             Padding(
               padding: const EdgeInsets.only(top: Space.s3),
-              child: Reveal(order: order++, child: card),
+              child: card,
             ),
         ],
       ],

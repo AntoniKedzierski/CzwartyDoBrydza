@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/api.dart';
 import 'core/api_client.dart';
@@ -12,22 +13,23 @@ import 'features/home/home_page.dart';
 import 'shell/app_shell.dart';
 import 'shell/navigation.dart';
 import 'ui/controls.dart';
-import 'ui/palette.dart';
+import 'ui/mosaic.dart';
+import 'ui/settings.dart';
 import 'ui/theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Aplikacja rysuje pod paskami systemu - shell sam odsuwa od nich to, co klikalne.
   unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
-  await restorePalette();
   final client = await ApiClient.create();
-  runApp(CdbApp(api: Api(client)));
+  runApp(CdbApp(api: Api(client), settings: AppSettings(await SharedPreferences.getInstance())));
 }
 
 class CdbApp extends StatelessWidget {
-  const CdbApp({super.key, required this.api});
+  const CdbApp({super.key, required this.api, required this.settings});
 
   final Api api;
+  final AppSettings settings;
 
   @override
   Widget build(BuildContext context) {
@@ -35,27 +37,37 @@ class CdbApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         Provider<Api>.value(value: api),
+        ChangeNotifierProvider<AppSettings>.value(value: settings),
         ChangeNotifierProvider<AuthController>(create: (_) => AuthController(api)),
         ChangeNotifierProxyProvider<AuthController, RealtimeController>(
           create: (context) => RealtimeController(api, context.read<AuthController>()),
           update: (_, _, realtime) => realtime!,
         ),
       ],
-      child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent, systemNavigationBarColor: Colors.transparent),
-        child: PaletteScope(
-          builder: (_) => MaterialApp(
-            title: 'Czwarty do brydża',
-            debugShowCheckedModeBanner: false,
-            theme: buildTheme(),
-            darkTheme: buildTheme(),
-            themeMode: ThemeMode.dark,
-            navigatorKey: navigatorKey,
-            navigatorObservers: [pageObserver],
-            builder: (context, child) => RealtimeLayer(child: child ?? const SizedBox.shrink()),
-            home: const AuthGate(),
-          ),
-        ),
+      child: Consumer<AppSettings>(
+        builder: (_, settings, _) {
+          final icons = settings.light ? Brightness.dark : Brightness.light;
+          return AnnotatedRegion<SystemUiOverlayStyle>(
+            value: (settings.light ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light).copyWith(
+              statusBarColor: Colors.transparent,
+              systemNavigationBarColor: Colors.transparent,
+              systemNavigationBarIconBrightness: icons,
+            ),
+            child: MaterialApp(
+              title: 'Czwarty do brydża',
+              debugShowCheckedModeBanner: false,
+              theme: buildTheme(font: settings.font, light: settings.light),
+              themeAnimationStyle: AnimationStyle.noAnimation,
+              navigatorKey: navigatorKey,
+              navigatorObservers: [pageObserver],
+              builder: (context, child) => RepaintBoundary(
+                key: screenKey,
+                child: RealtimeLayer(child: child ?? const SizedBox.shrink()),
+              ),
+              home: const AuthGate(),
+            ),
+          );
+        },
       ),
     );
   }
@@ -90,18 +102,7 @@ class _AuthGateState extends State<AuthGate> {
     }
 
     if (auth.loading) {
-      return Scaffold(
-        body: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Spinner(size: 28),
-              const SizedBox(height: Space.s4),
-              Text('Sprawdzam sesję…', style: TextStyle(color: AppColors.textMuted)),
-            ],
-          ),
-        ),
-      );
+      return const Scaffold(body: Loading(text: 'Sprawdzam sesję…'));
     }
 
     return auth.user == null ? const LoginPage() : HomePage(key: ValueKey(userId));

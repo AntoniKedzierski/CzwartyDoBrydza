@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../ui/suits.dart';
+
 import '../core/api_client.dart';
 import '../ui/controls.dart';
 import '../ui/icons.dart';
@@ -71,7 +73,7 @@ Future<bool> attempt(BuildContext context, Future<void> Function() operation) as
       await showAppDialog<void>(
         context,
         title: 'Nie udało się',
-        builder: (_) => Text(describeError(reason)),
+        builder: (_) => SuitedText(describeError(reason)),
         actions: (dialogContext) => [AppButton(label: 'Zamknij', icon: AppIcon.close, onPressed: () => Navigator.of(dialogContext).pop())],
       );
     }

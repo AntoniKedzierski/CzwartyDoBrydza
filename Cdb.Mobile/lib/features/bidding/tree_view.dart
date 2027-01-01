@@ -1,7 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../ui/box.dart';
 import '../../ui/bridge.dart';
+import '../../ui/controls.dart';
 import '../../ui/icons.dart';
+import '../../ui/suits.dart';
 import '../../ui/theme.dart';
 import 'model.dart';
 
@@ -178,7 +181,7 @@ class _BidTreeViewState extends State<BidTreeView> {
     final position = _scroll.position;
     final top = index * rowHeight;
     if (top < position.pixels || top + rowHeight > position.pixels + position.viewportDimension) {
-      _scroll.animateTo((top - position.viewportDimension / 3).clamp(0.0, position.maxScrollExtent), duration: Motion.normal, curve: Motion.easeOut);
+      _scroll.jumpTo((top - position.viewportDimension / 3).clamp(0.0, position.maxScrollExtent));
     }
   }
 
@@ -252,79 +255,40 @@ class _TreeRow extends StatelessWidget {
     final node = row.node;
 
     final Widget label = switch (row.kind) {
-      _RowKind.root => Text(
-        row.label ?? '',
-        style: TextStyle(fontSize: AppText.base, fontWeight: FontWeight.w700, color: AppColors.accent),
-      ),
-      _RowKind.folder => Row(
-        children: [
-          Text(
-            'Wtrącenia',
-            style: TextStyle(fontSize: AppText.sm, fontStyle: FontStyle.italic, color: AppColors.textMuted),
-          ),
-          const SizedBox(width: Space.s2),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-            decoration: squircleBox(color: AppColors.surfaceHover, radius: 999),
-            child: Text(
-              '${row.count}',
-              style: TextStyle(fontSize: AppText.xs, color: AppColors.textMuted),
-            ),
-          ),
-        ],
-      ),
+      _RowKind.root => SuitedText(row.label ?? '', style: AppText.heading),
+      _RowKind.folder => Row(spacing: Space.s2, children: [const Text('Wtrącenia'), CountBadge(row.count)]),
       _RowKind.bid => BidLabel(node: node!),
     };
 
     return Semantics(
       selected: selected,
       button: true,
-      child: Opacity(
-        opacity: faded ? 0.35 : (row.disabled ? 0.5 : 1),
-        child: Material(
-          color: selected ? AppColors.accentSoft : Colors.transparent,
-          child: InkWell(
-            onTap: onTap,
-            onDoubleTap: toggleable ? onToggle : null,
-            onLongPress: onEdit,
-            child: Row(
-              children: [
-                SizedBox(width: 4.0 + row.depth * 14.0),
-                SizedBox(
+      child: Box(
+        framed: false,
+        selected: selected,
+        crossed: faded || row.disabled,
+        onTap: onTap,
+        onDoubleTap: toggleable ? onToggle : null,
+        onLongPress: onEdit,
+        child: Row(
+          children: [
+            SizedBox(width: 4.0 + row.depth * 14.0),
+            if (toggleable)
+              Box(
+                framed: false,
+                onTap: onToggle,
+                child: SizedBox(
                   width: 36,
                   height: rowHeight,
-                  child: toggleable
-                      ? InkResponse(
-                          radius: 20,
-                          onTap: onToggle,
-                          child: Center(
-                            child: AnimatedRotation(
-                              turns: expanded ? 0.25 : 0,
-                              duration: Motion.fast,
-                              child: AppIconView(AppIcon.chevron, size: 16, color: selected ? AppColors.accent : AppColors.textMuted),
-                            ),
-                          ),
-                        )
-                      : Center(
-                          child: Container(
-                            width: 5,
-                            height: 5,
-                            decoration: BoxDecoration(color: AppColors.borderStrong, shape: BoxShape.circle),
-                          ),
-                        ),
+                  child: Center(child: Disclosure(open: expanded)),
                 ),
-                Expanded(child: label),
-                if (selected && onEdit != null)
-                  IconButton(
-                    tooltip: 'Edytuj odzywkę',
-                    onPressed: onEdit,
-                    icon: AppIconView(AppIcon.pencil, size: 18, color: AppColors.accent),
-                  )
-                else
-                  const SizedBox(width: Space.s2),
-              ],
-            ),
-          ),
+              )
+            else
+              const SizedBox(width: 36, height: rowHeight),
+            Expanded(child: label),
+            if (selected && onEdit != null) AppButton(label: 'Edytuj odzywkę', icon: AppIcon.pencil, iconOnly: true, size: ButtonSize.small, onPressed: onEdit),
+            const SizedBox(width: Space.s2),
+          ],
         ),
       ),
     );
@@ -352,7 +316,7 @@ class BidLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const size = AppText.sm;
+    const size = AppText.small;
     final convention = node.convention;
 
     return Row(
@@ -360,10 +324,9 @@ class BidLabel extends StatelessWidget {
         Expanded(
           child: Text.rich(
             TextSpan(
-              style: TextStyle(fontSize: size, color: AppColors.textPrimary),
               children: [
                 TextSpan(
-                  style: const TextStyle(fontWeight: FontWeight.w700),
+                  style: AppText.strong,
                   children: [
                     ...bidSpans(type: node.type, color: node.color, value: node.value, fontSize: size),
                     const TextSpan(text: ': '),
@@ -371,19 +334,14 @@ class BidLabel extends StatelessWidget {
                 ),
                 if (node.interjections.isNotEmpty)
                   TextSpan(
-                    style: const TextStyle(color: AppColors.amberFlame),
                     children: [
                       const TextSpan(text: '(po. '),
                       ...interjectionSpans(node.interjections, size),
                       const TextSpan(text: ') '),
                     ],
                   ),
-                TextSpan(text: node.condition ?? ''),
-                if (convention != null && convention.isNotEmpty)
-                  TextSpan(
-                    text: '  ⟨ $convention ⟩',
-                    style: TextStyle(color: AppColors.accentBright),
-                  ),
+                TextSpan(children: labelSpans(node.condition ?? '', size)),
+                if (convention != null && convention.isNotEmpty) TextSpan(children: labelSpans('  ⟨ $convention ⟩', size)),
               ],
             ),
             maxLines: 1,
@@ -404,40 +362,26 @@ class BidBadges extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget badge(String asset, String title, {double size = 14}) => Tooltip(
+    Widget badge(AppIcon icon, String title) => Tooltip(
       message: title,
-      child: Padding(
-        padding: const EdgeInsets.only(left: 3),
-        child: Image.asset('assets/images/$asset', width: size, height: size),
-      ),
+      child: Padding(padding: const EdgeInsets.only(left: 3), child: AppIconView(icon, size: 14)),
     );
 
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Tooltip(
-          message: node.openerBid ? 'Otwierający' : 'Odpowiadający',
-          child: Padding(
-            padding: const EdgeInsets.only(left: 3),
-            child: Transform.flip(
-              flipX: !node.openerBid,
-              child: Image.asset(node.openerBid ? 'assets/images/opener.png' : 'assets/images/resondent.png', width: 16, height: 16),
-            ),
-          ),
-        ),
-        if (node.flag('automaticResponse')) badge('auto.png', 'Odzywka automatyczna'),
-        if (node.flag('gameForcing')) badge('gameForcing.png', 'Forsująca do końcówki'),
-        if (node.flag('oneRoundForcing')) badge('oneRoundForcing.png', 'Forsująca na jedno kółko'),
-        if (node.flag('signOff')) badge('signoff.png', 'Odzywka wyprzęgająca'),
+        // Ten sam znak zwrócony w stronę tego, kto się odzywa.
+        RotatedBox(quarterTurns: node.openerBid ? 0 : 2, child: badge(AppIcon.play, node.openerBid ? 'Otwierający' : 'Odpowiadający')),
+        if (node.flag('automaticResponse')) badge(AppIcon.bot, 'Odzywka automatyczna'),
+        if (node.flag('gameForcing')) badge(AppIcon.arrowRight, 'Forsująca do końcówki'),
+        if (node.flag('oneRoundForcing')) badge(AppIcon.repeat, 'Forsująca na jedno kółko'),
+        if (node.flag('signOff')) badge(AppIcon.close, 'Odzywka wyprzęgająca'),
         if (node.flag('isPreferred'))
           const Tooltip(
             message: 'Odzywka preferowana',
             child: Padding(
               padding: EdgeInsets.only(left: 3),
-              child: Text(
-                '!',
-                style: TextStyle(fontWeight: FontWeight.w900, color: AppColors.amberFlame),
-              ),
+              child: Text('!', style: AppText.strong),
             ),
           ),
       ],

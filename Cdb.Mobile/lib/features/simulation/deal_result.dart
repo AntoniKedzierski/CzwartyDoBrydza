@@ -63,14 +63,7 @@ class DealFootnote extends StatelessWidget {
     final summary = contractSummary(contract);
     return Row(
       children: [
-        Expanded(
-          child: summary == null
-              ? const SizedBox.shrink()
-              : Text(
-                  summary,
-                  style: TextStyle(fontSize: AppText.xs, color: AppColors.textMuted),
-                ),
-        ),
+        Expanded(child: summary == null ? const SizedBox.shrink() : Text(summary)),
         const SizedBox(width: Space.s2),
         ...[
           for (var index = 0; index < trailing.length; index++) ...[if (index > 0) const SizedBox(width: Space.s2), trailing[index]],
@@ -239,7 +232,7 @@ class _DealAnalysisState extends State<DealAnalysis> {
     if (analysis != null) {
       showPanelSheet<void>(
         context,
-        title: 'ANALIZA ROZDANIA',
+        title: 'Analiza rozdania',
         builder: (_) => AnalysisPanel(analysis: analysis),
       );
     }
@@ -251,21 +244,15 @@ class _DealAnalysisState extends State<DealAnalysis> {
       return Tooltip(
         message: _error!,
         triggerMode: TooltipTriggerMode.tap,
-        child: const Pill(failed: true, child: Text('Analiza niedostępna')),
+        child: const Tag(child: Text('Analiza niedostępna')),
       );
     }
 
     final ready = _analysis != null;
-    return Pill(
-      onTap: _busy ? null : (ready ? _show : _analyse),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (_busy) const Spinner(size: 14) else AppIconView(AppIcon.search, size: 16, color: AppColors.accent),
-          const SizedBox(width: Space.s2),
-          Text(_busy ? 'Analizuję…' : (ready ? 'Analiza' : 'Analizuj…')),
-        ],
-      ),
+    return AppButton(
+      label: _busy ? 'Analizuję…' : (ready ? 'Analiza' : 'Analizuj…'),
+      icon: AppIcon.search,
+      onPressed: _busy ? null : (ready ? _show : _analyse),
     );
   }
 }
@@ -302,10 +289,7 @@ class AnalysisPanel extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: Space.s1),
       child: Row(children: children),
     );
-    Widget score(int value) => Text(
-      value == 0 ? 'bez różnicy' : _signed(value),
-      style: TextStyle(fontWeight: FontWeight.w700, color: value < 0 ? AppColors.danger : AppColors.accent),
-    );
+    Widget score(int value) => Text(value == 0 ? 'bez różnicy' : _signed(value), style: AppText.strong);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -323,13 +307,8 @@ class AnalysisPanel extends StatelessWidget {
             children: [
               for (final difference in differences)
                 line([
-                  SizedBox(
-                    width: 32,
-                    child: Text(_pairName(asStr(difference['pair'])), style: const TextStyle(fontWeight: FontWeight.w700)),
-                  ),
-                  Expanded(
-                    child: Text(_explain(difference, analysis.played), style: TextStyle(color: AppColors.textMuted)),
-                  ),
+                  SizedBox(width: 32, child: Text(_pairName(asStr(difference['pair'])), style: AppText.strong)),
+                  Expanded(child: SuitedText(_explain(difference, analysis.played))),
                   score(asInt(difference['points']) ?? 0),
                 ]),
             ],
@@ -340,20 +319,12 @@ class AnalysisPanel extends StatelessWidget {
             children: [
               for (final contract in best)
                 line([
-                  SizedBox(
-                    width: 32,
-                    child: Text(_pairName(asStr(contract['pair'])), style: const TextStyle(fontWeight: FontWeight.w700)),
-                  ),
-                  BidText(color: asStr(contract['color']), value: asInt(contract['level']), fontSize: InPanel.fontSize),
+                  SizedBox(width: 32, child: Text(_pairName(asStr(contract['pair'])), style: AppText.strong)),
+                  BidText(color: asStr(contract['color']), value: asInt(contract['level']), fontSize: AppText.small),
                   const SizedBox(width: Space.s2),
                   // Przy obronie kontrakt jest przeciwników, więc miejsce czytałoby się jako tej pary i wprowadzało w błąd.
-                  Expanded(
-                    child: Text(contract['isDefence'] == true ? 'obrona' : (asStr(contract['declarer']) ?? ''), style: TextStyle(color: AppColors.textMuted)),
-                  ),
-                  Text(
-                    _signed(asInt(contract['score']) ?? 0),
-                    style: TextStyle(fontWeight: FontWeight.w700, color: (asInt(contract['score']) ?? 0) < 0 ? AppColors.danger : AppColors.accent),
-                  ),
+                  Expanded(child: Text(contract['isDefence'] == true ? 'obrona' : (asStr(contract['declarer']) ?? ''))),
+                  Text(_signed(asInt(contract['score']) ?? 0), style: AppText.strong),
                 ]),
             ],
           ),
@@ -372,10 +343,8 @@ class _Fact extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      Expanded(
-        child: Text(label, style: TextStyle(color: AppColors.textMuted)),
-      ),
-      Text(value, style: const TextStyle(fontWeight: FontWeight.w700)),
+      Expanded(child: Text(label)),
+      Text(value, style: AppText.strong),
     ],
   );
 }
@@ -423,12 +392,7 @@ class _TrickTableState extends State<TrickTable> {
       children: [
         Row(
           children: [
-            Expanded(
-              child: Text(
-                _view.heading.toUpperCase(),
-                style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.textMuted, letterSpacing: 0.6),
-              ),
-            ),
+            Expanded(child: Text(_view.heading, style: AppText.strong)),
             AppButton(
               label: _view.button,
               icon: AppIcon.repeat,
@@ -451,16 +415,11 @@ class _TrickTableState extends State<TrickTable> {
             ),
             for (final position in playerPositions)
               TableRow(
-                decoration: BoxDecoration(
-                  border: Border(top: BorderSide(color: AppColors.borderSubtle)),
-                ),
+                decoration: BoxDecoration(border: Border(top: appLine(context))),
                 children: [
                   SizedBox(
                     height: 36,
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(position, style: TextStyle(color: AppColors.textMuted)),
-                    ),
+                    child: Align(alignment: Alignment.centerLeft, child: Text(position)),
                   ),
                   for (final denomination in _denominations)
                     () {
@@ -469,16 +428,7 @@ class _TrickTableState extends State<TrickTable> {
                       final picked = notable(cell, value);
                       return SizedBox(
                         height: 36,
-                        child: Center(
-                          child: Text(
-                            value?.toString() ?? '—',
-                            style: TextStyle(
-                              fontWeight: picked ? FontWeight.w700 : FontWeight.w400,
-                              color: picked ? AppColors.accent : AppColors.textPrimary,
-                              fontFeatures: const [FontFeature.tabularFigures()],
-                            ),
-                          ),
-                        ),
+                        child: Center(child: Text(value?.toString() ?? '—', style: picked ? AppText.strong : null)),
                       );
                     }(),
                 ],

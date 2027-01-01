@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/models.dart';
 import '../../ui/bridge.dart';
 import '../../ui/controls.dart';
+import '../../ui/icons.dart';
 import '../../ui/suits.dart';
 import '../../ui/theme.dart';
 
@@ -28,24 +29,24 @@ class BiddingBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget cell({required Widget label, required String name, required bool available, required BoxBid bid}) =>
-        BoxCell(label: label, name: name, available: !disabled && available, onTap: () => onBid(bid));
+        CellBox(name: name, enabled: !disabled && available, onTap: () => onBid(bid), child: label);
 
     final rows = <List<Widget>>[
       [
         cell(
-          label: const Text('Pas', style: TextStyle(fontWeight: FontWeight.w700)),
+          label: const Text('Pas', style: AppText.strong),
           name: 'Pas',
           available: true,
           bid: const BoxBid('Pass', 'NoColor', null),
         ),
         cell(
-          label: const CallMark(redouble: false, size: AppText.lg),
+          label: const CallMark(redouble: false, size: AppText.base),
           name: 'Kontra',
           available: legal.canDouble,
           bid: const BoxBid('Double', 'NoColor', null),
         ),
         cell(
-          label: const CallMark(redouble: true, size: AppText.lg),
+          label: const CallMark(redouble: true, size: AppText.base),
           name: 'Rekontra',
           available: legal.canRedouble,
           bid: const BoxBid('Redouble', 'NoColor', null),
@@ -57,7 +58,7 @@ class BiddingBox extends StatelessWidget {
         [
           for (final color in _denominations)
             cell(
-              label: BidText(color: color, value: level, fontSize: AppText.lg),
+              label: BidText(color: color, value: level, fontSize: AppText.base),
               name: '$level ${suitNames[color]}',
               available: level >= legal.minimumLevel(color),
               bid: BoxBid('Submit', color, level),
@@ -84,47 +85,6 @@ class BiddingBox extends StatelessWidget {
   }
 }
 
-/// Rysowana kontrolka bez etykiety słownej (DESIGN.md, rozdz. 2): komórka bidding boxa i karta do zaznaczenia.
-class BoxCell extends StatelessWidget {
-  const BoxCell({super.key, required this.label, required this.name, required this.available, required this.onTap, this.selected = false});
-
-  final Widget label;
-  final String name;
-  final bool available;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    enabled: available,
-    selected: selected,
-    label: name,
-    excludeSemantics: true,
-    child: Opacity(
-      opacity: available ? 1 : 0.3,
-      child: Material(
-        color: selected ? AppColors.accentSoft : AppColors.surfaceOverlay,
-        shape: squircle(Radii.sm, side: BorderSide(color: selected ? AppColors.accent : AppColors.borderSubtle)),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: available ? onTap : null,
-          highlightColor: AppColors.accentSoft,
-          child: SizedBox(
-            height: 44,
-            child: Center(
-              child: DefaultTextStyle.merge(
-                style: TextStyle(fontSize: AppText.lg, color: AppColors.textPrimary),
-                child: label,
-              ),
-            ),
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
 /// Co gracz powiedział partnerowi, zestawione z ręką, którą naprawdę trzyma.
 class BidWarnings extends StatelessWidget {
   const BidWarnings({super.key, required this.warnings});
@@ -142,19 +102,15 @@ class BidWarnings extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            label,
-            style: TextStyle(fontSize: AppText.xs, color: AppColors.textMuted),
-          ),
+          Text(label),
           Text.rich(
             TextSpan(
-              style: const TextStyle(fontSize: AppText.sm, height: 1.4),
               children: [
                 TextSpan(
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                  children: bidSpans(type: bid.type, color: bid.color, value: bid.value, label: bid.label, fontSize: AppText.sm),
+                  style: AppText.strong,
+                  children: bidSpans(type: bid.type, color: bid.color, value: bid.value, label: bid.label, fontSize: AppText.small),
                 ),
-                TextSpan(text: rest),
+                TextSpan(children: labelSpans(rest, AppText.small)),
               ],
             ),
           ),
@@ -165,14 +121,11 @@ class BidWarnings extends StatelessWidget {
     return Semantics(
       liveRegion: true,
       child: AppCard(
-        borderColor: AppColors.amberFlame,
+        emphasis: true,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              warnings.length == 1 ? 'Odzywka nie pasuje do ręki' : 'Odzywki nie pasujące do ręki',
-              style: const TextStyle(fontSize: AppText.base, fontWeight: FontWeight.w700, color: AppColors.amberFlame),
-            ),
+            SectionTitle(warnings.length == 1 ? 'Odzywka nie pasuje do ręki' : 'Odzywki nie pasujące do ręki'),
             for (final warning in warnings) ...[
               line(
                 'Twoja odzywka',
@@ -242,14 +195,8 @@ class LiveTable extends StatelessWidget {
                     spacing: Space.s3,
                     crossAxisAlignment: WrapCrossAlignment.end,
                     children: [
-                      Text(
-                        title,
-                        style: const TextStyle(fontSize: AppText.base, fontWeight: FontWeight.w700),
-                      ),
-                      Text(
-                        meta,
-                        style: TextStyle(fontSize: AppText.xs, color: AppColors.textMuted),
-                      ),
+                      SuitedText(title, style: AppText.heading),
+                      Text(meta),
                     ],
                   ),
                 ),
@@ -286,10 +233,7 @@ class LiveTable extends StatelessWidget {
             if (error != null)
               Padding(
                 padding: const EdgeInsets.only(top: Space.s2),
-                child: Text(
-                  error!,
-                  style: const TextStyle(color: AppColors.danger, fontSize: AppText.sm),
-                ),
+                child: PanelNote(error!, error: true),
               ),
           ],
         ),
@@ -304,36 +248,7 @@ class HintButton extends StatelessWidget {
   final VoidCallback? onPressed;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    enabled: onPressed != null,
-    label: 'Podpowiedź: co zalicytowałby silnik?',
-    excludeSemantics: true,
-    child: Tooltip(
-      message: 'Co zalicytowałby silnik?',
-      child: Opacity(
-        opacity: onPressed == null ? 0.4 : 1,
-        child: Material(
-          color: AppColors.accentSoft,
-          shape: const CircleBorder(),
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: onPressed,
-            child: SizedBox(
-              width: 44,
-              height: 44,
-              child: Center(
-                child: Text(
-                  '?',
-                  style: TextStyle(fontSize: AppText.lg, fontWeight: FontWeight.w900, color: AppColors.accent),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    ),
-  );
+  Widget build(BuildContext context) => AppButton(label: 'Co zalicytowałby silnik?', icon: AppIcon.help, iconOnly: true, onPressed: onPressed);
 }
 
 class HintText extends StatelessWidget {
@@ -344,21 +259,19 @@ class HintText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bid = hint.bid;
-    return Container(
+    return AppCard(
       padding: const EdgeInsets.all(Space.s3),
-      decoration: squircleBox(color: AppColors.accentSoft, radius: Radii.md),
       child: bid == null
-          ? const Text('Silnik nie znajduje tu dla ciebie odzywki w systemie.', style: TextStyle(fontSize: AppText.sm))
+          ? const Text('Silnik nie znajduje tu dla ciebie odzywki w systemie.')
           : Text.rich(
               TextSpan(
-                style: const TextStyle(fontSize: AppText.sm, height: 1.4),
                 children: [
                   const TextSpan(text: 'Silnik zalicytowałby '),
                   TextSpan(
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                    children: bidSpans(type: bid.type, color: bid.color, value: bid.value, label: bid.label, fontSize: AppText.sm),
+                    style: AppText.strong,
+                    children: bidSpans(type: bid.type, color: bid.color, value: bid.value, label: bid.label, fontSize: AppText.small),
                   ),
-                  if (hint.meaning != null) TextSpan(text: ' — ${hint.meaning}'),
+                  if (hint.meaning != null) TextSpan(children: labelSpans(' — ${hint.meaning}', AppText.small)),
                 ],
               ),
             ),
@@ -379,10 +292,7 @@ class SetupCard extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          title,
-          style: const TextStyle(fontSize: AppText.xl, fontWeight: FontWeight.w700),
-        ),
+        SuitedText(title, style: AppText.title),
         const SizedBox(height: Space.s4),
         ...spaced(children, Space.s4),
       ],
@@ -392,26 +302,12 @@ class SetupCard extends StatelessWidget {
 
 const meaningLabels = {'immediate': 'Od razu w licytacji', 'summary': 'Dopiero w podsumowaniu'};
 
-/// Że stół czeka na kogoś innego - kręcące się kółko i słowa, żeby czytało się jak coś w toku.
+/// Że stół czeka na kogoś innego.
 class Waiting extends StatelessWidget {
   const Waiting(this.text, {super.key});
 
   final String text;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    liveRegion: true,
-    child: Row(
-      children: [
-        const Spinner(size: 14),
-        const SizedBox(width: Space.s2),
-        Expanded(
-          child: Text(
-            '$text…',
-            style: TextStyle(fontSize: AppText.sm, color: AppColors.textMuted),
-          ),
-        ),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) => Semantics(liveRegion: true, child: Text('$text…'));
 }

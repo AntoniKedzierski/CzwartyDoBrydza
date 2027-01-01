@@ -2,11 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/session.dart';
-import '../../shell/glass_shell.dart';
+import '../../shell/shell.dart';
 import '../../shell/navigation.dart';
 import '../../ui/controls.dart';
 import '../../ui/icons.dart';
-import '../../ui/tiles.dart';
 import '../account/account_page.dart';
 import '../bidding/manage_systems_page.dart';
 import '../saved_deals/shared_deals_page.dart';
@@ -53,10 +52,9 @@ class _HomePageState extends State<HomePage> with RouteAware {
     context,
     title: context.read<AuthController>().user?.name ?? 'Gość',
     builder: (sheetContext) {
-      Widget row(AppIcon icon, String label, VoidCallback action, {bool leave = false}) => MenuRow(
+      Widget row(AppIcon icon, String label, VoidCallback action) => MenuRow(
         icon: icon,
         label: label,
-        leave: leave,
         onTap: () {
           Navigator.of(sheetContext).pop();
           action();
@@ -68,7 +66,7 @@ class _HomePageState extends State<HomePage> with RouteAware {
           row(AppIcon.user, 'Konto', () => goTo(const AccountPage(), AccountPage.routeName)),
           row(AppIcon.share, 'Udostępnione mi rozdania', () => goTo(const SharedDealsPage(), SharedDealsPage.routeName)),
           row(AppIcon.bot, 'Symulacja', () => goTo(const SimulationPage(), SimulationPage.routeName)),
-          row(AppIcon.logOut, 'Wyloguj', context.read<AuthController>().logout, leave: true),
+          row(AppIcon.logOut, 'Wyloguj', context.read<AuthController>().logout),
         ],
       );
     },
@@ -80,15 +78,15 @@ class _HomePageState extends State<HomePage> with RouteAware {
 
     return ChangeNotifierProvider.value(
       value: _systems,
-      child: GlassShell(
+      child: Shell(
         initial: 2,
-        leading: ProfileChip(name: user?.name ?? 'Gość', onTap: _openProfile),
+        leading: AppButton(label: user?.name ?? 'Gość', icon: AppIcon.user, framed: false, onPressed: _openProfile),
         trailing: AppButton(
           label: 'Ustawienia',
           icon: AppIcon.gear,
           iconOnly: true,
-          variant: ButtonVariant.glass,
-          onPressed: () => showPanelSheet<void>(context, title: 'USTAWIENIA', dimBackground: false, builder: (_) => const SettingsPanel()),
+          framed: false,
+          onPressed: () => showPanelSheet<void>(context, title: 'Ustawienia', builder: (_) => const SettingsPanel()),
         ),
         views: [
           const ShellView(icon: AppIcon.search, label: 'Analiza', body: AnalysisView()),
@@ -96,20 +94,15 @@ class _HomePageState extends State<HomePage> with RouteAware {
             icon: AppIcon.layers,
             label: 'Systemy',
             body: const SystemsView(),
-            action: AppButton(
-              label: 'Zarządzaj',
-              icon: AppIcon.settings,
-              variant: ButtonVariant.glass,
-              onPressed: () => goTo(const ManageSystemsPage(), ManageSystemsPage.routeName),
-            ),
+            action: AppButton(label: 'Zarządzaj', icon: AppIcon.settings, onPressed: () => goTo(const ManageSystemsPage(), ManageSystemsPage.routeName)),
           ),
-          const ShellView(icon: AppIcon.cards, label: 'Granie', body: PlayView()),
+          const ShellView(icon: AppIcon.cards, label: 'Granie', body: PlayView(), action: PlayShortcuts()),
           const ShellView(icon: AppIcon.target, label: 'Trening', body: TrainingView()),
           ShellView(
             icon: AppIcon.users,
             label: 'Social',
             body: const SocialView(),
-            action: AppButton(label: 'Dodaj', icon: AppIcon.userPlus, variant: ButtonVariant.glass, onPressed: () => addFriend(context)),
+            action: AppButton(label: 'Dodaj', icon: AppIcon.userPlus, onPressed: () => addFriend(context)),
           ),
         ],
       ),

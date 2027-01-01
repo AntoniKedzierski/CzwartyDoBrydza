@@ -19,7 +19,7 @@ import '../simulation/logic.dart';
 import 'trio_widgets.dart';
 
 /// Troje ludzi z prawdziwymi kartami i bot na czwartym miejscu. Jak przy innych stołach wszystko żyje na serwerze: widok rysuje,
-/// co dostał ostatnio, i odsyła, co naciśnięto. Stół przeżywa wyjście z widoku - wraca się do niego przyciskiem „Wróć do gry".
+/// co dostał ostatnio, i odsyła, co naciśnięto. Stół przeżywa wyjście z widoku - wraca się do niego przyciskiem „Wróć".
 class TrioPage extends StatefulWidget {
   const TrioPage({super.key, this.systemId});
 
@@ -112,7 +112,7 @@ class _TrioPageState extends State<TrioPage> {
               SetupCard(
                 title: 'Koniec gry',
                 children: [
-                  Text(ended.message, style: const TextStyle(height: 1.45)),
+                  Text(ended.message),
                   _alignedLeft(AppButton(label: 'Wróć', icon: AppIcon.back, variant: ButtonVariant.primary, onPressed: realtime.clearTrioEnded)),
                 ],
               ),
@@ -222,11 +222,8 @@ class _TrioPageState extends State<TrioPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (name.isNotEmpty) Text(name, style: const TextStyle(fontWeight: FontWeight.w600)),
-              Text(
-                note,
-                style: TextStyle(fontSize: AppText.sm, color: AppColors.textMuted),
-              ),
+              if (name.isNotEmpty) Text(name, style: AppText.strong),
+              Text(note),
             ],
           ),
         ),
@@ -404,16 +401,13 @@ class _TrioPageState extends State<TrioPage> {
     final (moved, movedTo) = (play.moved, play.movedTo);
 
     String name(int player) => trio.players[player].name;
-    TextSpan strong(String text) => TextSpan(
-      text: text,
-      style: const TextStyle(fontWeight: FontWeight.w700),
-    );
+    TextSpan strong(String text) => TextSpan(text: text, style: AppText.strong);
     final steps = <List<InlineSpan>>[
       if (lead != null)
         [
           const TextSpan(text: 'Bot wistuje: '),
           strong(cardValueLabel(lead.value)),
-          suitSpan(lead.color, AppText.sm),
+          suitSpan(lead.color, AppText.small),
           const TextSpan(text: '. Tę kartę trzeba zagrać.'),
         ],
       if (moved != null && movedTo != null)
@@ -444,7 +438,6 @@ class _TrioPageState extends State<TrioPage> {
             for (final (index, step) in steps.indexed)
               Text.rich(
                 TextSpan(
-                  style: const TextStyle(fontSize: AppText.sm, height: 1.45),
                   children: [
                     TextSpan(text: '${index + 1}. '),
                     ...step,
@@ -484,20 +477,10 @@ class _TrioPageState extends State<TrioPage> {
     Widget fact(String label, String value) => Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(
-          child: Text(
-            label,
-            style: TextStyle(fontSize: AppText.sm, color: AppColors.textMuted),
-          ),
-        ),
+        Expanded(child: Text(label)),
         Expanded(
           flex: 2,
-          child: Text.rich(
-            TextSpan(
-              style: const TextStyle(fontSize: AppText.sm, fontWeight: FontWeight.w600),
-              children: labelSpans(value, AppText.sm),
-            ),
-          ),
+          child: Text.rich(TextSpan(style: AppText.strong, children: labelSpans(value, AppText.small))),
         ),
       ],
     );

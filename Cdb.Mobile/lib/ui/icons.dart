@@ -1,7 +1,7 @@
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'palette.dart';
+import 'theme.dart';
 
 const _s = 'fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"';
 
@@ -94,7 +94,7 @@ class AppIconView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tint = color ?? IconTheme.of(context).color ?? DefaultTextStyle.of(context).style.color ?? Colors.white;
+    final tint = color ?? DefaultTextStyle.of(context).style.color ?? AppColors.ink(context);
 
     // Ikonka obok słowa jest ozdobą: nazwę niesie przycisk, w którym stoi.
     return ExcludeSemantics(
@@ -108,7 +108,7 @@ class AppIconView extends StatelessWidget {
   }
 }
 
-/// Logo aplikacji - ten sam rysunek co `public/images/logo.svg` klienta webowego, w kolorach palety.
+/// Logo aplikacji - ten sam rysunek co `public/images/logo.svg` klienta webowego, bez jego gradientu.
 class AppLogo extends StatelessWidget {
   const AppLogo({super.key, required this.size});
 
@@ -116,24 +116,5 @@ class AppLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      SvgPicture.asset('assets/images/logo.svg', width: size, height: size, colorMapper: _LogoColors(activePalette.value.logo));
-}
-
-/// Podmienia kolory zapisane w pliku logo na kolory aktywnej palety.
-class _LogoColors extends ColorMapper {
-  const _LogoColors(this.colors);
-
-  final List<Color> colors;
-
-  @override
-  Color substitute(String? id, String elementName, String attributeName, Color color) {
-    final index = palettes.first.logo.indexOf(color);
-    return index < 0 ? color : colors[index];
-  }
-
-  @override
-  bool operator ==(Object other) => other is _LogoColors && other.colors == colors;
-
-  @override
-  int get hashCode => colors.hashCode;
+      SvgPicture.asset('assets/images/logo.svg', width: size, height: size, colorFilter: ColorFilter.mode(AppColors.ink(context), BlendMode.srcIn));
 }

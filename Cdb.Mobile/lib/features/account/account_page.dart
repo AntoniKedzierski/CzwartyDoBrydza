@@ -98,20 +98,11 @@ class _AccountPageState extends State<AccountPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  user.name,
-                  style: const TextStyle(fontSize: AppText.xl, fontWeight: FontWeight.w700),
-                ),
+                Text(user.name, style: AppText.title),
                 const SizedBox(height: Space.s3),
                 _Fact(label: 'Nazwa użytkownika', value: user.username),
                 _Fact(label: 'Rola', value: user.isAdmin ? 'Administrator' : 'Użytkownik'),
-                if (_notice != null) ...[
-                  const SizedBox(height: Space.s3),
-                  Text(
-                    _notice!,
-                    style: TextStyle(color: AppColors.accent, fontSize: AppText.sm),
-                  ),
-                ],
+                if (_notice != null) ...[const SizedBox(height: Space.s3), PanelNote(_notice!)],
                 if (_error != null) ...[const SizedBox(height: Space.s3), PanelNote(_error!, error: true)],
                 const SizedBox(height: Space.s5),
                 const SectionTitle('Profil'),
@@ -172,10 +163,7 @@ class _AccountPageState extends State<AccountPage> {
                   const SizedBox(height: Space.s5),
                   const SectionTitle('Serwer'),
                   const SizedBox(height: Space.s2),
-                  Text(
-                    context.read<Api>().client.server,
-                    style: TextStyle(fontSize: AppText.sm, color: AppColors.textMuted),
-                  ),
+                  Text(context.read<Api>().client.server),
                 ],
               ],
             ),
@@ -195,15 +183,6 @@ class _Fact extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: Space.s2),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: TextStyle(fontSize: AppText.xs, color: AppColors.textMuted),
-        ),
-        Text(value, style: const TextStyle(fontSize: AppText.base)),
-      ],
-    ),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(label), Text(value)]),
   );
 }

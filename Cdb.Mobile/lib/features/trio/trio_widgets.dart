@@ -6,7 +6,6 @@ import '../../ui/controls.dart';
 import '../../ui/icons.dart';
 import '../../ui/suits.dart';
 import '../../ui/theme.dart';
-import '../practice/table_widgets.dart';
 
 /// IMP-y ze znakiem, bo głównie o to chodzi, kto zyskał.
 String signed(int points) => points > 0 ? '+$points' : (points < 0 ? '−${-points}' : '0');
@@ -66,34 +65,22 @@ class TrioDealHead extends StatelessWidget {
           crossAxisAlignment: WrapCrossAlignment.end,
           children: [
             SectionTitle('Rozdanie ${deal.number}'),
-            Text(
-              'Rozdaje ${positionLabels[deal.dealer]} · po partii ${vulnerabilityLabel(deal.vulnerability)}',
-              style: TextStyle(fontSize: AppText.xs, color: AppColors.textMuted),
-            ),
+            Text('Rozdaje ${positionLabels[deal.dealer]} · po partii ${vulnerabilityLabel(deal.vulnerability)}'),
           ],
         ),
         for (final (index, seat) in playerPositions.indexed)
           Row(
             children: [
-              SizedBox(
-                width: 24,
-                child: Text(
-                  positionLabels[seat]!,
-                  style: TextStyle(fontSize: AppText.sm, fontWeight: FontWeight.w900, color: AppColors.accent),
-                ),
-              ),
+              SizedBox(width: 24, child: Text(positionLabels[seat]!, style: AppText.strong)),
               Expanded(
                 child: Text(
                   trio.players[players[index]].name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: AppText.sm, fontWeight: players[index] == trio.you ? FontWeight.w700 : FontWeight.w400),
+                  style: players[index] == trio.you ? AppText.strong : null,
                 ),
               ),
-              Text(
-                _role(seat),
-                style: TextStyle(fontSize: AppText.xs, color: AppColors.textMuted),
-              ),
+              Text(_role(seat)),
             ],
           ),
       ],
@@ -112,11 +99,7 @@ class PointsTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     TableRow row(Widget label, List<String> values, {TextStyle? style, bool ruled = false}) => TableRow(
-      decoration: ruled
-          ? BoxDecoration(
-              border: Border(top: BorderSide(color: AppColors.borderSubtle)),
-            )
-          : null,
+      decoration: ruled ? BoxDecoration(border: Border(top: appLine(context))) : null,
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(vertical: Space.s2),
@@ -130,18 +113,15 @@ class PointsTable extends StatelessWidget {
       ],
     );
 
-    final muted = TextStyle(fontSize: AppText.xs, color: AppColors.textMuted);
-    const bold = TextStyle(fontWeight: FontWeight.w700);
-
     return DefaultTextStyle.merge(
-      style: const TextStyle(fontSize: AppText.sm, fontFeatures: [FontFeature.tabularFigures()]),
+      style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]),
       child: Table(
         columnWidths: const {0: FlexColumnWidth(1.5)},
         defaultVerticalAlignment: TableCellVerticalAlignment.middle,
         children: [
-          row(Text(head.first, style: muted), head.skip(1).toList(), style: muted),
+          row(Text(head.first), head.skip(1).toList()),
           for (final (label, values) in rows) row(label, values, ruled: true),
-          if (total != null) row(const Text('Razem', style: bold), total!, style: bold, ruled: true),
+          if (total != null) row(const Text('Razem', style: AppText.strong), total!, style: AppText.strong, ruled: true),
         ],
       ),
     );
@@ -167,7 +147,7 @@ class Standings extends StatelessWidget {
                 TextSpan(
                   children: [
                     TextSpan(text: '${round.number}. '),
-                    ...contractSpans(round.contract, AppText.sm),
+                    ...contractSpans(round.contract, AppText.small),
                     if (round.contract.declarer != null) TextSpan(text: ' ${positionLabels[round.contract.declarer]}'),
                   ],
                 ),
@@ -262,7 +242,7 @@ class CardPicker extends StatelessWidget {
                 width: 28,
                 child: Align(
                   alignment: Alignment.centerLeft,
-                  child: SuitMark(color, size: AppText.lg),
+                  child: SuitMark(color, size: AppText.base),
                 ),
               ),
               Expanded(
@@ -289,12 +269,12 @@ class CardPicker extends StatelessWidget {
   Widget _card(String value, String color) {
     final code = cardCode(value, color);
     final chosen = selected.contains(code);
-    return BoxCell(
-      label: Text(cardValueLabel(value), style: const TextStyle(fontWeight: FontWeight.w700)),
+    return CellBox(
       name: '${cardValueLabel(value)} ${suitNames[color]}',
-      available: chosen || selected.length < 13,
+      enabled: chosen || selected.length < 13,
       selected: chosen,
       onTap: () => onToggle(code),
+      child: Text(cardValueLabel(value), style: AppText.heading),
     );
   }
 }

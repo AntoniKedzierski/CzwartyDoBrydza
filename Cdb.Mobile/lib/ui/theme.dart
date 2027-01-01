@@ -1,95 +1,33 @@
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 
-import 'palette.dart';
-import 'squircle.dart';
+import 'settings.dart';
 
-export 'squircle.dart';
-
-/// Role kolorów, czytane z palety, która jest akurat aktywna (`activePalette`). Dlatego to nie są stałe: `const` zamroziłby
-/// paletę z chwili kompilacji.
+/// Cała paleta: czerń, biel i kolory kart. Która z dwóch pierwszych jest tłem, a która tuszem, mówi motyw - widoki pytają o
+/// `AppColors.paper` i `AppColors.ink`.
 abstract final class AppColors {
-  static AppPalette get _palette => activePalette.value;
+  static const black = Color(0xFF060606);
+  static const white = Color(0xFFFAFAFA);
 
-  /// Powierzchnie i ramki to tło z rosnącą domieszką koloru palety.
-  static Color _surface(double tint) => Color.lerp(_palette.base, _palette.tint, tint)!;
+  static const clubs = Color(0xFF05C95A);
+  static const diamonds = Color(0xFFFF9412);
+  static const hearts = Color(0xFFFF4646);
+  static const spades = Color(0xFF5185FF);
+  static const noTrump = Color(0xFFF06EF0);
 
-  static Color get surfaceBase => _palette.base;
-  static Color get surfaceRaised => _surface(0.13);
-  static Color get surfaceOverlay => _surface(0.235);
-  static Color get surfaceHover => _surface(0.36);
-  static Color get borderSubtle => _surface(0.38);
-  static Color get borderStrong => _surface(0.66);
-
-  static Color get textPrimary => _palette.text;
-  static Color get textSoft => _palette.textSoft;
-  static Color get textMuted => Color.lerp(_palette.base, _palette.textSoft, 0.8)!;
-  static Color get highlight => _palette.highlight;
-
-  /// Najmocniejsza rzecz na ekranie, zarezerwowana dla jednej głównej akcji widoku.
-  static Color get primary => _palette.primary;
-  static Color get primaryEnd => _palette.primaryEnd;
-  static Color get onPrimary => _palette.base;
-
-  /// Kolory kart, kafli i poświaty w tle.
-  static Color get strong => _palette.strong;
-  static Color get soft => _palette.soft;
-
-  /// Stan: zaznaczenie, bieżące miejsce, fokus.
-  static Color get accent => _palette.accent;
-  static Color get accentSoft => accent.withValues(alpha: 0.17);
-  static Color get accentGlow => accent.withValues(alpha: 0.34);
-  static Color get accentBright => Color.lerp(accent, Colors.white, 0.35)!;
-  static Color get onAccent => _palette.base;
-
-  /// Kolor ściemniony do tła. Jasny gaśnie słabiej, żeby został sobą.
-  static Color deepen(Color color) => Color.lerp(color, _palette.base, color.computeLuminance() > 0.25 ? 0.25 : 0.6)!;
-
-  /// Kolor ściemniony tylko o tyle, żeby dało się na nim czytać jasny tekst. Ciemnego nie rusza.
-  static Color behindText(Color color) {
-    var result = color;
-    for (var step = 1; step <= 20 && contrast(textPrimary, result) < 3; step++) {
-      result = Color.lerp(color, _palette.base, step / 20)!;
-    }
-    return result;
-  }
-
-  /// Czytelny napis na danym kolorze: ciemny albo jasny, zależnie od tego, który bardziej się odcina.
-  static Color on(Color color) => contrast(_palette.text, color) >= contrast(_palette.base, color) ? _palette.text : _palette.base;
-
-  /// Kontrast według WCAG: od 1 do 21.
-  static double contrast(Color a, Color b) {
-    final (first, second) = (a.computeLuminance(), b.computeLuminance());
-    return (math.max(first, second) + 0.05) / (math.min(first, second) + 0.05);
-  }
-
-  static const amberFlame = Color(0xFFFFB515);
-  static const danger = Color(0xFFFF5757);
-  static const dangerSoft = Color(0x26FF5757);
-  static const warning = Color(0xFFFFB515);
-
-  static const clubs = Color(0xFF17C964);
-  static const diamonds = Color(0xFFFF9E28);
-  static const hearts = Color(0xFFFF5757);
-  static const spades = Color(0xFF6190FF);
-  static const noTrump = Color(0xFFF07AF0);
+  static Color paper(BuildContext context) => Theme.of(context).colorScheme.surface;
+  static Color ink(BuildContext context) => Theme.of(context).colorScheme.onSurface;
 }
 
-/// Krój całej aplikacji. Jego cyfry mają różne szerokości, a kolumny liczą na równe, więc cechy idą zawsze razem z nazwą.
-const appFont = 'Plus Jakarta Sans';
-const appFontFeatures = [FontFeature.tabularFigures()];
+BorderSide appLine(BuildContext context) => BorderSide(color: AppColors.ink(context));
 
-/// Skala pisma. Na telefonie o stopień wyżej niż w przeglądarce: tekst ciągły ma 16 px, żeby dało się go czytać z ręki.
+/// Krój wybiera się w ustawieniach (`AppFont`). Tekst bez stylu ma `small`; rozmiary liczbowe są dla znaków kolorów, które rysuje się przy piśmie.
 abstract final class AppText {
-  /// Wyłącznie podpisy zakładek w shellu - jak w pasku iOS.
-  static const xxs = 11.0;
-  static const xs = 13.0;
-  static const sm = 14.0;
+  static const small = 14.0;
   static const base = 16.0;
-  static const lg = 18.0;
-  static const xl = 24.0;
-  static const xxl = 30.0;
+
+  static const strong = TextStyle(fontWeight: FontWeight.bold);
+  static const heading = TextStyle(fontSize: base, fontWeight: FontWeight.bold);
+  static const title = TextStyle(fontSize: 22, fontWeight: FontWeight.bold);
 }
 
 /// Odstępy w rytmie 4 px.
@@ -102,100 +40,87 @@ abstract final class Space {
   static const s6 = 32.0;
 }
 
-abstract final class Radii {
-  static const xs = 6.0;
-  static const sm = 12.0;
-  static const md = 16.0;
-  static const lg = 22.0;
-  static const xl = 30.0;
+/// Układ ekranu startowego jako części jego wysokości, więc na każdym ekranie wygląda tak samo. Wzorem jest 2400 px przy gęstości 2,625.
+abstract final class ScreenParts {
+  static const _model = 2400 / 2.625;
+
+  /// Zakładki dolnego paska i odstęp nad i pod nimi.
+  static const tabs = 78 / _model;
+  static const tabsGap = 28 / _model;
+
+  /// Pusta przestrzeń od przycisków do zakładek i taka sama od nagłówka do karty.
+  static const space = 0.13;
+
+  static const actions = 62 / _model;
 }
 
-abstract final class Motion {
-  static const fast = Duration(milliseconds: 120);
-  static const normal = Duration(milliseconds: 200);
-  static const slow = Duration(milliseconds: 320);
-  static const easeOut = Cubic(0.22, 1, 0.36, 1);
-
-  /// Powrót po dotknięciu: lekko przestrzelony, jak sprężyna.
-  static const spring = Cubic(0.34, 1.7, 0.5, 1);
-}
-
-/// Trzy rozmiary przycisku i żadnego czwartego (DESIGN.md, rozdz. 2), dostrojone do palca: każdy cel ma co najmniej 40 px.
 enum ButtonSize {
-  /// Główne akcje ekranu startowego.
-  large(56, AppText.lg, 22),
+  /// Główne akcje ekranu startowego: normalny przycisk o dwukrotnie większej powierzchni.
+  large(62, scale: 1.414),
+  normal(44),
 
-  /// Nagłówek shella, paski narzędzi, strony, karty.
-  normal(44, AppText.sm, 18),
+  /// Wszystko w arkuszach i oknach oraz numery stron.
+  small(40);
 
-  /// Wszystko w arkuszach, oknach i wiersze paginacji.
-  small(40, AppText.xs, 16);
-
-  const ButtonSize(this.height, this.fontSize, this.iconSize);
+  const ButtonSize(this.height, {this.scale = 1});
 
   final double height;
-  final double fontSize;
-  final double iconSize;
 
-  double get padding => switch (this) {
-    ButtonSize.large => 20,
-    ButtonSize.normal => 14,
-    ButtonSize.small => 12,
-  };
+  /// Skala pisma, ikonki i odstępów w przycisku.
+  final double scale;
 
-  double get gap => 8;
+  static const padding = 12.0;
+  static const gap = 8.0;
+  static const icon = 18.0;
 
-  double get radius => this == ButtonSize.large ? Radii.lg : Radii.sm;
+  /// Ikonka przycisku bez ramki.
+  static const bareIcon = 24.0;
 }
 
-ThemeData buildTheme() {
-  final scheme = ColorScheme.dark(
-    primary: AppColors.accent,
-    onPrimary: AppColors.onAccent,
-    secondary: AppColors.accentBright,
-    surface: AppColors.surfaceRaised,
-    onSurface: AppColors.textPrimary,
-    error: AppColors.danger,
-    outline: AppColors.borderStrong,
-    outlineVariant: AppColors.borderSubtle,
+ThemeData buildTheme({required AppFont font, required bool light}) {
+  final (paper, ink) = light ? (AppColors.white, AppColors.black) : (AppColors.black, AppColors.white);
+  final frame = Border.all(color: ink);
+  final base = ThemeData(
+    fontFamily: font.family,
+    fontFamilyFallback: [font.suits],
+    colorScheme: ColorScheme(
+      brightness: light ? Brightness.light : Brightness.dark,
+      primary: ink,
+      onPrimary: paper,
+      secondary: ink,
+      onSecondary: paper,
+      error: ink,
+      onError: paper,
+      surface: paper,
+      onSurface: ink,
+    ),
   );
-
-  final base = ThemeData(useMaterial3: true, colorScheme: scheme, fontFamily: appFont, brightness: Brightness.dark);
 
   return base.copyWith(
-    scaffoldBackgroundColor: AppColors.surfaceBase,
-    canvasColor: AppColors.surfaceBase,
-    dividerColor: AppColors.borderSubtle,
-    textTheme: base.textTheme.apply(bodyColor: AppColors.textPrimary, displayColor: AppColors.textPrimary, fontFamily: appFont, fontFeatures: appFontFeatures),
-    textSelectionTheme: TextSelectionThemeData(cursorColor: AppColors.accent, selectionColor: AppColors.accentGlow, selectionHandleColor: AppColors.accent),
-    appBarTheme: AppBarTheme(
-      backgroundColor: AppColors.surfaceRaised,
-      foregroundColor: AppColors.textPrimary,
-      elevation: 0,
-      scrolledUnderElevation: 0,
-      titleSpacing: 0,
-    ),
-    textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(shape: squircle(Radii.sm))),
-    iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(shape: squircle(Radii.sm))),
-    bottomSheetTheme: BottomSheetThemeData(
-      backgroundColor: AppColors.surfaceOverlay,
-      modalBackgroundColor: AppColors.surfaceOverlay,
-      showDragHandle: true,
-      dragHandleColor: AppColors.borderStrong,
-      shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.xl))),
-    ),
-    dialogTheme: DialogThemeData(backgroundColor: AppColors.surfaceOverlay, shape: squircle(Radii.xl)),
-    snackBarTheme: SnackBarThemeData(
-      shape: squircle(Radii.md),
-      backgroundColor: AppColors.surfaceOverlay,
-      contentTextStyle: TextStyle(color: AppColors.textPrimary, fontSize: AppText.sm, height: 1.2, fontFamily: appFont, fontFeatures: appFontFeatures),
-      behavior: SnackBarBehavior.floating,
-    ),
+    textTheme: base.textTheme.apply(bodyColor: ink, displayColor: ink),
+    pageTransitionsTheme: PageTransitionsTheme(builders: {for (final platform in TargetPlatform.values) platform: const _NoTransition()}),
+    dividerTheme: DividerThemeData(color: ink, space: 1, thickness: 1),
+    textSelectionTheme: TextSelectionThemeData(cursorColor: ink, selectionColor: ink.withValues(alpha: 0.4), selectionHandleColor: ink),
+    bottomSheetTheme: BottomSheetThemeData(backgroundColor: paper, elevation: 0, modalElevation: 0, shape: frame),
+    dialogTheme: DialogThemeData(backgroundColor: paper, elevation: 0, shape: frame),
     tooltipTheme: TooltipThemeData(
-      decoration: squircleBox(color: AppColors.surfaceOverlay, radius: Radii.sm),
-      textStyle: TextStyle(color: AppColors.textPrimary, fontSize: AppText.xs, height: 1.2, fontFamily: appFont, fontFeatures: appFontFeatures),
+      decoration: BoxDecoration(color: paper, border: frame),
+      textStyle: TextStyle(color: ink, fontSize: AppText.small, fontFamily: font.family, fontFamilyFallback: [font.suits]),
     ),
-    progressIndicatorTheme: ProgressIndicatorThemeData(color: AppColors.accent),
-    scrollbarTheme: ScrollbarThemeData(thumbColor: WidgetStateProperty.all(AppColors.borderStrong)),
+    scrollbarTheme: ScrollbarThemeData(thumbColor: WidgetStateProperty.all(ink), radius: Radius.zero),
   );
+}
+
+class _NoTransition extends PageTransitionsBuilder {
+  const _NoTransition();
+
+  @override
+  Duration get transitionDuration => Duration.zero;
+
+  @override
+  Duration get reverseTransitionDuration => Duration.zero;
+
+  @override
+  Widget buildTransitions<T>(PageRoute<T> route, BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation, Widget child) =>
+      child;
 }
