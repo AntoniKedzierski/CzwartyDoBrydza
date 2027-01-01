@@ -101,10 +101,19 @@ class FactCard extends StatelessWidget {
   );
 }
 
-/// Karta o kształcie tej z bidding boxa: w lewym górnym rogu uchwyt z nazwą, za nim krawędź opada pod kątem 60 stopni. Nad niższą,
+/// Karta o kształcie tej z bidding boxa: w lewym górnym rogu uchwyt z nazwą w odwróconych kolorach, za nim krawędź opada prosto w dół. Nad niższą,
 /// prawą stroną, już poza kartą, stoi `corner`. Uchwyt należy do przewijanej treści, więc ciągnąć można i za niego.
 class BidBoxCard extends StatelessWidget {
-  const BidBoxCard({super.key, required this.title, required this.corner, required this.controller, required this.padding, required this.child, this.from});
+  const BidBoxCard({
+    super.key,
+    required this.title,
+    required this.corner,
+    required this.controller,
+    required this.padding,
+    required this.child,
+    this.from,
+    this.typed = false,
+  });
 
   final String title;
   final Widget corner;
@@ -114,6 +123,9 @@ class BidBoxCard extends StatelessWidget {
 
   /// Nazwa poprzedniej karty i ile jeszcze zostało do przejścia z niej (od 1 do 0) - uchwyt zmienia szerokość płynnie.
   final (String, double)? from;
+
+  /// Czy nazwa ma się napisać litera po literze.
+  final bool typed;
 
   static const _handle = 56.0;
   static const _shortest = 120.0;
@@ -125,9 +137,8 @@ class BidBoxCard extends StatelessWidget {
     builder: (context, constraints) {
       final scaler = MediaQuery.textScalerOf(context);
       final height = handleHeight(context);
-      final slope = height / tan(pi / 3);
       final style = DefaultTextStyle.of(context).style.merge(AppText.title);
-      final longest = constraints.maxWidth - slope - ButtonSize.normal.height;
+      final longest = constraints.maxWidth - ButtonSize.normal.height;
       (String, double) fit(String title) {
         final name = shortenName(title, (text) => measureText(text, style, scaler) + 2 * Space.s4 <= longest);
         return (name, min(max(_shortest, measureText(name, style, scaler) + 2 * Space.s4), longest));
@@ -139,8 +150,14 @@ class BidBoxCard extends StatelessWidget {
         _ => width,
       };
 
+      final label = Semantics(
+        label: title,
+        excludeSemantics: true,
+        child: SuitedText(name, maxLines: 1, overflow: TextOverflow.clip, style: AppText.title),
+      );
+
       return CustomPaint(
-        foregroundPainter: _BidBoxOutline(handle: Size(drawn, height), slope: slope, color: AppColors.ink(context)),
+        foregroundPainter: _BidBoxOutline(handle: Size(drawn, height), color: AppColors.ink(context)),
         child: CustomScrollView(
           controller: controller,
           slivers: [
@@ -151,18 +168,23 @@ class BidBoxCard extends StatelessWidget {
                 child: Row(
                   children: [
                     // Dłuższa nazwa odsłania się razem z uchwytem, który dopiero się do niej rozszerza.
-                    ClipPath(
-                      clipper: _HandleClip(width: drawn, slope: slope),
-                      child: SizedBox(
-                        width: width,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: Space.s4),
-                          child: LinesIn(
-                            key: ValueKey(title),
-                            child: Semantics(
-                              label: title,
-                              excludeSemantics: true,
-                              child: SuitedText(name, maxLines: 1, overflow: TextOverflow.clip, style: AppText.title),
+                    Container(
+                      width: drawn,
+                      height: height,
+                      color: AppColors.ink(context),
+                      child: ClipRect(
+                        child: OverflowBox(
+                          alignment: Alignment.centerLeft,
+                          minWidth: width,
+                          maxWidth: width,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: Space.s4),
+                            child: DefaultTextStyle.merge(
+                              style: TextStyle(color: AppColors.paper(context)),
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: typed ? TypedText(child: label) : label,
+                              ),
                             ),
                           ),
                         ),
@@ -185,24 +207,10 @@ class BidBoxCard extends StatelessWidget {
   );
 }
 
-class _HandleClip extends CustomClipper<Path> {
-  const _HandleClip({required this.width, required this.slope});
-
-  final double width;
-  final double slope;
-
-  @override
-  Path getClip(Size size) => Path()..addPolygon([Offset.zero, Offset(width, 0), Offset(width + slope, size.height), Offset(0, size.height)], true);
-
-  @override
-  bool shouldReclip(_HandleClip old) => old.width != width || old.slope != slope;
-}
-
 class _BidBoxOutline extends CustomPainter {
-  const _BidBoxOutline({required this.handle, required this.slope, required this.color});
+  const _BidBoxOutline({required this.handle, required this.color});
 
   final Size handle;
-  final double slope;
   final Color color;
 
   @override
@@ -213,7 +221,7 @@ class _BidBoxOutline extends CustomPainter {
       Path()..addPolygon([
         const Offset(half, half),
         Offset(handle.width, half),
-        Offset(handle.width + slope, handle.height),
+        Offset(handle.width, handle.height),
         Offset(right, handle.height),
         Offset(right, bottom),
         Offset(half, bottom),
@@ -226,7 +234,7 @@ class _BidBoxOutline extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_BidBoxOutline old) => old.handle != handle || old.slope != slope || old.color != color;
+  bool shouldRepaint(_BidBoxOutline old) => old.handle != handle || old.color != color;
 }
 
 /// Widok, który nie ma czego pokazać: nie dostał odpowiedzi albo jest pusty.

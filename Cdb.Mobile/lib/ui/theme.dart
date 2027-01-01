@@ -22,12 +22,12 @@ BorderSide appLine(BuildContext context) => BorderSide(color: AppColors.ink(cont
 
 /// Krój wybiera się w ustawieniach (`AppFont`). Tekst bez stylu ma `small`; rozmiary liczbowe są dla znaków kolorów, które rysuje się przy piśmie.
 abstract final class AppText {
-  static const small = 14.0;
-  static const base = 16.0;
+  static const small = 16.0;
+  static const base = 18.0;
 
   static const strong = TextStyle(fontWeight: FontWeight.bold);
   static const heading = TextStyle(fontSize: base, fontWeight: FontWeight.bold);
-  static const title = TextStyle(fontSize: 22, fontWeight: FontWeight.bold);
+  static const title = TextStyle(fontSize: 24, fontWeight: FontWeight.bold);
 }
 
 /// Odstępy w rytmie 4 px.
@@ -50,28 +50,23 @@ abstract final class ScreenParts {
 
   /// Pusta przestrzeń od przycisków do zakładek i taka sama od nagłówka do karty.
   static const space = 0.13;
-
-  static const actions = 62 / _model;
 }
 
 enum ButtonSize {
-  /// Główne akcje ekranu startowego: normalny przycisk o dwukrotnie większej powierzchni.
-  large(62, scale: 1.414),
-  normal(44),
+  /// Główne akcje ekranu startowego.
+  large(height: 62, text: 21, icon: 25, padding: 17, gap: 11),
+  normal(height: 44),
 
   /// Wszystko w arkuszach i oknach oraz numery stron.
-  small(40);
+  small(height: 40);
 
-  const ButtonSize(this.height, {this.scale = 1});
+  const ButtonSize({required this.height, this.text = AppText.small, this.icon = 18, this.padding = 12, this.gap = 8});
 
   final double height;
-
-  /// Skala pisma, ikonki i odstępów w przycisku.
-  final double scale;
-
-  static const padding = 12.0;
-  static const gap = 8.0;
-  static const icon = 18.0;
+  final double text;
+  final double icon;
+  final double padding;
+  final double gap;
 
   /// Ikonka przycisku bez ramki.
   static const bareIcon = 24.0;
@@ -97,7 +92,8 @@ ThemeData buildTheme({required AppFont font, required bool light}) {
   );
 
   return base.copyWith(
-    textTheme: base.textTheme.apply(bodyColor: ink, displayColor: ink),
+    // `bodyMedium` to styl tekstu bez stylu - bez tego zostałby przy 14 px Materiala.
+    textTheme: base.textTheme.copyWith(bodyMedium: base.textTheme.bodyMedium?.copyWith(fontSize: AppText.small)).apply(bodyColor: ink, displayColor: ink),
     pageTransitionsTheme: PageTransitionsTheme(builders: {for (final platform in TargetPlatform.values) platform: const _NoTransition()}),
     dividerTheme: DividerThemeData(color: ink, space: 1, thickness: 1),
     textSelectionTheme: TextSelectionThemeData(cursorColor: ink, selectionColor: ink.withValues(alpha: 0.4), selectionHandleColor: ink),

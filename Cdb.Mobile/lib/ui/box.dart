@@ -4,7 +4,8 @@ import 'theme.dart';
 
 /// Prostokąt: jedyna powierzchnia w aplikacji i jedyna rzecz, którą da się stuknąć. Nowy wygląd zaczyna się tutaj.
 ///
-/// Zaznaczenie, dotyk i fokus to gruba ramka, wypełnienie to negatyw otoczenia.
+/// Zaznaczenie i fokus z klawiatury to gruba ramka, wypełnienie to negatyw otoczenia. Dotknięcie niczego nie zmienia: przyciski się
+/// nie wciskają.
 class Box extends StatefulWidget {
   const Box({
     super.key,
@@ -34,14 +35,7 @@ class Box extends StatefulWidget {
 }
 
 class _BoxState extends State<Box> {
-  bool _pressed = false;
   bool _focused = false;
-
-  void _press(bool pressed) {
-    if (mounted && pressed != _pressed) {
-      setState(() => _pressed = pressed);
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +43,7 @@ class _BoxState extends State<Box> {
     final around = DefaultTextStyle.of(context).style.color ?? themeInk;
     final background = around == themeInk ? paper : themeInk;
     final ink = widget.filled ? background : around;
-    final thick = widget.selected || _pressed || _focused;
+    final thick = widget.selected || _focused;
 
     final box = Container(
       // Ramka zasłania to, na czym leży, a sama jest nad treścią: przycisk może stać na krawędzi karty, a przewijany wiersz jej nie zakryje.
@@ -71,16 +65,7 @@ class _BoxState extends State<Box> {
       mouseCursor: SystemMouseCursors.click,
       onShowFocusHighlight: (focused) => setState(() => _focused = focused),
       actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => tap?.call())},
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapDown: (_) => _press(true),
-        onTapUp: (_) => _press(false),
-        onTapCancel: () => _press(false),
-        onTap: tap,
-        onDoubleTap: widget.onDoubleTap,
-        onLongPress: widget.onLongPress,
-        child: box,
-      ),
+      child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: tap, onDoubleTap: widget.onDoubleTap, onLongPress: widget.onLongPress, child: box),
     );
   }
 }

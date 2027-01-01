@@ -96,11 +96,11 @@ class _HomePageState extends State<HomePage> with RouteAware {
             body: const SystemsView(),
             action: AppButton(label: 'Zarządzaj', icon: AppIcon.settings, onPressed: () => goTo(const ManageSystemsPage(), ManageSystemsPage.routeName)),
           ),
-          const ShellView(icon: AppIcon.cards, label: 'Granie', body: PlayView(), action: PlayShortcuts()),
+          const ShellView(icon: AppIcon.cards, label: 'Gra', body: PlayView(), action: PlayShortcuts()),
           const ShellView(icon: AppIcon.target, label: 'Trening', body: TrainingView()),
           ShellView(
             icon: AppIcon.users,
-            label: 'Social',
+            label: 'Znajomi',
             body: const SocialView(),
             action: AppButton(label: 'Dodaj', icon: AppIcon.userPlus, onPressed: () => addFriend(context)),
           ),

@@ -28,7 +28,7 @@ class PlayView extends StatelessWidget {
     final controller = context.watch<SystemsController>();
     final digest = controller.digest;
     final screen = MediaQuery.sizeOf(context).height;
-    final actions = screen * ScreenParts.actions;
+    final actions = ButtonSize.large.height;
     final above = max(0.0, screen * ScreenParts.space - _underHeader);
 
     final below = screen * (ScreenParts.space - ScreenParts.tabsGap);
@@ -97,17 +97,18 @@ class _Actions extends StatelessWidget {
   const _Actions();
 
   static const _width = 152.0;
+  static const _gap = 18.0;
 
   @override
   Widget build(BuildContext context) {
     final seated = context.select<RealtimeController, bool>((realtime) => realtime.trio != null);
 
-    // Rysowane w jednym rozmiarze i skalowane do swojej części ekranu.
-    return FittedBox(
-      child: Row(
-        spacing: Space.s3,
-        children: [
-          SizedBox(
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      spacing: _gap,
+      children: [
+        Flexible(
+          child: SizedBox(
             width: _width,
             child: AppButton(
               label: seated ? 'Wróć' : 'Graj',
@@ -117,12 +118,14 @@ class _Actions extends StatelessWidget {
               onPressed: () => goTo(TrioPage(systemId: context.read<SystemsController>().chosen?.id), TrioPage.routeName),
             ),
           ),
-          SizedBox(
+        ),
+        Flexible(
+          child: SizedBox(
             width: _width,
             child: AppButton(label: 'Zaproś', icon: AppIcon.userPlus, size: ButtonSize.large, onPressed: () => chooseWhomToInvite(context)),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

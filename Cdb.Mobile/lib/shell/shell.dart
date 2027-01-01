@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../ui/box.dart';
 import '../ui/icons.dart';
+import '../ui/motion.dart';
 import '../ui/theme.dart';
 
 /// Jeden widok shella: zakładka, treść i ewentualna komenda, która na czas tego widoku staje w nagłówku.
@@ -30,16 +31,16 @@ class Shell extends StatefulWidget {
   State<Shell> createState() => _ShellState();
 }
 
-class _ShellState extends State<Shell> {
+class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
   /// Od tej wysokości na dole stoją przyciski systemu, a nie pasek gestów - na nie zakładki nie mogą wejść.
   static const _systemButtons = 48.0;
 
-  late final _pages = PageController(initialPage: widget.initial);
-  late int _index = widget.initial;
+  late final _tabs = TabController(length: widget.views.length, initialIndex: widget.initial, animationDuration: Motion.page, vsync: this)
+    ..addListener(() => setState(() {}));
 
   @override
   void dispose() {
-    _pages.dispose();
+    _tabs.dispose();
     super.dispose();
   }
 
@@ -62,17 +63,13 @@ class _ShellState extends State<Shell> {
                   Expanded(
                     child: Align(alignment: Alignment.centerLeft, child: widget.leading),
                   ),
-                  ?widget.views[_index].action,
+                  ?widget.views[_tabs.index].action,
                   widget.trailing,
                 ],
               ),
             ),
             Expanded(
-              child: PageView(
-                controller: _pages,
-                onPageChanged: (index) => setState(() => _index = index),
-                children: [for (final view in widget.views) view.body],
-              ),
+              child: TabBarView(controller: _tabs, children: [for (final view in widget.views) view.body]),
             ),
             Padding(
               padding: EdgeInsets.fromLTRB(Space.s1, gap, Space.s1, inset < _systemButtons ? gap : max(gap, inset)),
@@ -83,7 +80,11 @@ class _ShellState extends State<Shell> {
                   children: [
                     for (final (index, view) in widget.views.indexed)
                       Expanded(
-                        child: _Tab(view: view, selected: index == _index, onTap: () => _pages.jumpToPage(index)),
+                        child: _Tab(
+                          view: view,
+                          selected: index == _tabs.index,
+                          onTap: () => _tabs.animateTo(index, curve: Curves.easeOutCubic),
+                        ),
                       ),
                   ],
                 ),

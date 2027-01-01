@@ -30,7 +30,7 @@ Future<void> chooseWhomToInvite(BuildContext context) => showPanelSheet<void>(
   builder: (sheetContext) {
     final friends = (sheetContext.watch<RealtimeController>().friends?.friends ?? const []).where((friend) => friend.presence == 'Online').toList();
     if (friends.isEmpty) {
-      return const PanelNote('Nikt ze znajomych nie jest teraz dostępny. Nowych dodasz w widoku Social.');
+      return const PanelNote('Nikt ze znajomych nie jest teraz dostępny. Nowych dodasz w zakładce Znajomi.');
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

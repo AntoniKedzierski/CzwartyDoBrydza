@@ -71,12 +71,13 @@ class AppButton extends StatelessWidget {
   static double measure(String label, {required TextStyle style, required TextScaler textScaler, bool iconOnly = false, int badges = 0}) =>
       (iconOnly
           ? ButtonSize.normal.height
-          : ButtonSize.padding * 2 + ButtonSize.icon + ButtonSize.gap + measureText(label, style.merge(AppText.strong), textScaler)) +
-      badges * (_badge + ButtonSize.gap);
+          : ButtonSize.normal.padding * 2 + ButtonSize.normal.icon + ButtonSize.normal.gap + measureText(label, style.merge(AppText.strong), textScaler)) +
+      badges * (_badge + ButtonSize.normal.gap);
 
   @override
   Widget build(BuildContext context) {
-    final ButtonSize(:height, :scale) = size ?? sizeOf(context);
+    final dimensions = size ?? sizeOf(context);
+    final height = dimensions.height;
     final enabled = onPressed != null;
 
     final button = Box(
@@ -87,13 +88,13 @@ class AppButton extends StatelessWidget {
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: height, maxHeight: height, minWidth: height),
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: iconOnly ? 0 : ButtonSize.padding * scale),
+          padding: EdgeInsets.symmetric(horizontal: iconOnly ? 0 : dimensions.padding),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
-            spacing: ButtonSize.gap * scale,
+            spacing: dimensions.gap,
             children: [
-              if (icon != null) AppIconView(icon!, size: (framed ? ButtonSize.icon : ButtonSize.bareIcon) * scale),
+              if (icon != null) AppIconView(icon!, size: framed ? dimensions.icon : ButtonSize.bareIcon),
               // Przycisk ściśnięty przez układ traci końcówkę słowa, a nie wystaje poza swoje miejsce.
               if (!iconOnly)
                 Flexible(
@@ -102,7 +103,7 @@ class AppButton extends StatelessWidget {
                     maxLines: 1,
                     softWrap: false,
                     overflow: TextOverflow.ellipsis,
-                    style: AppText.strong.copyWith(fontSize: AppText.small * scale),
+                    style: AppText.strong.copyWith(fontSize: dimensions.text),
                   ),
                 ),
               for (final badge in badges) SizedBox(width: _badge, child: badge),

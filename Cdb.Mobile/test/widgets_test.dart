@@ -597,11 +597,11 @@ void main() {
     expect(find.text('Zaproś'), findsOneWidget);
     expect(find.text('Dodaj'), findsNothing);
 
-    for (final (tab, content) in [('Analiza', 'Zdjęcie stołu'), ('Social', 'Zaproszenia'), ('Systemy', '5 odzywek'), ('Trening', 'Pełna gra')]) {
+    for (final (tab, content) in [('Analiza', 'Zdjęcie stołu'), ('Znajomi', 'Zaproszenia'), ('Systemy', '5 odzywek'), ('Trening', 'Pełna gra')]) {
       await tester.tap(find.text(tab));
       await _settle(tester);
       expect(find.text(content), findsOneWidget);
-      expect(find.text('Dodaj'), tab == 'Social' ? findsOneWidget : findsNothing);
+      expect(find.text('Dodaj'), tab == 'Znajomi' ? findsOneWidget : findsNothing);
     }
 
     await tester.fling(find.text('Pełna gra'), const Offset(300, 0), 1000);
@@ -630,7 +630,7 @@ void main() {
     tester.platformDispatcher.textScaleFactorTestValue = 1.5;
     addTearDown(tester.platformDispatcher.clearAllTestValues);
     await _settle(tester);
-    for (final tab in ['Analiza', 'Systemy', 'Trening', 'Social', 'Granie']) {
+    for (final tab in ['Analiza', 'Systemy', 'Trening', 'Znajomi', 'Gra']) {
       await tester.tap(find.text(tab));
       await _settle(tester);
     }
@@ -653,7 +653,7 @@ void main() {
 
   testWidgets('ustawienia: motyw i czcionka zmieniają się na żywo i zostają zapamiętane', (tester) async {
     await _pumpPage(tester, const HomePage(), font: AppFont.inconsolata);
-    ThemeData theme() => Theme.of(tester.element(find.text('Granie')));
+    ThemeData theme() => Theme.of(tester.element(find.text('Gra')));
     expect((theme().colorScheme.surface, theme().colorScheme.onSurface), (AppColors.black, AppColors.white));
     await tester.tap(find.byTooltip('Ustawienia'));
     await _settle(tester);
@@ -708,7 +708,7 @@ void main() {
   testWidgets('social: zaproszenia, znajomi i co można z nimi zrobić', (tester) async {
     await _pumpPage(tester, const HomePage());
     await _loadFriends(tester);
-    await tester.tap(find.text('Social'));
+    await tester.tap(find.text('Znajomi'));
     await _settle(tester);
     expect(find.text('zaprasza cię'), findsOneWidget);
     await tester.tap(find.text('Ania'));

@@ -91,6 +91,9 @@ class _PulledCardState extends State<_PulledCard> with SingleTickerProviderState
 
   late final _moving = Listenable.merge([_pulled, _change]);
 
+  /// Karta właśnie zmieniła system. Tylko wtedy tekst się pisze - po powrocie na zakładkę i przy rozwijaniu po prostu jest.
+  bool _switched = false;
+
   double get _left => 1 - Curves.easeInOutCubic.transform(_change.value);
 
   @override
@@ -100,11 +103,13 @@ class _PulledCardState extends State<_PulledCard> with SingleTickerProviderState
     if (old.card.system.systemId != widget.card.system.systemId) {
       _from = (title: old.card.system.name, top: old.top(pulled), bottom: old.bottom(pulled), pulled: pulled);
       _pulled.value = 0;
+      _switched = true;
       if (!MediaQuery.disableAnimationsOf(context)) {
         _change.forward(from: 0);
       }
     } else if (old.collapsed != widget.collapsed) {
       _pulled.value = 0;
+      _switched = false;
     }
   }
 
@@ -168,16 +173,17 @@ class _PulledCardState extends State<_PulledCard> with SingleTickerProviderState
     );
   }
 
-  /// Klucz z systemem: po jego zmianie tekst wjeżdża od nowa.
-  Widget _lines(String part, List<Widget> children) => LinesIn(
-    key: ValueKey((widget.card.system.systemId, part)),
-    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: SystemCard._gap, children: children),
-  );
+  Widget _column(List<Widget> children) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: SystemCard._gap, children: children);
 
   Widget _card(BuildContext context, ScrollController controller, double pulled, double left) {
     final SystemCard(:system, :actionsHeight) = widget.card;
     final covered = (1 - pulled) * actionsHeight / 2;
     final cut = pulled == 0 && widget.flow.tight;
+
+    final openings = _column([
+      if (system.summary.isNotEmpty) SuitedText(system.summary, maxLines: cut ? 1 : null, overflow: cut ? TextOverflow.ellipsis : null),
+      OpeningsView(widget.flow, cut: cut),
+    ]);
 
     final from = left > 0 ? _from : null;
     final (top, bottom) = (widget.top(pulled), widget.bottom(pulled));
@@ -194,6 +200,7 @@ class _PulledCardState extends State<_PulledCard> with SingleTickerProviderState
         child: BidBoxCard(
           from: from == null ? null : (from.title, left),
           title: system.name,
+          typed: _switched,
           corner: AppButton(label: 'Zmień system', icon: AppIcon.swap, iconOnly: true, framed: false, onPressed: () => _choose(context)),
           controller: controller,
           // Ostatni wiersz musi dać się wysunąć nad przyciski, dopóki leżą na karcie.
@@ -202,12 +209,9 @@ class _PulledCardState extends State<_PulledCard> with SingleTickerProviderState
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: SystemCard._gap,
             children: [
-              _lines('zwinięta', [
-                if (system.summary.isNotEmpty) SuitedText(system.summary, maxLines: cut ? 1 : null, overflow: cut ? TextOverflow.ellipsis : null),
-                OpeningsView(widget.flow, cut: cut),
-              ]),
+              if (_switched) TypedText(child: openings) else openings,
               if (pulled > 0)
-                _lines('reszta', [
+                _column([
                   for (final section in system.sections) ...[
                     SectionTitle(section.title),
                     for (final card in section.cards) FactCard(card),

@@ -92,7 +92,7 @@ class _ChoiceRoute<T> extends PopupRoute<T> with MosaicRoute<T> {
                               choice.label,
                               key: choice.current ? _current : null,
                               current: choice.current,
-                              delay: Duration(milliseconds: 160 + index * step),
+                              delay: Duration(milliseconds: 95 + index * step),
                               onTap: choice.enabled ? () => Navigator.of(context).pop(choice.value) : null,
                               onLongPress: choice.onLongPress,
                               child: choice.child,
@@ -119,7 +119,7 @@ class _ChoiceRoute<T> extends PopupRoute<T> with MosaicRoute<T> {
 }
 
 /// Pozycja listy do wyboru: pełny prostokąt w kolorze tuszu z napisem w kolorze tła. Pojawia się błyskiem, a potem wypełnia się
-/// tekstem, który wjeżdża od lewej.
+/// tekstem, który pisze się litera po literze.
 class ChoiceTile extends StatefulWidget {
   const ChoiceTile(this.label, {super.key, required this.onTap, this.onLongPress, this.child, this.current = false, this.delay = Duration.zero});
 
@@ -188,9 +188,9 @@ class _ChoiceTileState extends State<ChoiceTile> with SingleTickerProviderStateM
               builder: (context, _) => Row(
                 spacing: Space.s3,
                 children: [
-                  // Tekst powstaje dopiero po błysku, więc dopiero wtedy zaczyna wjeżdżać.
+                  // Tekst powstaje dopiero po błysku, więc dopiero wtedy zaczyna się pisać.
                   Expanded(
-                    child: _controller.isCompleted ? LinesIn(child: widget.child ?? SuitedText(widget.label, style: AppText.heading)) : const SizedBox(),
+                    child: _controller.isCompleted ? TypedText(child: widget.child ?? SuitedText(widget.label, style: AppText.heading)) : const SizedBox(),
                   ),
                   if (widget.current && _controller.isCompleted) const AppIconView(AppIcon.check),
                 ],
