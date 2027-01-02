@@ -1,6 +1,6 @@
 import type { BiddingSystemSummary } from '@/api/models';
-import { ArrowDownIcon, ArrowUpIcon, BranchIcon, BroomIcon, LayersIcon, PlusIcon, SaveIcon, SortIcon, TrashIcon } from '@/components/icons';
-import { MenuPopup } from '@/ui';
+import { ArrowDownIcon, ArrowUpIcon, BranchIcon, BroomIcon, LayersIcon, PlusIcon, SaveIcon, SortIcon, TextIcon, TrashIcon } from '@/components/icons';
+import { Button, MenuPopup } from '@/ui';
 import { ToolBar, toolbarKeepLonger } from '@/components/ToolBar';
 import { ShortcutsHelp } from './ShortcutsHelp';
 import { SystemMenu } from './SystemMenu';
@@ -24,6 +24,7 @@ interface ToolbarProps {
   onRemoveUnreachable: () => void;
   onValidate: () => void;
   onGenerator: () => void;
+  onDetails: () => void;
   onSave: () => void;
   /** Systems are addressed by id: a fork may carry the same name as the seed it came from. */
   onLoad: (id: string) => void;
@@ -94,6 +95,8 @@ export function Toolbar(props: ToolbarProps) {
           },
         ]}
       />
+
+      <Button icon={TextIcon} onClick={props.onDetails} title="Odpowiedzi, wist i zrzutki">Szczegóły</Button>
 
       {/* The one command that writes to the server is the one that looks like it does - and the last to give up its word. */}
       <button type="button" className={`primary ${toolbarKeepLonger}`} onClick={props.onSave} disabled={busy}>

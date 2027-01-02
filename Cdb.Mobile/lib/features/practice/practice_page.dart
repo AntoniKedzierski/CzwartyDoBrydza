@@ -9,6 +9,7 @@ import '../../shell/navigation.dart';
 import '../../ui/bridge.dart';
 import '../../ui/controls.dart';
 import '../../ui/icons.dart';
+import '../../ui/suits.dart';
 import '../../ui/theme.dart';
 import '../../ui/toolbar.dart';
 import '../bidding/model.dart';
@@ -221,7 +222,7 @@ class _PracticePageState extends State<PracticePage> {
                   onPressed: _busy ? null : () => _deal(_dealNumber),
                 ),
                 ToolCommand(label: 'Ustawienia', icon: AppIcon.settings, onPressed: () => setState(() => _playing = false)),
-                ToolCommand(label: 'Zakończ', icon: AppIcon.close, onPressed: goHome),
+                const ToolCommand(label: 'Zakończ', icon: AppIcon.close, onPressed: goHome),
               ],
             )
           else if (_error != null)
@@ -234,28 +235,10 @@ class _PracticePageState extends State<PracticePage> {
                 // Tylko pierwsze rozdanie sesji może się nie udać przy pustym stole - i wtedy nie ma też paska, którym wyjść.
                 if (_playing && table == null)
                   _busy
-                      ? Center(
-                          child: Padding(
-                            padding: const EdgeInsets.all(Space.s5),
-                            child: Column(
-                              children: [
-                                const Spinner(size: 28),
-                                const SizedBox(height: Space.s3),
-                                Text(
-                                  _searching ? 'Szukam rozdania, w którym padnie to, co ćwiczysz…' : 'Rozdaję…',
-                                  style: const TextStyle(color: AppColors.textMuted),
-                                ),
-                              ],
-                            ),
-                          ),
-                        )
+                      ? Loading(text: _searching ? 'Szukam rozdania, w którym padnie to, co ćwiczysz…' : 'Rozdaję…')
                       : Column(
                           children: [
-                            Text(
-                              _error ?? 'Nie udało się rozdać.',
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(color: AppColors.textMuted),
-                            ),
+                            SuitedText(_error ?? 'Nie udało się rozdać.', textAlign: TextAlign.center),
                             const SizedBox(height: Space.s3),
                             AppButton(label: 'Ustawienia', icon: AppIcon.settings, onPressed: () => setState(() => _playing = false)),
                           ],

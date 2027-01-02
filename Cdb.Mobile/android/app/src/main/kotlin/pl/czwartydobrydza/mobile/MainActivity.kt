@@ -1,4 +1,4 @@
-package pl.czwartydobrydza.cdb_client
+package pl.czwartydobrydza.mobile
 
 import io.flutter.embedding.android.FlutterActivity
 

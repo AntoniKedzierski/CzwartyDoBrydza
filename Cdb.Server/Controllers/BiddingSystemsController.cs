@@ -75,6 +75,17 @@ public class BiddingSystemsController : ControllerBase {
     }
 
 
+    /// <summary>What the system plays, read off its tree: openings, conventions and the agreements written down by the author.</summary>
+    [HttpGet("{id:guid}/digest")]
+    [ProducesResponseType<SystemDigest>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<SystemDigest>> Digest(Guid id, CancellationToken cancellationToken) {
+        var operation = await _store.GetAsync(id, User.RequireUserId(), User.IsAdmin(), cancellationToken);
+        return operation.Result == SystemAccessResult.Success ? Ok(SystemDigestBuilder.Build(id, operation.Value!)) : Problem(operation.Result);
+    }
+
+
     [HttpPost]
     [ProducesResponseType<BiddingSystemSummary>(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]

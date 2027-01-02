@@ -9,6 +9,7 @@ import '../../shell/app_shell.dart';
 import '../../shell/navigation.dart';
 import '../../ui/controls.dart';
 import '../../ui/icons.dart';
+import '../../ui/suits.dart';
 import '../../ui/theme.dart';
 import '../saved_deals/deal_pieces.dart';
 import 'bidding_page.dart';
@@ -157,9 +158,9 @@ class _ManageSystemsPageState extends State<ManageSystemsPage> {
         children: [
           if (_error != null) StatusStrip(text: _error!, error: true, onDismiss: () => setState(() => _error = null)),
           if (_error == null && _notice != null) StatusStrip(text: _notice!, onDismiss: () => setState(() => _notice = null)),
-          if (_busy) const LinearProgressIndicator(minHeight: 2),
+          if (_busy) const Loading(text: 'Pracuję…'),
           Expanded(
-            child: RefreshIndicator(
+            child: RefreshIndicator.noSpinner(
               onRefresh: _refresh,
               child: ListView(
                 padding: const EdgeInsets.all(Space.s4),
@@ -168,7 +169,6 @@ class _ManageSystemsPageState extends State<ManageSystemsPage> {
                     admin
                         ? 'Twoje systemy są systemami wzorcowymi (seed). Każdy nowy system, który utworzysz lub zaimportujesz, staje się seedem dostępnym dla wszystkich użytkowników.'
                         : 'Tutaj zarządzasz swoimi systemami. Systemy wzorcowe możesz skopiować do siebie i dowolnie zmieniać kopię.',
-                    style: const TextStyle(fontSize: AppText.sm, color: AppColors.textMuted, height: 1.45),
                   ),
                   const SizedBox(height: Space.s4),
                   SectionTitle(admin ? 'Seedy' : 'Twoje systemy'),
@@ -236,29 +236,15 @@ class _SystemCard extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: Space.s3),
     child: AppCard(
-      borderColor: system.seedUpdateAvailable ? AppColors.amberFlame : null,
+      emphasis: system.seedUpdateAvailable,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            system.name,
-            style: const TextStyle(fontSize: AppText.base, fontWeight: FontWeight.w700),
-          ),
-          if (system.forkedFromName != null)
-            Text(
-              'kopia „${system.forkedFromName}”',
-              style: const TextStyle(fontSize: AppText.xs, color: AppColors.textMuted),
-            ),
-          if (system.seedUpdateAvailable)
-            const Text(
-              'system wzorcowy się zmienił',
-              style: TextStyle(fontSize: AppText.xs, color: AppColors.amberFlame),
-            ),
+          SuitedText(system.name, style: AppText.heading),
+          if (system.forkedFromName != null) Text('kopia „${system.forkedFromName}”'),
+          if (system.seedUpdateAvailable) const Text('system wzorcowy się zmienił'),
           const SizedBox(height: Space.s1),
-          Text(
-            '${inflect(system.bidCount, 'odzywka', 'odzywki', 'odzywek')} · zmiana ${formatDateTime(DateTime.tryParse(system.modifiedUtc)?.toLocal())}',
-            style: const TextStyle(fontSize: AppText.xs, color: AppColors.textMuted),
-          ),
+          Text('${inflect(system.bidCount, 'odzywka', 'odzywki', 'odzywek')} · zmiana ${formatDateTime(DateTime.tryParse(system.modifiedUtc)?.toLocal())}'),
           const SizedBox(height: Space.s3),
           Wrap(spacing: Space.s2, runSpacing: Space.s2, children: actions),
         ],

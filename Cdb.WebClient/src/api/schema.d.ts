@@ -664,6 +664,61 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/bidding-systems/{id}/digest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SystemDigest"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/bidding-systems/{id}/name": {
         parameters: {
             query?: never;
@@ -2075,6 +2130,7 @@ export interface components {
             systemName?: string;
             roots?: components["schemas"]["Root"][];
             generator?: null | components["schemas"]["SystemRule"][];
+            details?: null | components["schemas"]["SystemDetails"];
         };
         BiddingSystemSummary: {
             /** Format: uuid */
@@ -2166,6 +2222,22 @@ export interface components {
             displayName: null | string;
             isAdmin: boolean;
             isDebugBuild: boolean;
+        };
+        DigestCall: {
+            type: components["schemas"]["BidType"];
+            color: components["schemas"]["BidColor"];
+            /** Format: int32 */
+            value: null | number | string;
+        };
+        DigestCard: {
+            calls: components["schemas"]["DigestCall"][];
+            title: null | string;
+            meanings: string[];
+        };
+        DigestSection: {
+            title: string;
+            cards: components["schemas"]["DigestCard"][];
+            tags: string[];
         };
         DoubleDummyBestContract: {
             pair: components["schemas"]["Pair"];
@@ -2652,6 +2724,19 @@ export interface components {
         };
         /** @enum {unknown} */
         SuitSet: "Any" | "Majors" | "Minors" | "Clubs" | "Diamonds" | "Hearts" | "Spades";
+        SystemDetails: {
+            responses?: null | string;
+            leads?: null | string;
+            discards?: null | string;
+        };
+        SystemDigest: {
+            /** Format: uuid */
+            systemId: string;
+            name: string;
+            summary: string;
+            openings: components["schemas"]["DigestCard"][];
+            sections: components["schemas"]["DigestSection"][];
+        };
         SystemRule: {
             /** Format: uuid */
             ruleId?: string;

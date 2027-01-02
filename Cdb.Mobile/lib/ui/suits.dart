@@ -1,53 +1,29 @@
+import 'dart:math' as math;
+
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'settings.dart';
 import 'theme.dart';
 
-/// Znaki kolorów rysowane, a nie pisane - `♠ ♥ ♦ ♣` z czcionki systemowej bywają podmieniane na kolorowe emoji.
-///
-/// Każdy znak leży w kwadracie 24 × 24, przeskalowany tak, żeby tusz miał 78% pudełka i stał na jego dolnej krawędzi. Pudełko ma
-/// dokładnie 1 em i stoi na linii pisma (`PlaceholderAlignment.aboveBaseline`), więc pip ląduje tam, gdzie litera.
+/// Znaki kolorów to litery czcionki złożonej z naszych rysunków (`assets/suits`, `tool/suits_font.py`), po jednej na każde pismo.
+/// Stoją więc na linii pisma i mają wysokość wersalików tak samo jak tekst dookoła. Kody są prywatne, bo pod `♠ ♥ ♦ ♣` pismo albo
+/// telefon mają własne znaki, także kolorowe emoji.
+const _suits = <String, ({String letter, double width, Color color})>{
+  'Clubs': (letter: '\uE001', width: 1.06, color: AppColors.clubs),
+  'Diamonds': (letter: '\uE002', width: 0.84, color: AppColors.diamonds),
+  'Hearts': (letter: '\uE003', width: 1.04, color: AppColors.hearts),
+  'Spades': (letter: '\uE004', width: 1, color: AppColors.spades),
+  'NoTrump': (letter: '\uE005', width: 1.14, color: AppColors.noTrump),
+};
 
-const _box = 24.0;
-const _suitInk = _box * 0.78;
-const _letterInk = _box * 0.745;
+final _widest = _suits.values.map((suit) => suit.width).reduce(math.max);
+
+/// Czcionka ma jeden krój, więc pogrubienie i kursywa byłyby domalowane. Wiersza nie podnosi: znak nie jest wyższy od wersalika.
+TextStyle _markStyle(String suit, double size, double height) =>
+    TextStyle(fontSize: size, height: height, color: _suits[suit]!.color, fontWeight: FontWeight.normal, fontStyle: FontStyle.normal, letterSpacing: 0);
 
 const _letter = 'fill="none" stroke="currentColor" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"';
-const _noTrumpLetter = 'fill="none" stroke="currentColor" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round"';
-
-String _round(double value) => ((value * 1000).round() / 1000).toString();
-
-String _fit(List<double> ink, double tall) {
-  final scale = tall / ink[3];
-  final dx = _box / 2 - (ink[0] + ink[2] / 2) * scale;
-  final dy = _box - (ink[1] + ink[3]) * scale;
-  return 'translate(${_round(dx)} ${_round(dy)}) scale(${_round(scale)})';
-}
-
-String _glyph(List<double> ink, String body, {double tall = _suitInk}) =>
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g transform="${_fit(ink, tall)}">$body</g></svg>';
-
-final _suitSvgs = <String, String>{
-  'Spades': _glyph(
-    [4, 2.2, 16, 19.6],
-    '<path fill="currentColor" d="M12 2.2c-1.9 2.3-8 7.1-8 11.5 0 2.7 2 4.6 4.4 4.6 1.2 0 2.2-.5 2.9-1.3-.2 1.9-.9 3.6-2.4 4.8h6.2c-1.5-1.2-2.2-2.9-2.4-4.8.7.8 1.7 1.3 2.9 1.3 2.4 0 4.4-1.9 4.4-4.6 0-4.4-6.1-9.2-8-11.5Z"/>',
-  ),
-  'Hearts': _glyph(
-    [2.6, 3.9, 18.8, 17.7],
-    '<path fill="currentColor" d="M12 21.6C9.4 19.4 2.6 14.3 2.6 9.2 2.6 6.1 4.9 3.9 7.6 3.9c1.9 0 3.5 1.1 4.4 2.8.9-1.7 2.5-2.8 4.4-2.8 2.7 0 5 2.2 5 5.3 0 5.1-6.8 10.2-9.4 12.4Z"/>',
-  ),
-  'Diamonds': _glyph([3.6, 2.2, 16.8, 19.6], '<path fill="currentColor" d="M12 2.2 20.4 12 12 21.8 3.6 12 12 2.2Z"/>'),
-  'Clubs': _glyph(
-    [2.7, 3.3, 18.6, 18.5],
-    '<circle cx="12" cy="7.6" r="4.3" fill="currentColor"/><circle cx="7" cy="14.2" r="4.3" fill="currentColor"/>'
-    '<circle cx="17" cy="14.2" r="4.3" fill="currentColor"/><path fill="currentColor" d="M10.3 10.4c.35 4.7-.45 8.2-2.05 11.4h7.5c-1.6-3.2-2.4-6.7-2.05-11.4z"/>',
-  ),
-  'NoTrump': _glyph(
-    [2.025, 3.825, 18.75, 16.35],
-    '<path d="M3.2 19V5l6.6 14V5" $_noTrumpLetter/><path d="M12.4 5.4h7.2M16 5.4V19" $_noTrumpLetter/>',
-    tall: _letterInk,
-  ),
-};
 
 const _doubleSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M6.4 5.4 17.6 18.6M17.6 5.4 6.4 18.6" $_letter/></svg>';
 const _redoubleSvg =
@@ -55,52 +31,27 @@ const _redoubleSvg =
 
 const suitNames = {'Clubs': 'trefl', 'Diamonds': 'karo', 'Hearts': 'kier', 'Spades': 'pik', 'NoTrump': 'bez atu', 'NoColor': ''};
 
-Color suitColor(String? color) => switch (color) {
-  'Clubs' => AppColors.clubs,
-  'Diamonds' => AppColors.diamonds,
-  'Hearts' => AppColors.hearts,
-  'Spades' => AppColors.spades,
-  'NoTrump' => AppColors.noTrump,
-  _ => AppColors.textPrimary,
-};
-
-/// Jeden znak koloru, jako kwadrat o boku [size].
+/// Jeden znak koloru poza tekstem: zajmuje tyle, co sam rysunek, więc daje się wyśrodkować.
 class SuitMark extends StatelessWidget {
-  const SuitMark(this.suit, {super.key, required this.size, this.color});
+  const SuitMark(this.suit, {super.key, required this.size});
 
   final String suit;
   final double size;
-  final Color? color;
 
   @override
-  Widget build(BuildContext context) {
-    final svg = _suitSvgs[suit];
-    if (svg == null) {
-      return const SizedBox.shrink();
-    }
-
-    return Semantics(
-      label: suitNames[suit],
-      child: SvgPicture.string(
-        svg,
-        width: size,
-        height: size,
-        theme: SvgTheme(currentColor: color ?? suitColor(suit)),
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      Text(_suits[suit]!.letter, semanticsLabel: suitNames[suit], style: _markStyle(suit, size, AppFont.of(context).capHeight));
 }
 
 class CallMark extends StatelessWidget {
-  const CallMark({super.key, required this.redouble, required this.size, this.color});
+  const CallMark({super.key, required this.redouble, required this.size});
 
   final bool redouble;
   final double size;
-  final Color? color;
 
   @override
   Widget build(BuildContext context) {
-    final tint = color ?? DefaultTextStyle.of(context).style.color ?? AppColors.textPrimary;
+    final tint = DefaultTextStyle.of(context).style.color ?? AppColors.ink(context);
     return Semantics(
       label: redouble ? 'rekontra' : 'kontra',
       child: SvgPicture.string(
@@ -113,15 +64,87 @@ class CallMark extends StatelessWidget {
   }
 }
 
-/// Znak koloru jako kawałek wiersza tekstu: stoi na linii pisma jak litera.
-InlineSpan suitSpan(String suit, double fontSize, {Color? color}) => WidgetSpan(
-  alignment: PlaceholderAlignment.aboveBaseline,
-  baseline: TextBaseline.alphabetic,
-  child: SuitMark(suit, size: fontSize, color: color),
-);
+/// Znak koloru jako litera w wierszu tekstu.
+InlineSpan suitSpan(String suit, double fontSize) =>
+    _suits.containsKey(suit) ? TextSpan(text: _suits[suit]!.letter, semanticsLabel: suitNames[suit], style: _markStyle(suit, fontSize, 0.8)) : const TextSpan();
+
+/// Znak na początku wiersza w kolumnie: to, co za nim, zaczyna się wszędzie w tym samym miejscu, choć znaki mają różną szerokość.
+List<InlineSpan> suitColumnSpans(BuildContext context, String suit, double fontSize) => [
+  suitSpan(suit, fontSize),
+  WidgetSpan(child: SizedBox(width: fontSize * (0.4 + AppFont.of(context).capHeight * (_widest - _suits[suit]!.width)))),
+];
 
 /// Kontra i rekontra: wyśrodkowane na wierszu, bo to napis, a nie pip.
-InlineSpan callSpan(bool redouble, double fontSize, {Color? color}) => WidgetSpan(
+InlineSpan callSpan(bool redouble, double fontSize) => WidgetSpan(
   alignment: PlaceholderAlignment.middle,
-  child: CallMark(redouble: redouble, size: fontSize, color: color),
+  child: CallMark(redouble: redouble, size: fontSize),
 );
+
+const _suitsByCharacter = {
+  '♣': 'Clubs', '♧': 'Clubs', '♦': 'Diamonds', '♢': 'Diamonds', '♥': 'Hearts', '♡': 'Hearts', '♠': 'Spades', '♤': 'Spades', //
+};
+final _character = RegExp('[${_suitsByCharacter.keys.join()}]');
+
+/// Znak z ewentualnym dopiskiem „jako emoji" albo `NT` tuż za wysokością odzywki.
+final _inText = RegExp('${_character.pattern}\uFE0F?|(?<=(?<!\\d)[1-7])NT\\b');
+
+/// Tekst z naszymi znakami zamiast tych z czcionki: etykieta z serwera (`4♥ N`) albo coś, co wpisał człowiek. W polu do pisania
+/// ([editable]) zamiana musi być znak za znak, inaczej kursor stanąłby nie tam, gdzie trzeba.
+List<InlineSpan> labelSpans(String label, double fontSize, {bool editable = false}) {
+  final spans = <InlineSpan>[];
+  label.splitMapJoin(
+    editable ? _character : _inText,
+    onMatch: (match) {
+      spans.add(suitSpan(_suitsByCharacter[match[0]![0]] ?? 'NoTrump', fontSize));
+      return '';
+    },
+    onNonMatch: (text) {
+      if (text.isNotEmpty) {
+        spans.add(TextSpan(text: text));
+      }
+      return '';
+    },
+  );
+  return spans;
+}
+
+/// `Text` dla wszystkiego, w czym mogą stać znaki kolorów: nazw, opisów, komunikatów z serwera.
+class SuitedText extends StatelessWidget {
+  const SuitedText(this.text, {super.key, this.style, this.maxLines, this.overflow, this.softWrap, this.textAlign});
+
+  final String text;
+  final TextStyle? style;
+  final int? maxLines;
+  final TextOverflow? overflow;
+  final bool? softWrap;
+  final TextAlign? textAlign;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_inText.hasMatch(text)) {
+      return Text(text, style: style, maxLines: maxLines, overflow: overflow, softWrap: softWrap, textAlign: textAlign);
+    }
+    final size = style?.fontSize ?? DefaultTextStyle.of(context).style.fontSize ?? AppText.small;
+    return Text.rich(
+      TextSpan(children: labelSpans(text, size)),
+      style: style,
+      maxLines: maxLines,
+      overflow: overflow,
+      softWrap: softWrap,
+      textAlign: textAlign,
+    );
+  }
+}
+
+/// Treść pola tekstowego z naszymi znakami kolorów.
+class SuitedController extends TextEditingController {
+  SuitedController({super.text});
+
+  @override
+  TextSpan buildTextSpan({required BuildContext context, TextStyle? style, required bool withComposing}) {
+    final composing = withComposing && value.isComposingRangeValid && !value.composing.isCollapsed;
+    return composing || !_character.hasMatch(text)
+        ? super.buildTextSpan(context: context, style: style, withComposing: withComposing)
+        : TextSpan(style: style, children: labelSpans(text, style?.fontSize ?? AppText.small, editable: true));
+  }
+}

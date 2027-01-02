@@ -21,7 +21,10 @@ import '../simulation/deal_result.dart';
 /// Dwoje ćwiczy jeden system przeciw dwóm botom. Wszystko o stole żyje na serwerze i przychodzi po hubie, więc ten widok tylko
 /// rysuje to, co dostał ostatnio, i odsyła to, co nacisnął jego gracz.
 class DuoPage extends StatefulWidget {
-  const DuoPage({super.key});
+  const DuoPage({super.key, this.partnerId = ''});
+
+  /// Znajomy, od którego się tu przyszło.
+  final String partnerId;
 
   static const routeName = '/tools/duo-practice';
 
@@ -42,7 +45,7 @@ class _DuoPageState extends State<DuoPage> {
   String _meanings = 'summary';
   bool _allowHints = true;
   bool _checkBids = false;
-  String _partnerId = '';
+  late String _partnerId = widget.partnerId;
 
   /// Podpowiedź razem z kolejką, na którą odpowiadała - przestaje być pokazywana, gdy licytacja pójdzie dalej.
   (int, PracticeHint)? _hint;
@@ -212,7 +215,7 @@ class _DuoPageState extends State<DuoPage> {
                   SetupCard(
                     title: 'Koniec sesji',
                     children: [
-                      Text(ended.message, style: const TextStyle(fontSize: AppText.base, height: 1.45)),
+                      Text(ended.message),
                       Align(
                         alignment: Alignment.centerLeft,
                         child: AppButton(label: 'Wróć do ustawień', icon: AppIcon.back, variant: ButtonVariant.primary, onPressed: realtime.clearEnded),
@@ -322,9 +325,8 @@ class _DuoPageState extends State<DuoPage> {
     return SetupCard(
       title: 'Ćwiczenie we dwoje',
       children: [
-        const Text(
+        Text(
           'Siadacie jako para — ty i znajomy przeciwko dwóm botom. Otwierającego losuje się w każdym rozdaniu, więc obaj ćwiczycie obie strony sekwencji. Ustawienia poniżej obowiązują oboje.',
-          style: TextStyle(fontSize: AppText.sm, color: AppColors.textMuted, height: 1.45),
         ),
         Field(
           label: 'System licytacyjny',
@@ -413,28 +415,4 @@ class _DuoPageState extends State<DuoPage> {
       ],
     );
   }
-}
-
-/// Że stół czeka na kogoś innego - kręcące się kółko i słowa, żeby czytało się jak coś w toku.
-class Waiting extends StatelessWidget {
-  const Waiting(this.text, {super.key});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    liveRegion: true,
-    child: Row(
-      children: [
-        const Spinner(size: 14),
-        const SizedBox(width: Space.s2),
-        Expanded(
-          child: Text(
-            '$text…',
-            style: const TextStyle(fontSize: AppText.sm, color: AppColors.textMuted),
-          ),
-        ),
-      ],
-    ),
-  );
 }

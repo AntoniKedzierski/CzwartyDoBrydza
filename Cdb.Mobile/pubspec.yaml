@@ -31,13 +31,15 @@ flutter:
     - assets/images/
 
   fonts:
-    - family: Plus Jakarta Sans
+    - family: Inconsolata
       fonts:
-        - asset: assets/fonts/PlusJakartaSans-Light.ttf
-          weight: 300
-        - asset: assets/fonts/PlusJakartaSans-Regular.ttf
-          weight: 400
-        - asset: assets/fonts/PlusJakartaSans-Bold.ttf
-          weight: 700
-        - asset: assets/fonts/PlusJakartaSans-ExtraBold.ttf
-          weight: 800
+        - asset: assets/fonts/Inconsolata-Variable.ttf
+    - family: Kode Mono
+      fonts:
+        - asset: assets/fonts/KodeMono-Variable.ttf
+    - family: Suits Inconsolata
+      fonts:
+        - asset: assets/fonts/Suits-Inconsolata.ttf
+    - family: Suits KodeMono
+      fonts:
+        - asset: assets/fonts/Suits-KodeMono.ttf

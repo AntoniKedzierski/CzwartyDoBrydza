@@ -9,6 +9,7 @@ import '../../shell/navigation.dart';
 import '../../ui/bridge.dart';
 import '../../ui/controls.dart';
 import '../../ui/icons.dart';
+import '../../ui/suits.dart';
 import '../../ui/theme.dart';
 import '../../ui/toolbar.dart';
 import '../bidding/workspace.dart';
@@ -249,7 +250,7 @@ class _DealAnalyzerState extends State<_DealAnalyzer> {
 
   void _openSettings(bool wide) => showPanelSheet<void>(
     context,
-    title: 'USTAWIENIA',
+    title: 'Ustawienia',
     builder: (sheetContext) => StatefulBuilder(
       builder: (_, setSheet) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -307,7 +308,7 @@ class _DealAnalyzerState extends State<_DealAnalyzer> {
 
   void _openSeat() => showPanelSheet<void>(
     context,
-    title: 'ROZEGRAJ LICYTACJĘ',
+    title: 'Rozegraj licytację',
     builder: (sheetContext) => StatefulBuilder(
       builder: (_, setSheet) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -400,7 +401,6 @@ class _DealAnalyzerState extends State<_DealAnalyzer> {
 
         return AppScaffold(
           title: deal?.summary.name ?? 'Analiza rozdania',
-          topLevel: false,
           body: !showSplit
               ? analysis
               : Row(
@@ -427,20 +427,7 @@ class _DealAnalyzerState extends State<_DealAnalyzer> {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(Space.s5),
-          child: _error == null
-              ? const Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Spinner(size: 28),
-                    SizedBox(height: Space.s3),
-                    Text('Wczytuję rozdanie…'),
-                  ],
-                )
-              : Text(
-                  _error!,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: AppColors.danger),
-                ),
+          child: _error == null ? const Loading(text: 'Wczytuję rozdanie…') : PanelNote(_error!, error: true),
         ),
       );
     }
@@ -477,13 +464,9 @@ class _DealAnalyzerState extends State<_DealAnalyzer> {
           SetupCard(
             title: summary.name,
             children: [
-              Text(
-                meta,
-                style: const TextStyle(fontSize: AppText.xs, color: AppColors.textMuted),
-              ),
+              Text(meta),
               Text(
                 'Zobaczysz tylko karty z miejsca ${positionLabels[_seat]} i wylicytujesz to rozdanie od nowa przeciwko trzem botom. Reszta rąk odkryje się po zakończeniu licytacji. Miejsce i system zmienisz na pasku.',
-                style: const TextStyle(fontSize: AppText.base, height: 1.45),
               ),
               Align(
                 alignment: Alignment.centerLeft,
@@ -531,12 +514,7 @@ class _DealAnalyzerState extends State<_DealAnalyzer> {
               children: [
                 Row(
                   children: [
-                    Expanded(
-                      child: Text(
-                        redone.title,
-                        style: const TextStyle(fontSize: AppText.base, fontWeight: FontWeight.w700),
-                      ),
-                    ),
+                    Expanded(child: SuitedText(redone.title, style: AppText.heading)),
                     ContractChip(contract: redone.result.contract, declarer: redone.result.contract.declarer),
                   ],
                 ),
@@ -545,10 +523,7 @@ class _DealAnalyzerState extends State<_DealAnalyzer> {
                 if (redone.result.error != null)
                   Padding(
                     padding: const EdgeInsets.only(top: Space.s2),
-                    child: Text(
-                      redone.result.error!,
-                      style: const TextStyle(color: AppColors.danger, fontSize: AppText.sm),
-                    ),
+                    child: PanelNote(redone.result.error!, error: true),
                   ),
               ],
             ),
@@ -562,7 +537,7 @@ class _DealAnalyzerState extends State<_DealAnalyzer> {
               children: [
                 const SectionTitle('Komentarz'),
                 const SizedBox(height: Space.s2),
-                Text(comment, style: const TextStyle(fontSize: AppText.base, height: 1.45)),
+                SuitedText(comment),
               ],
             ),
           ),
@@ -589,11 +564,7 @@ class _Splitter extends StatelessWidget {
         child: SizedBox(
           width: 20,
           child: Center(
-            child: Container(
-              width: 6,
-              height: 48,
-              decoration: BoxDecoration(color: AppColors.borderStrong, borderRadius: BorderRadius.circular(3)),
-            ),
+            child: ColoredBox(color: AppColors.ink(context), child: const SizedBox(width: 6, height: 48)),
           ),
         ),
       ),

@@ -12,6 +12,7 @@ const SHIFTS = [0.117, 0.333];
 const EDGE = [0.02, 0.04, 0.07, 0.11];
 const BOX = 128;
 const COLORS = ['#ff6b6b', '#e0609f', '#8f6bf0', '#5b8def'];
+const MOBILE_COLORS = ['#efead8', '#d0c9c0', '#6d8b74', '#5f7161'];
 const COLOR_ANGLE = 0.6;
 
 const round = (value) => String(Math.round(value * 10) / 10);
@@ -135,8 +136,8 @@ function drawSpade(count, width) {
   };
 }
 
-function toSvg({ width, path, from, to }) {
-  const stops = COLORS.map((color, i) => `<stop offset="${round((100 * i) / (COLORS.length - 1))}%" stop-color="${color}"/>`);
+function toSvg({ width, path, from, to }, colors) {
+  const stops = colors.map((color, i) => `<stop offset="${round((100 * i) / (colors.length - 1))}%" stop-color="${color}"/>`);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${BOX} ${BOX}">
   <!-- Rysuje to scripts/logo.mjs. -->
   <defs>
@@ -150,10 +151,10 @@ function toSvg({ width, path, from, to }) {
 }
 
 /** Pierwszy plan ikony na Androidzie: 108 dp, z czego żaden kształt ikony nie przycina środkowych 66. */
-function toAndroidVector({ width, path, from, to, radius }) {
+function toAndroidVector({ width, path, from, to, radius }, colors) {
   const scale = 32.5 / radius;
   const offset = 54 - (BOX / 2) * scale;
-  const items = COLORS.map((color, i) => `<item android:color="${color.toUpperCase()}" android:offset="${(i / (COLORS.length - 1)).toFixed(2)}" />`);
+  const items = colors.map((color, i) => `<item android:color="${color.toUpperCase()}" android:offset="${(i / (colors.length - 1)).toFixed(2)}" />`);
   return `<?xml version="1.0" encoding="utf-8"?>
 <!-- Rysuje to Cdb.WebClient/scripts/logo.mjs. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
@@ -191,8 +192,8 @@ const save = (path, text) => writeFileSync(new URL(`../../${path}`, import.meta.
 
 // Im mniejszy rozmiar, tym mniej linii i tym grubsze, bo cienkie na kilkunastu pikselach znikają.
 const logo = drawSpade(56, 1);
-save('Cdb.WebClient/public/images/logo.svg', toSvg(logo));
-save('Cdb.WebClient/public/images/logo-small.svg', toSvg(drawSpade(36, 1.8)));
-save('Cdb.WebClient/public/images/logo-large.svg', toSvg(drawSpade(110, 0.4)));
-save('Cdb.Mobile/assets/images/logo.svg', toSvg(logo));
-save('Cdb.Mobile/android/app/src/main/res/drawable/ic_launcher_foreground.xml', toAndroidVector(logo));
+save('Cdb.WebClient/public/images/logo.svg', toSvg(logo, COLORS));
+save('Cdb.WebClient/public/images/logo-small.svg', toSvg(drawSpade(36, 1.8), COLORS));
+save('Cdb.WebClient/public/images/logo-large.svg', toSvg(drawSpade(110, 0.4), COLORS));
+save('Cdb.Mobile/assets/images/logo.svg', toSvg(logo, MOBILE_COLORS));
+save('Cdb.Mobile/android/app/src/main/res/drawable/ic_launcher_foreground.xml', toAndroidVector(logo, MOBILE_COLORS));

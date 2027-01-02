@@ -9,6 +9,7 @@ import { useAuth } from '@/auth/useAuth';
 import { BidEditorPanel } from './BidEditorPanel';
 import { BidTreeView } from './BidTreeView';
 import { PaneSplitter } from './PaneSplitter';
+import { SystemDetailsDialog } from './SystemDetailsDialog';
 import { Toolbar } from './Toolbar';
 import { UnsavedChangesPrompt } from './UnsavedChangesPrompt';
 import { ValidationPanel } from './ValidationPanel';
@@ -50,6 +51,8 @@ export function SystemWorkspace({ systemId: imposedId, withinPath, onDirtyChange
   const [editorWidth, setEditorWidth] = useState(460);
   // Whether the editor is open over the tree. Only ever true on a layout that has nowhere to put it beside the tree.
   const [editing, setEditing] = useState(false);
+  const [describing, setDescribing] = useState(false);
+  const closeDetails = useCallback(() => setDescribing(false), []);
   // Both are bumped to fire a one-off effect: focus the meaning field, and bring the selected bid into view in the tree.
   const [conditionFocus, setConditionFocus] = useState(0);
   const [revealKey, setRevealKey] = useState(0);
@@ -514,6 +517,14 @@ export function SystemWorkspace({ systemId: imposedId, withinPath, onDirtyChange
     <div className={embedded ? 'bidding-browser embedded' : 'bidding-browser'}>
       <UnsavedChangesPrompt blocker={blocker} />
 
+      {!describing ? null : (
+        <SystemDetailsDialog
+          details={state.system.details}
+          onChange={(details) => dispatch({ kind: 'replaceSystem', system: { ...state.system, details } })}
+          onClose={closeDetails}
+        />
+      )}
+
       {/* The tab in the top bar names the tool; saying it again here would be chrome the user has already read. */}
       <h1 className="sr-only">Bidding Browser</h1>
 
@@ -552,6 +563,7 @@ export function SystemWorkspace({ systemId: imposedId, withinPath, onDirtyChange
         onRemoveUnreachable={handleRemoveUnreachable}
         onValidate={handleValidate}
         onGenerator={() => navigate(`${appRoot}/tools/bidding-browser/generator?system=${state.systemId}`)}
+        onDetails={() => setDescribing(true)}
         onSave={handleSave}
         onLoad={handleLoad}
         onCreate={handleCreate}

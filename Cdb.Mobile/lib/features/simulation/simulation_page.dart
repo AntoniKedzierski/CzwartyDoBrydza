@@ -116,7 +116,7 @@ class _SimulationPageState extends State<SimulationPage> {
 
   void _openConfig() => showPanelSheet<void>(
     context,
-    title: 'KONFIGURACJA',
+    title: 'Konfiguracja',
     // Nic tu nie jest odkładane na później: zmiana działa od razu, więc zamknięcie arkusza niczego nie rozstrzyga.
     builder: (_) => StatefulBuilder(
       builder: (sheetContext, setSheet) {
@@ -172,7 +172,7 @@ class _SimulationPageState extends State<SimulationPage> {
 
     await showPanelSheet<void>(
       context,
-      title: 'FILTRY',
+      title: 'Filtry',
       footer: (footerContext) => [
         AppButton(
           label: 'Wyczyść',
@@ -205,7 +205,7 @@ class _SimulationPageState extends State<SimulationPage> {
 
   void _openSort() => showPanelSheet<void>(
     context,
-    title: 'SORTOWANIE',
+    title: 'Sortowanie',
     // Kolejność stosowana od razu: przestawienie listy, która jest już w pamięci, jest natychmiastowe.
     builder: (_) => StatefulBuilder(
       builder: (sheetContext, setSheet) => Column(
@@ -287,13 +287,12 @@ class _SimulationPageState extends State<SimulationPage> {
           ),
           Expanded(
             child: result == null
-                ? const Center(
+                ? Center(
                     child: Padding(
-                      padding: EdgeInsets.all(Space.s5),
+                      padding: const EdgeInsets.all(Space.s5),
                       child: Text(
                         'Wybierz system w konfiguracji, wygeneruj rozdania i uruchom symulację, aby zobaczyć ręce, punkty i przebieg licytacji.',
                         textAlign: TextAlign.center,
-                        style: TextStyle(color: AppColors.textMuted, fontSize: AppText.base, height: 1.45),
                       ),
                     ),
                   )

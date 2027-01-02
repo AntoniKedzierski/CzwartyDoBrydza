@@ -77,6 +77,7 @@ pub fn generate(name: &str, rules: Vec<SystemRule>) -> SystemDocument {
         system_name: name.to_string(),
         roots,
         generator: Some(rules),
+        details: None,
     }
 }
 
@@ -84,6 +85,7 @@ pub fn generate(name: &str, rules: Vec<SystemRule>) -> SystemDocument {
 pub fn regenerate(current: &SystemDocument, rules: Vec<SystemRule>) -> (SystemDocument, Vec<Conflict>) {
     let previous_tree = generate(&current.system_name, current.generator.clone().unwrap_or_default());
     let mut result = generate(&current.system_name, rules);
+    result.details = current.details.clone();
     let next_tree = result.clone();
 
     let changes = Changes {

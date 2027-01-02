@@ -24,7 +24,7 @@ public static class BiddingSystemMapper {
     /// Every node of a root carries that root's id, so the loaded collections are flat and the nesting is restored from <see cref="BidNodeRecord.ParentId"/>.
     /// </summary>
     public static BiddingSystem ToDomain(BiddingSystemRecord record) {
-        var system = new BiddingSystem { SystemName = record.Name, Generator = DeserializeGenerator(record.GeneratorJson) };
+        var system = new BiddingSystem { SystemName = record.Name, Generator = DeserializeGenerator(record.GeneratorJson), Details = DeserializeDetails(record.DetailsJson) };
 
         foreach (var rootRecord in record.Roots.OrderBy(root => root.SortOrder)) {
             var childrenByParent = rootRecord.Bids.Where(bid => bid.ParentId != null).GroupBy(bid => bid.ParentId!.Value).ToDictionary(group => group.Key, group => group.ToList());
@@ -209,6 +209,16 @@ public static class BiddingSystemMapper {
 
     public static string? SerializeGenerator(List<SystemRule>? rules) {
         return rules == null ? null : JsonSerializer.Serialize(rules, InterjectionsJsonOptions);
+    }
+
+
+    public static string? SerializeDetails(SystemDetails? details) {
+        return details == null ? null : JsonSerializer.Serialize(details, InterjectionsJsonOptions);
+    }
+
+
+    private static SystemDetails? DeserializeDetails(string? json) {
+        return json == null ? null : JsonSerializer.Deserialize<SystemDetails>(json, InterjectionsJsonOptions);
     }
 
 

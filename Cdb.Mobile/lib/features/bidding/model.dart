@@ -72,6 +72,11 @@ class EditableSystem {
 
   EditableSystem withRoots(List<Root> roots) => EditableSystem(systemName: systemName, roots: roots, extra: extra);
 
+  /// Ustalenia spoza drzewa: `responses`, `leads` i `discards`.
+  Json get details => Map<String, dynamic>.from(extra['details'] as Map? ?? const {});
+
+  EditableSystem withDetails(Json details) => EditableSystem(systemName: systemName, roots: roots, extra: {...extra, 'details': details});
+
   Json toJson() => {...extra, 'systemName': systemName, 'roots': roots.map((root) => root.toJson()).toList()};
 }
 

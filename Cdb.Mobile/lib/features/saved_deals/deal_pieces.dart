@@ -8,7 +8,9 @@ import '../../core/models.dart';
 import '../../ui/bridge.dart';
 import '../../ui/controls.dart';
 import '../../ui/icons.dart';
+import '../../ui/suits.dart';
 import '../../ui/theme.dart';
+import '../../ui/tiles.dart';
 import '../../ui/toolbar.dart';
 
 /// Części list zapisanych rozdań - wspólne dla własnych, udostępnionych i wyboru rozdania w analizie. Druga lista napisana od
@@ -121,7 +123,7 @@ ToolCommand dealFilterCommand(
     badges: [if (value.activeCount > 0) CountBadge(value.activeCount)],
     onPressed: () => showPanelSheet<void>(
       context,
-      title: 'FILTRY',
+      title: 'Filtry',
       builder: (_) => _DealFilterSheet(initial: value, known: known, onChanged: onChanged, source: source, onSource: onSource),
     ),
   );
@@ -228,7 +230,7 @@ ToolCommand dealSortCommand(
     icon: AppIcon.sort,
     onPressed: () => showPanelSheet<void>(
       context,
-      title: 'SORTOWANIE',
+      title: 'Sortowanie',
       builder: (_) => _DealSortSheet(oldestFirst: oldestFirst, onOldestFirst: onOldestFirst, pageSize: pageSize, onPageSize: onPageSize),
     ),
   );
@@ -314,51 +316,21 @@ class DealRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Pill(
-            child: played
-                ? BidText(color: deal.color, value: deal.level, fontSize: AppText.sm, textColor: AppColors.accent, bold: true)
-                : Text(deal.contract, style: const TextStyle(color: AppColors.textMuted)),
+          Tag(
+            child: played ? BidText(color: deal.color, value: deal.level, bold: true) : SuitedText(deal.contract),
           ),
           const SizedBox(width: Space.s3),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  deal.name,
-                  style: const TextStyle(fontSize: AppText.base, fontWeight: FontWeight.w700),
-                ),
+                SuitedText(deal.name, style: AppText.heading),
                 const SizedBox(height: 2),
-                Text(
-                  '${formatDateTime(deal.savedUtc)} · rozdaje ${deal.dealer} · po partii ${vulnerabilityLabel(deal.vulnerability)}${extra ?? ''}',
-                  style: const TextStyle(fontSize: AppText.xs, color: AppColors.textMuted),
-                ),
-                if (deal.tags.isNotEmpty) ...[
-                  const SizedBox(height: Space.s2),
-                  Wrap(
-                    spacing: Space.s1,
-                    runSpacing: Space.s1,
-                    children: [
-                      for (final tag in deal.tags)
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                          decoration: BoxDecoration(color: AppColors.surfaceHover, borderRadius: BorderRadius.circular(999)),
-                          child: Text(
-                            tag,
-                            style: const TextStyle(fontSize: AppText.xs, color: AppColors.textMuted),
-                          ),
-                        ),
-                    ],
-                  ),
-                ],
+                Text('${formatDateTime(deal.savedUtc)} · rozdaje ${deal.dealer} · po partii ${vulnerabilityLabel(deal.vulnerability)}${extra ?? ''}'),
+                if (deal.tags.isNotEmpty) ...[const SizedBox(height: Space.s2), TagWrap(deal.tags)],
                 if ((deal.comment ?? '').isNotEmpty) ...[
                   const SizedBox(height: Space.s2),
-                  Text(
-                    deal.comment!,
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: AppText.sm, height: 1.4),
-                  ),
+                  SuitedText(deal.comment!, maxLines: 3, overflow: TextOverflow.ellipsis),
                 ],
                 if (actions.isNotEmpty) ...[const SizedBox(height: Space.s2), Wrap(spacing: Space.s2, children: actions)],
               ],
@@ -411,9 +383,9 @@ class DealDetailsDialog extends StatefulWidget {
     String? extraLabel,
     AppIcon? extraIcon,
     Future<void> Function(String name, String tags, String comment)? onExtra,
-  }) => showDialog<void>(
-    context: context,
-    barrierDismissible: false,
+  }) => AppDialog.open<void>(
+    context,
+    dismissible: false,
     builder: (_) => DealDetailsDialog(
       title: title,
       initialName: name,
@@ -476,57 +448,39 @@ class _DealDetailsDialogState extends State<DealDetailsDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => InPanel(
-    child: AlertDialog(
-      insetPadding: const EdgeInsets.symmetric(horizontal: Space.s4, vertical: Space.s5),
-      title: Text(
-        widget.title,
-        style: const TextStyle(fontSize: AppText.lg, fontWeight: FontWeight.w700),
+  Widget build(BuildContext context) => AppDialog(
+    title: widget.title,
+    actions: [
+      AppButton(label: 'Odrzuć', icon: AppIcon.close, onPressed: _busy ? null : () => Navigator.of(context).pop()),
+      if (widget.onExtra != null)
+        AppButton(
+          label: _busy ? 'Zapisuję…' : widget.extraLabel!,
+          icon: widget.extraIcon,
+          onPressed: _busy || _name.trim().isEmpty ? null : () => _submit(widget.onExtra!),
+        ),
+      AppButton(
+        label: _busy ? 'Zapisuję…' : widget.submitLabel,
+        icon: AppIcon.check,
+        variant: ButtonVariant.primary,
+        onPressed: _busy || _name.trim().isEmpty ? null : () => _submit(widget.onSubmit),
       ),
-      content: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 520, minWidth: 280),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ...spaced([
-                Field(
-                  label: 'Nazwa',
-                  child: TextBox(value: _name, autofocus: true, selectAllOnFocus: true, enabled: !_busy, onChanged: (value) => setState(() => _name = value)),
-                ),
-                TagField(value: _tags, known: _known, enabled: !_busy, onChanged: (value) => setState(() => _tags = value)),
-                Field(
-                  label: 'Komentarz',
-                  child: TextBox(value: _comment, maxLines: 4, enabled: !_busy, onChanged: (value) => _comment = value),
-                ),
-              ], Space.s3),
-              if (_error != null) ...[const SizedBox(height: Space.s3), PanelNote(_error!, error: true)],
-            ],
+    ],
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ...spaced([
+          Field(
+            label: 'Nazwa',
+            child: TextBox(value: _name, autofocus: true, selectAllOnFocus: true, enabled: !_busy, onChanged: (value) => setState(() => _name = value)),
           ),
-        ),
-      ),
-      actions: [
-        Wrap(
-          alignment: WrapAlignment.end,
-          spacing: Space.s2,
-          runSpacing: Space.s2,
-          children: [
-            AppButton(label: 'Odrzuć', icon: AppIcon.close, onPressed: _busy ? null : () => Navigator.of(context).pop()),
-            if (widget.onExtra != null)
-              AppButton(
-                label: _busy ? 'Zapisuję…' : widget.extraLabel!,
-                icon: widget.extraIcon,
-                onPressed: _busy || _name.trim().isEmpty ? null : () => _submit(widget.onExtra!),
-              ),
-            AppButton(
-              label: _busy ? 'Zapisuję…' : widget.submitLabel,
-              icon: AppIcon.check,
-              variant: ButtonVariant.primary,
-              onPressed: _busy || _name.trim().isEmpty ? null : () => _submit(widget.onSubmit),
-            ),
-          ],
-        ),
+          TagField(value: _tags, known: _known, enabled: !_busy, onChanged: (value) => setState(() => _tags = value)),
+          Field(
+            label: 'Komentarz',
+            child: TextBox(value: _comment, maxLines: 4, enabled: !_busy, onChanged: (value) => _comment = value),
+          ),
+        ], Space.s3),
+        if (_error != null) ...[const SizedBox(height: Space.s3), PanelNote(_error!, error: true)],
       ],
     ),
   );
@@ -538,10 +492,7 @@ class ShareDealDialog extends StatefulWidget {
 
   final SavedDealSummary deal;
 
-  static Future<void> show(BuildContext context, SavedDealSummary deal) => showDialog<void>(
-    context: context,
-    builder: (_) => ShareDealDialog(deal: deal),
-  );
+  static Future<void> show(BuildContext context, SavedDealSummary deal) => AppDialog.open<void>(context, builder: (_) => ShareDealDialog(deal: deal));
 
   @override
   State<ShareDealDialog> createState() => _ShareDealDialogState();
@@ -601,54 +552,32 @@ class _ShareDealDialogState extends State<ShareDealDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => InPanel(
-    child: AlertDialog(
-      insetPadding: const EdgeInsets.symmetric(horizontal: Space.s4, vertical: Space.s5),
-      title: const Text(
-        'Komu udostępnić?',
-        style: TextStyle(fontSize: AppText.lg, fontWeight: FontWeight.w700),
-      ),
-      content: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 520, minWidth: 280),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text('„${widget.deal.name}” zobaczą wybrani znajomi na swojej liście udostępnionych rozdań.', style: const TextStyle(fontSize: AppText.sm)),
-              const SizedBox(height: Space.s3),
-              if (_loading) const PanelNote('Wczytuję znajomych…'),
-              if (!_loading && _friends.isEmpty) const PanelNote('Nie masz jeszcze znajomych. Zaproś kogoś w menu „Znajomi”.'),
-              for (final friend in _friends)
-                CheckRow(
-                  value: _chosen.contains(friend.userId),
-                  label: friend.name,
-                  enabled: !_busy,
-                  onChanged: (_) => setState(() {
-                    if (!_chosen.remove(friend.userId)) {
-                      _chosen.add(friend.userId);
-                    }
-                  }),
-                ),
-              if (_error != null) ...[const SizedBox(height: Space.s3), PanelNote(_error!, error: true)],
-            ],
+  Widget build(BuildContext context) => AppDialog(
+    title: 'Komu udostępnić?',
+    actions: [
+      AppButton(label: 'Odrzuć', icon: AppIcon.close, onPressed: _busy ? null : () => Navigator.of(context).pop()),
+      AppButton(label: _busy ? 'Zapisuję…' : 'Udostępnij', icon: AppIcon.check, variant: ButtonVariant.primary, onPressed: _busy || _loading ? null : _share),
+    ],
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('„${widget.deal.name}” zobaczą wybrani znajomi na swojej liście udostępnionych rozdań.'),
+        const SizedBox(height: Space.s3),
+        if (_loading) const PanelNote('Wczytuję znajomych…'),
+        if (!_loading && _friends.isEmpty) const PanelNote('Nie masz jeszcze znajomych. Zaproś kogoś w menu „Znajomi”.'),
+        for (final friend in _friends)
+          CheckRow(
+            value: _chosen.contains(friend.userId),
+            label: friend.name,
+            enabled: !_busy,
+            onChanged: (_) => setState(() {
+              if (!_chosen.remove(friend.userId)) {
+                _chosen.add(friend.userId);
+              }
+            }),
           ),
-        ),
-      ),
-      actions: [
-        Wrap(
-          alignment: WrapAlignment.end,
-          spacing: Space.s2,
-          children: [
-            AppButton(label: 'Odrzuć', icon: AppIcon.close, onPressed: _busy ? null : () => Navigator.of(context).pop()),
-            AppButton(
-              label: _busy ? 'Zapisuję…' : 'Udostępnij',
-              icon: AppIcon.check,
-              variant: ButtonVariant.primary,
-              onPressed: _busy || _loading ? null : _share,
-            ),
-          ],
-        ),
+        if (_error != null) ...[const SizedBox(height: Space.s3), PanelNote(_error!, error: true)],
       ],
     ),
   );

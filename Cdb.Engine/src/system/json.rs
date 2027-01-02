@@ -41,6 +41,20 @@ pub struct SystemDocument {
     pub roots: Vec<Root>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub generator: Option<Vec<SystemRule>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub details: Option<SystemDetails>,
+}
+
+/// Agreements outside of the tree. Nothing here reads them, they only have to survive the way through the engine.
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct SystemDetails {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub responses: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub leads: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub discards: Option<String>,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]

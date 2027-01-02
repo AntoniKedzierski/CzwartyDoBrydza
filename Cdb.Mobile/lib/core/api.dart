@@ -61,6 +61,9 @@ class Api {
 
   Future<List<BiddingSystemSummary>> listSeedSystems() async => _summaries(await client.getJson('/bidding-systems/seeds'));
 
+  /// Skrót systemu na kartę ekranu startowego.
+  Future<SystemDigest> getDigest(String id) async => SystemDigest(Map<String, dynamic>.from(await client.getJson('/bidding-systems/$id/digest') as Map));
+
   Future<Json> getSystem(String id) async => Map<String, dynamic>.from(await client.getJson('/bidding-systems/$id') as Map);
 
   Future<BiddingSystemSummary> createSystem(String name, Json system) async =>
@@ -121,6 +124,17 @@ class Api {
       return null;
     }
     return DuoTableState(Map<String, dynamic>.from(_decode(response.body) as Map));
+  }
+
+  Future<List<TrioInvitation>> listTrioInvitations() async => asList(await client.getJson('/trio/invitations')).map(TrioInvitation.new).toList();
+
+  /// Stół do gry we troje, przy którym siedzi konto, albo null - wtedy serwer odpowiada 204.
+  Future<TrioState?> getTrio() async {
+    final response = await client.getResponse('/trio/table');
+    if (response.statusCode == 204 || response.body.isEmpty) {
+      return null;
+    }
+    return TrioState(Map<String, dynamic>.from(_decode(response.body) as Map));
   }
 
   // --- zapisane rozdania ---

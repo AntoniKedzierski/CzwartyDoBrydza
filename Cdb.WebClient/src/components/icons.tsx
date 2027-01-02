@@ -372,6 +372,15 @@ export function SplitIcon({ className }: { className?: string }) {
   );
 }
 
+/** Linijki pisma: to, co o rzeczy napisano słowami. */
+export function TextIcon({ className }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <path d="M4.5 6h15M4.5 10h15M4.5 14h15M4.5 18h9" {...stroke} />
+    </Icon>
+  );
+}
+
 /** Strzałka w prawo: przejdź tam, gdzie to wskazuje. */
 export function ArrowRightIcon({ className }: { className?: string }) {
   return (

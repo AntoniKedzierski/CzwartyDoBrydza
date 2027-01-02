@@ -242,6 +242,9 @@ namespace Cdb.Server.Data.Migrations
                     b.Property<DateTimeOffset>("CreatedUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("DetailsJson")
+                        .HasColumnType("text");
+
                     b.Property<Guid?>("ForkedFromId")
                         .HasColumnType("uuid");
 

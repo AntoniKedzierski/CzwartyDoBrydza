@@ -4,6 +4,7 @@ import '../../core/models.dart';
 import '../../ui/bridge.dart';
 import '../../ui/controls.dart';
 import '../../ui/icons.dart';
+import '../../ui/suits.dart';
 import '../../ui/theme.dart';
 import 'choices.dart';
 
@@ -15,7 +16,7 @@ Widget _bidThen(String? type, String? color, int? level, String rest) => Builder
     TextSpan(
       children: [
         ...bidSpans(type: type, color: color, value: level, fontSize: _size(context)),
-        TextSpan(text: rest),
+        TextSpan(children: labelSpans(rest, AppText.small)),
       ],
     ),
     maxLines: 2,
@@ -24,7 +25,7 @@ Widget _bidThen(String? type, String? color, int? level, String rest) => Builder
 );
 
 /// Stopień pisma miejsca, w którym etykieta stoi - pozycja listy w arkuszu albo zamknięte pole na stronie.
-double _size(BuildContext context) => DefaultTextStyle.of(context).style.fontSize ?? InPanel.fontSize;
+double _size(BuildContext context) => DefaultTextStyle.of(context).style.fontSize ?? AppText.small;
 
 class SystemPicker extends StatelessWidget {
   const SystemPicker({
@@ -61,11 +62,11 @@ class SystemPicker extends StatelessWidget {
               ? null
               : Row(
                   children: [
-                    Expanded(child: Text(system.name)),
-                    Text(note!(system), style: const TextStyle(color: AppColors.textMuted)),
+                    Expanded(child: SuitedText(system.name)),
+                    Text(note!(system)),
                   ],
                 ),
-          valueWidget: Text(system.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+          valueWidget: ShortName(system.name),
         ),
     ],
     onChanged: onChanged,
@@ -149,7 +150,7 @@ class _DefenceLabel extends StatelessWidget {
             ...bidSpans(type: shown[index].type, color: shown[index].color, value: shown[index].level, fontSize: size),
           ],
           if (hidden > 0) TextSpan(text: ' +$hidden'),
-          TextSpan(text: ' · ${choice.meaning}'),
+          TextSpan(children: labelSpans(' · ${choice.meaning}', AppText.small)),
         ],
       ),
       maxLines: 2,
@@ -212,8 +213,8 @@ class ConventionPicker extends StatelessWidget {
                 TextSpan(
                   children: [
                     const TextSpan(text: '•  '),
-                    ...bidSpans(type: opening.type, color: opening.color, value: opening.level, fontSize: AppText.sm),
-                    TextSpan(text: ' · ${opening.meaning}'),
+                    ...bidSpans(type: opening.type, color: opening.color, value: opening.level, fontSize: AppText.small),
+                    TextSpan(children: labelSpans(' · ${opening.meaning}', AppText.small)),
                   ],
                 ),
               ),
@@ -236,20 +237,15 @@ class _ConventionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final size = _size(context);
-    final unreachable = place.kind == PlaceKind.unreachable;
-    final muted = TextStyle(color: unreachable ? AppColors.danger : AppColors.textMuted);
 
     InlineSpan more(String text) => onDetails == null
-        ? TextSpan(text: text)
+        ? TextSpan(children: labelSpans(text, AppText.small))
         : WidgetSpan(
             alignment: PlaceholderAlignment.baseline,
             baseline: TextBaseline.alphabetic,
             child: GestureDetector(
               onTap: onDetails,
-              child: Text(
-                text,
-                style: TextStyle(fontSize: size, color: AppColors.accent, decoration: TextDecoration.underline, decorationColor: AppColors.accent),
-              ),
+              child: SuitedText(text, style: const TextStyle(decoration: TextDecoration.underline)),
             ),
           );
 
@@ -258,7 +254,7 @@ class _ConventionLabel extends StatelessWidget {
       ...switch (place.kind) {
         PlaceKind.single => [
           ...bidSpans(type: place.opening!.type, color: place.opening!.color, value: place.opening!.level, fontSize: size),
-          TextSpan(text: ' · ${place.opening!.meaning}${place.defence ? ' · także w obronie' : ''}'),
+          TextSpan(children: labelSpans(' · ${place.opening!.meaning}${place.defence ? ' · także w obronie' : ''}', AppText.small)),
         ],
         PlaceKind.variants => [
           ...bidSpans(type: place.opening!.type, color: place.opening!.color, value: place.opening!.level, fontSize: size),
@@ -267,15 +263,15 @@ class _ConventionLabel extends StatelessWidget {
           if (place.defence) const TextSpan(text: ' i obrona'),
         ],
         PlaceKind.several => [more(place.text), if (place.defence) const TextSpan(text: ' i obrona')],
-        PlaceKind.defence || PlaceKind.unreachable => [TextSpan(text: placeText(place))],
+        PlaceKind.defence || PlaceKind.unreachable => [TextSpan(children: labelSpans(placeText(place), AppText.small))],
       },
     ];
 
     return Text.rich(
       TextSpan(
         children: [
-          TextSpan(text: choice.label),
-          TextSpan(style: muted, children: rest),
+          TextSpan(children: labelSpans(choice.label, AppText.small)),
+          ...rest,
         ],
       ),
       maxLines: 2,

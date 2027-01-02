@@ -1,7 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../ui/suits.dart';
+
+import '../core/api_client.dart';
+import '../ui/controls.dart';
+import '../ui/icons.dart';
+
 /// Klucz nawigatora aplikacji - powłoka (zaproszenia, wylogowanie) musi sięgać do niego spoza tras.
 final navigatorKey = GlobalKey<NavigatorState>();
+
+/// Mówi widokowi pod spodem, że znów go widać. Obserwuje tylko strony - panel ani okno niczego nie zasłaniają na dobre.
+final pageObserver = RouteObserver<PageRoute<dynamic>>();
 
 /// Pytanie zadawane przed opuszczeniem widoku z niezapisanym stanem: edytor systemu z niezapisanymi zmianami, stół we dwoje.
 /// Jeden naraz - widok rejestruje je, kiedy ma o co pytać, i zdejmuje, kiedy przestaje.
@@ -53,6 +62,24 @@ Future<void> goHome() async {
 
 /// Szczegół otwierany z listy - wraca się z niego strzałką do listy.
 Future<T?> openDetail<T>(BuildContext context, Widget page, String name) => Navigator.of(context).push<T>(pageRoute<T>(page, name));
+
+/// Wykonuje komendę z miejsca, które nie ma gdzie napisać o błędzie: niepowodzenie mówi o sobie oknem.
+Future<bool> attempt(BuildContext context, Future<void> Function() operation) async {
+  try {
+    await operation();
+    return true;
+  } catch (reason) {
+    if (context.mounted) {
+      await showAppDialog<void>(
+        context,
+        title: 'Nie udało się',
+        builder: (_) => SuitedText(describeError(reason)),
+        actions: (dialogContext) => [AppButton(label: 'Zamknij', icon: AppIcon.close, onPressed: () => Navigator.of(dialogContext).pop())],
+      );
+    }
+    return false;
+  }
+}
 
 String? currentRouteName() {
   String? name;

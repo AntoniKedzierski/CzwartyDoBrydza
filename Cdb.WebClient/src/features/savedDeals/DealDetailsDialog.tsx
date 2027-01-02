@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { listMyDealTags } from '@/api/savedDeals';
 import { CheckIcon, CloseIcon } from '@/components/icons';
-import { Button, Dialog, Field, TextBox } from '@/ui';
+import { Button, Dialog, Field, TextArea, TextBox } from '@/ui';
 import './savedDeals.css';
 
 export interface DealDetails {
@@ -137,7 +137,7 @@ export function DealDetailsDialog({ title, initial, submitLabel, busyLabel, onSu
       </Field>
 
       <Field label="Komentarz">
-        <textarea rows={4} value={comment} disabled={busy} onChange={(event) => setComment(event.target.value)} />
+        <TextArea value={comment} disabled={busy} onChange={setComment} />
       </Field>
 
       {error === null ? null : <p className="ui-dialog-error">{error}</p>}

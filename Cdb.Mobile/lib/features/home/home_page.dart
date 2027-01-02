@@ -1,96 +1,111 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
-import '../../shell/app_shell.dart';
+import '../../core/session.dart';
+import '../../shell/shell.dart';
 import '../../shell/navigation.dart';
-import '../../shell/tools.dart';
 import '../../ui/controls.dart';
 import '../../ui/icons.dart';
-import '../../ui/theme.dart';
+import '../account/account_page.dart';
+import '../bidding/manage_systems_page.dart';
+import '../saved_deals/shared_deals_page.dart';
+import '../simulation/simulation_page.dart';
+import 'analysis_view.dart';
+import 'play_view.dart';
+import 'settings_panel.dart';
+import 'social_view.dart';
+import 'systems_controller.dart';
+import 'systems_view.dart';
+import 'training_view.dart';
 
-/// Start: każde narzędzie jako kafelek, nazwane i narysowane tak samo jak w szufladzie.
-class HomePage extends StatelessWidget {
+/// Pięć widoków aplikacji w shellu; zaczyna się od środkowego, grania.
+class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return AppScaffold(
-      title: 'Czwarty do brydża',
-      body: ListView(
-        padding: const EdgeInsets.all(Space.s4),
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> with RouteAware {
+  late final _systems = SystemsController(context.read<AuthController>());
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (ModalRoute.of(context) case final PageRoute<dynamic> route) {
+      pageObserver.subscribe(this, route);
+    }
+  }
+
+  /// Wraca się tu z edytora, a on mógł zmienić wszystko, co widać na karcie i liście.
+  @override
+  void didPopNext() => _systems.refresh();
+
+  @override
+  void dispose() {
+    pageObserver.unsubscribe(this);
+    _systems.dispose();
+    super.dispose();
+  }
+
+  Future<void> _openProfile() => showPanelSheet<void>(
+    context,
+    title: context.read<AuthController>().user?.name ?? 'Gość',
+    builder: (sheetContext) {
+      Widget row(AppIcon icon, String label, VoidCallback action) => MenuRow(
+        icon: icon,
+        label: label,
+        onTap: () {
+          Navigator.of(sheetContext).pop();
+          action();
+        },
+      );
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              const AppLogo(size: 44),
-              const SizedBox(width: Space.s3),
-              const Expanded(
-                child: Text(
-                  'Narzędzia brydżowe: systemy licytacyjne, analiza i gra z silnikiem.',
-                  style: TextStyle(fontSize: AppText.base, color: AppColors.textMuted),
-                ),
-              ),
-            ],
+          row(AppIcon.user, 'Konto', () => goTo(const AccountPage(), AccountPage.routeName)),
+          row(AppIcon.share, 'Udostępnione mi rozdania', () => goTo(const SharedDealsPage(), SharedDealsPage.routeName)),
+          row(AppIcon.bot, 'Symulacja', () => goTo(const SimulationPage(), SimulationPage.routeName)),
+          row(AppIcon.logOut, 'Wyloguj', context.read<AuthController>().logout),
+        ],
+      );
+    },
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final user = context.watch<AuthController>().user;
+
+    return ChangeNotifierProvider.value(
+      value: _systems,
+      child: Shell(
+        initial: 2,
+        leading: AppButton(label: user?.name ?? 'Gość', icon: AppIcon.user, framed: false, onPressed: _openProfile),
+        trailing: AppButton(
+          label: 'Ustawienia',
+          icon: AppIcon.gear,
+          iconOnly: true,
+          framed: false,
+          onPressed: () => showPanelSheet<void>(context, title: 'Ustawienia', builder: (_) => const SettingsPanel()),
+        ),
+        views: [
+          const ShellView(icon: AppIcon.search, label: 'Analiza', body: AnalysisView()),
+          ShellView(
+            icon: AppIcon.layers,
+            label: 'Systemy',
+            body: const SystemsView(),
+            action: AppButton(label: 'Zarządzaj', icon: AppIcon.settings, onPressed: () => goTo(const ManageSystemsPage(), ManageSystemsPage.routeName)),
           ),
-          const SizedBox(height: Space.s4),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final columns = constraints.maxWidth >= 900 ? 3 : (constraints.maxWidth >= 560 ? 2 : 1);
-              final width = (constraints.maxWidth - Space.s3 * (columns - 1)) / columns;
-              return Wrap(
-                spacing: Space.s3,
-                runSpacing: Space.s3,
-                children: [
-                  for (final tool in tools)
-                    SizedBox(
-                      width: width,
-                      child: _ToolCard(tool: tool),
-                    ),
-                ],
-              );
-            },
+          const ShellView(icon: AppIcon.cards, label: 'Gra', body: PlayView(), action: PlayShortcuts()),
+          const ShellView(icon: AppIcon.target, label: 'Trening', body: TrainingView()),
+          ShellView(
+            icon: AppIcon.users,
+            label: 'Znajomi',
+            body: const SocialView(),
+            action: AppButton(label: 'Dodaj', icon: AppIcon.userPlus, onPressed: () => addFriend(context)),
           ),
         ],
       ),
     );
   }
-}
-
-class _ToolCard extends StatelessWidget {
-  const _ToolCard({required this.tool});
-
-  final ToolDescriptor tool;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: tool.enabled,
-    enabled: tool.enabled,
-    child: Opacity(
-      opacity: tool.enabled ? 1 : 0.5,
-      child: AppCard(
-        onTap: tool.enabled ? () => goTo(tool.build!(), tool.id) : null,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                AppIconView(tool.icon, size: 22, color: AppColors.accent),
-                const SizedBox(width: Space.s3),
-                Expanded(
-                  child: Text(
-                    tool.navLabel,
-                    style: const TextStyle(fontSize: AppText.lg, fontWeight: FontWeight.w700),
-                  ),
-                ),
-                if (tool.enabled) const AppIconView(AppIcon.chevron, size: 18, color: AppColors.textMuted),
-              ],
-            ),
-            const SizedBox(height: Space.s2),
-            Text(
-              tool.description,
-              style: const TextStyle(fontSize: AppText.sm, color: AppColors.textMuted, height: 1.45),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
 }

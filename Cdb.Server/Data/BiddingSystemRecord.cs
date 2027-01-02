@@ -45,5 +45,8 @@ public class BiddingSystemRecord {
     /// <summary>Reguły generatora, z których drzewo zostało wygenerowane, albo null dla systemu pisanego ręcznie.</summary>
     public string? GeneratorJson { get; set; }
 
+    /// <summary>Ustalenia spoza drzewa (odpowiedzi, wist, zrzutki) albo null, gdy nikt ich nie wpisał.</summary>
+    public string? DetailsJson { get; set; }
+
     public List<BiddingRootRecord> Roots { get; set; } = [];
 }

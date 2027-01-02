@@ -597,6 +597,56 @@
         }
       }
     },
+    "/api/bidding-systems/{id}/digest": {
+      "get": {
+        "tags": [
+          "BiddingSystems"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemDigest"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/bidding-systems/{id}/name": {
       "put": {
         "tags": [
@@ -2044,6 +2094,16 @@
             "items": {
               "$ref": "#/components/schemas/SystemRule"
             }
+          },
+          "details": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SystemDetails"
+              }
+            ]
           }
         }
       },
@@ -2460,6 +2520,84 @@
           },
           "isDebugBuild": {
             "type": "boolean"
+          }
+        }
+      },
+      "DigestCall": {
+        "required": [
+          "type",
+          "color",
+          "value"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/BidType"
+          },
+          "color": {
+            "$ref": "#/components/schemas/BidColor"
+          },
+          "value": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "DigestCard": {
+        "required": [
+          "calls",
+          "title",
+          "meanings"
+        ],
+        "type": "object",
+        "properties": {
+          "calls": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DigestCall"
+            }
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "meanings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "DigestSection": {
+        "required": [
+          "title",
+          "cards",
+          "tags"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "cards": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DigestCard"
+            }
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -4624,6 +4762,63 @@
           "Hearts",
           "Spades"
         ]
+      },
+      "SystemDetails": {
+        "type": "object",
+        "properties": {
+          "responses": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "leads": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "discards": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SystemDigest": {
+        "required": [
+          "systemId",
+          "name",
+          "summary",
+          "openings",
+          "sections"
+        ],
+        "type": "object",
+        "properties": {
+          "systemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "openings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DigestCard"
+            }
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DigestSection"
+            }
+          }
+        }
       },
       "SystemRule": {
         "type": "object",

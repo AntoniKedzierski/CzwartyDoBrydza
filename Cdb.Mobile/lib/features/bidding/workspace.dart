@@ -10,8 +10,10 @@ import '../../core/api_client.dart';
 import '../../core/models.dart';
 import '../../core/session.dart';
 import '../../shell/navigation.dart';
+import '../../ui/box.dart';
 import '../../ui/controls.dart';
 import '../../ui/icons.dart';
+import '../../ui/suits.dart';
 import '../../ui/theme.dart';
 import '../../ui/toolbar.dart';
 import '../practice/pickers.dart';
@@ -400,10 +402,8 @@ class _SystemWorkspaceState extends State<SystemWorkspace> {
   /// Edytor nad drzewem - na wąskim ekranie jedyna droga do niego. Przeciągnięcie w dół go chowa.
   void _openEditor(NodePath target) {
     _dispatch((state) => state.select(target));
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
+    showSheet<void>(
+      context,
       builder: (sheetContext) => DraggableScrollableSheet(
         expand: false,
         initialChildSize: 0.92,
@@ -413,20 +413,15 @@ class _SystemWorkspaceState extends State<SystemWorkspace> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(Space.s4, 0, Space.s4, Space.s2),
+              padding: const EdgeInsets.symmetric(horizontal: Space.s4, vertical: Space.s2),
               child: Row(
                 children: [
-                  const Expanded(
-                    child: Text(
-                      'Edycja odzywki',
-                      style: TextStyle(fontSize: AppText.base, fontWeight: FontWeight.w700),
-                    ),
-                  ),
+                  const Expanded(child: Text('Edycja odzywki', style: AppText.heading)),
                   AppButton(label: 'Gotowe', icon: AppIcon.check, size: ButtonSize.small, onPressed: () => Navigator.of(sheetContext).pop()),
                 ],
               ),
             ),
-            const Divider(height: 1, color: AppColors.borderSubtle),
+            Divider(),
             Expanded(
               child: Padding(
                 padding: EdgeInsets.only(bottom: MediaQuery.of(sheetContext).viewInsets.bottom),
@@ -447,7 +442,7 @@ class _SystemWorkspaceState extends State<SystemWorkspace> {
     final locked = _embedded;
     showPanelSheet<void>(
       context,
-      title: 'SYSTEM',
+      title: 'System',
       builder: (sheetContext) => StatefulBuilder(
         builder: (_, setSheet) {
           void close(VoidCallback action) {
@@ -472,14 +467,8 @@ class _SystemWorkspaceState extends State<SystemWorkspace> {
                   Text.rich(
                     TextSpan(
                       children: [
-                        const TextSpan(
-                          text: 'Edytujesz  ',
-                          style: TextStyle(color: AppColors.textMuted),
-                        ),
-                        TextSpan(
-                          text: _state.system.systemName,
-                          style: const TextStyle(fontWeight: FontWeight.w700),
-                        ),
+                        TextSpan(text: 'Edytujesz  '),
+                        TextSpan(text: _state.system.systemName, style: AppText.strong),
                       ],
                     ),
                   ),
@@ -536,13 +525,51 @@ class _SystemWorkspaceState extends State<SystemWorkspace> {
     );
   }
 
+  /// Ustalenia, na które nie ma miejsca w drzewie odzywek. Pokazuje je podsumowanie systemu.
+  Future<void> _openDetails() async {
+    final details = _state.system.details;
+    Widget field(String key, String label, String placeholder, {int maxLines = 1, String? hint}) => Field(
+      label: label,
+      hint: hint,
+      child: TextBox(value: asStr(details[key]) ?? '', placeholder: placeholder, maxLines: maxLines, onChanged: (text) => details[key] = text),
+    );
+
+    final confirmed = await showAppDialog<bool>(
+      context,
+      title: 'Szczegóły systemu',
+      builder: (_) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.s3,
+        children: [
+          field(
+            'responses',
+            'Odpowiedzi',
+            'Czwarty kolor: forsuje',
+            maxLines: 4,
+            hint: 'Jedno ustalenie w wierszu. To, co stoi przed dwukropkiem, jest jego nazwą.',
+          ),
+          field('leads', 'Wist', 'odmienny'),
+          field('discards', 'Zrzutki', 'ilościowe'),
+        ],
+      ),
+      actions: (dialogContext) => [
+        AppButton(label: 'Anuluj', icon: AppIcon.close, onPressed: () => Navigator.of(dialogContext).pop(false)),
+        AppButton(label: 'Gotowe', icon: AppIcon.check, variant: ButtonVariant.primary, onPressed: () => Navigator.of(dialogContext).pop(true)),
+      ],
+    );
+    if (confirmed == true) {
+      _dispatch((state) => state.replaceSystem(state.system.withDetails(details)));
+    }
+  }
+
   void _openBranchMenu() {
     final canEdit = getNode(_state.system, _state.selection) != null;
     final hasClipboard = _state.clipboard != null && _state.selection != null;
 
     showPanelSheet<void>(
       context,
-      title: 'GAŁĄŹ',
+      title: 'Gałąź',
       builder: (sheetContext) {
         MenuRow row(AppIcon icon, String label, VoidCallback action, {bool enabled = true}) => MenuRow(
           icon: icon,
@@ -591,7 +618,7 @@ class _SystemWorkspaceState extends State<SystemWorkspace> {
 
   void _openShortcuts() => showPanelSheet<void>(
     context,
-    title: 'SKRÓTY KLAWISZOWE',
+    title: 'Skróty klawiszowe',
     builder: (_) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -603,15 +630,7 @@ class _SystemWorkspaceState extends State<SystemWorkspace> {
               for (final (keys, what) in shortcutGroups[index].shortcuts)
                 Row(
                   children: [
-                    Container(
-                      width: 140,
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                      decoration: BoxDecoration(
-                        border: Border.all(color: AppColors.borderStrong),
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: Text(keys, style: const TextStyle(fontFamily: 'monospace')),
-                    ),
+                    SizedBox(width: 140, child: Tag(child: Text(keys))),
                     const SizedBox(width: Space.s3),
                     Expanded(child: Text(what)),
                   ],
@@ -652,17 +671,11 @@ class _SystemWorkspaceState extends State<SystemWorkspace> {
               children: [
                 // Tylko kopia może zostać w tyle za wzorcem, i tylko jej właściciel dostaje propozycję aktualizacji.
                 if (current?.seedUpdateAvailable == true)
-                  Container(
-                    color: AppColors.surfaceOverlay,
+                  Padding(
                     padding: const EdgeInsets.all(Space.s3),
                     child: Row(
                       children: [
-                        Expanded(
-                          child: Text(
-                            'System wzorcowy „${current!.forkedFromName}” został zmieniony po utworzeniu tej kopii.',
-                            style: const TextStyle(fontSize: AppText.sm),
-                          ),
-                        ),
+                        Expanded(child: Text('System wzorcowy „${current!.forkedFromName}” został zmieniony po utworzeniu tej kopii.')),
                         const SizedBox(width: Space.s2),
                         AppButton(label: 'Pobierz zmiany', icon: AppIcon.download, size: ButtonSize.small, onPressed: _busy ? null : _refork),
                       ],
@@ -691,6 +704,7 @@ class _SystemWorkspaceState extends State<SystemWorkspace> {
                     ),
                     ToolCommand(label: 'Usuń', icon: AppIcon.trash, onPressed: canEdit ? () => _dispatch((current) => current.deleteBid()) : null),
                     ToolCommand(label: 'Gałąź', icon: AppIcon.branch, onPressed: _openBranchMenu),
+                    ToolCommand(label: 'Szczegóły', icon: AppIcon.text, onPressed: _openDetails),
                     // Jedyna komenda, która pisze na serwer, wygląda, jakby to robiła - i jako ostatnia oddaje słowo.
                     ToolCommand(
                       label: state.dirty ? 'Zapisz *' : 'Zapisz',
@@ -704,12 +718,9 @@ class _SystemWorkspaceState extends State<SystemWorkspace> {
                   ],
                 ),
                 if (narrow)
-                  const Padding(
-                    padding: EdgeInsets.fromLTRB(Space.s4, Space.s2, Space.s4, 0),
-                    child: Text(
-                      'Przytrzymaj odzywkę albo stuknij ołówek przy zaznaczonej, aby ją edytować.',
-                      style: TextStyle(fontSize: AppText.xs, color: AppColors.textMuted),
-                    ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(Space.s4, Space.s2, Space.s4, 0),
+                    child: Text('Przytrzymaj odzywkę albo stuknij ołówek przy zaznaczonej, aby ją edytować.'),
                   ),
                 Expanded(
                   child: narrow
@@ -737,17 +748,10 @@ class _SystemWorkspaceState extends State<SystemWorkspace> {
                                   setState(() => _editorWidth = (_editorWidth - details.delta.dx).clamp(320, constraints.maxWidth - 360)),
                               child: MouseRegion(
                                 cursor: SystemMouseCursors.resizeColumn,
-                                child: Container(
-                                  width: 12,
-                                  color: AppColors.surfaceBase,
-                                  child: const VerticalDivider(width: 12, color: AppColors.borderSubtle),
-                                ),
+                                child: Container(width: 12, alignment: Alignment.center, child: const VerticalDivider(width: 12)),
                               ),
                             ),
-                            SizedBox(
-                              width: _editorWidth,
-                              child: ColoredBox(color: AppColors.surfaceRaised, child: _editor()),
-                            ),
+                            SizedBox(width: _editorWidth, child: _editor()),
                           ],
                         ),
                 ),
@@ -822,10 +826,7 @@ class ValidationPanel extends StatelessWidget {
 
     return Container(
       constraints: BoxConstraints(maxHeight: height * 0.4),
-      decoration: const BoxDecoration(
-        color: AppColors.surfaceRaised,
-        border: Border(top: BorderSide(color: AppColors.borderStrong)),
-      ),
+      decoration: BoxDecoration(border: Border(top: appLine(context))),
       child: InPanel(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -834,17 +835,12 @@ class ValidationPanel extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(Space.s4, Space.s2, Space.s3, Space.s2),
               child: Row(
                 children: [
-                  Expanded(
-                    child: Text(
-                      'Wynik walidacji ${issues.isEmpty ? '- brak problemów.' : '- ${issues.length} problem(ów).'}',
-                      style: const TextStyle(fontSize: InPanel.fontSize, fontWeight: FontWeight.w700),
-                    ),
-                  ),
+                  Expanded(child: Text('Wynik walidacji ${issues.isEmpty ? '- brak problemów.' : '- ${issues.length} problem(ów).'}', style: AppText.strong)),
                   AppButton(label: 'Zamknij', icon: AppIcon.close, onPressed: onClose),
                 ],
               ),
             ),
-            const Divider(height: 1, color: AppColors.borderSubtle),
+            Divider(),
             Flexible(
               child: ListView.separated(
                 shrinkWrap: true,
@@ -854,39 +850,26 @@ class ValidationPanel extends StatelessWidget {
                 itemBuilder: (_, index) {
                   final issue = issues[index];
                   final stale = !targets.containsKey(issue);
-                  final color = switch (issue.severity) {
-                    'Error' => AppColors.danger,
-                    'Warning' => AppColors.amberFlame,
-                    _ => AppColors.accent,
-                  };
 
-                  return Opacity(
-                    opacity: stale ? 0.5 : 1,
+                  return AppCard(
+                    padding: const EdgeInsets.all(Space.s2),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Tooltip(
                           message: stale ? 'Ta odzywka została usunięta po walidacji. Sprawdź system ponownie.' : 'Pokaż odzywkę w drzewku',
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(Radii.sm),
+                          child: Box(
+                            framed: false,
+                            crossed: stale,
                             onTap: stale ? null : () => onSelect(issue),
-                            child: Container(
-                              padding: const EdgeInsets.all(Space.s2),
-                              decoration: BoxDecoration(
-                                border: Border(left: BorderSide(color: color, width: 3)),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    _severityLabels[issue.severity] ?? issue.severity,
-                                    style: TextStyle(fontWeight: FontWeight.w700, color: color),
-                                  ),
-                                  Text(issue.message),
-                                  Text(issue.path, style: const TextStyle(color: AppColors.textMuted)),
-                                  if (issue.conventionContext != null) Text(issue.conventionContext!, style: const TextStyle(color: AppColors.pearlAqua)),
-                                ],
-                              ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Text(_severityLabels[issue.severity] ?? issue.severity, style: AppText.strong),
+                                SuitedText(issue.message),
+                                SuitedText(issue.path),
+                                if (issue.conventionContext != null) SuitedText(issue.conventionContext!),
+                              ],
                             ),
                           ),
                         ),
