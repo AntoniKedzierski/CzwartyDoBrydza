@@ -37,7 +37,7 @@ class ListCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SuitedText(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.heading),
+                    ShortName(title, style: AppText.heading),
                     if (subtitle != null) SuitedText(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis),
                   ],
                 ),

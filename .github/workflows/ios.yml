@@ -1,0 +1,77 @@
+name: iOS TestFlight
+
+# A build for TestFlight: push a tag "ios-…" from any branch, or run by hand. How to set up the account: Cdb.Mobile/README.md.
+
+on:
+  push:
+    tags: ["ios-*"]
+  workflow_dispatch:
+
+concurrency:
+  group: ios-testflight
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: 3.50.0
+
+jobs:
+  testflight:
+    runs-on: macos-26
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: Cdb.Mobile
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Flutter
+        run: |
+          git clone --quiet --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+
+      - run: flutter pub get --enforce-lockfile
+
+      - run: flutter analyze
+
+      - run: flutter test
+
+      # Not signed here: signing an archive would create a new development certificate on every run, and Apple limits them.
+      - name: Archive
+        run: flutter build ipa --release --no-codesign --build-number="$GITHUB_RUN_NUMBER"
+
+      # Signed with the certificate that Apple keeps (cloud signing), which needs a key with the Admin role.
+      - name: Sign and upload
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          for name in APPLE_TEAM_ID ASC_ISSUER_ID ASC_KEY_ID ASC_KEY_P8; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing repository secret $name"
+              exit 1
+            fi
+          done
+
+          key="$RUNNER_TEMP/AuthKey.p8"
+          trap 'rm -f "$key"' EXIT
+          (umask 077 && printf '%s\n' "$ASC_KEY_P8" > "$key")
+
+          options="$RUNNER_TEMP/ExportOptions.plist"
+          cp ios/ExportOptions.plist "$options"
+          plutil -insert teamID -string "$APPLE_TEAM_ID" "$options"
+
+          xcodebuild -exportArchive \
+            -archivePath build/ios/archive/Runner.xcarchive \
+            -exportPath build/ios/export \
+            -exportOptionsPlist "$options" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$key" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"

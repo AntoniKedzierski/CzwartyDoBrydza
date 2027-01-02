@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/models.dart';
 import '../../core/session.dart';
 import '../../shell/navigation.dart';
 import '../../ui/controls.dart';
@@ -10,8 +11,8 @@ import '../../ui/icons.dart';
 import '../../ui/theme.dart';
 import '../../ui/tiles.dart';
 import '../bidding/manage_systems_page.dart';
+import '../preview/preview_page.dart';
 import '../trio/trio_page.dart';
-import 'invite.dart';
 import 'system_card.dart';
 import 'systems_controller.dart';
 import 'systems_view.dart';
@@ -74,10 +75,13 @@ class PlayShortcuts extends StatelessWidget {
       first: true,
       children: [
         PanelNote('Gracie we troje prawdziwymi kartami, każdy ze swoim telefonem. Czwartym jest bot.'),
-        PanelNote('„Graj” zakłada stół, „Zaproś” od razu wysyła zaproszenie. Każdy wybiera system, którym licytuje jego bot - twoim jest ten z karty.'),
+        PanelNote(
+          '„Graj” zakłada stół. Zaprosisz do niego przy stole albo z zakładki Znajomi. Każdy wybiera system, którym licytuje jego bot - twoim jest ten z karty.',
+        ),
         PanelNote('Rozdajcie karty i zaznaczcie swoje w aplikacji. Kart bota nie odkrywajcie: to te, których nikt nie zaznaczył.'),
         PanelNote('Licytuje się w telefonie, a rozgrywa na stole. Bot zostaje wtedy dziadkiem, a rozgrywający wpisuje liczbę lew.'),
         PanelNote('Pary zmieniają się po każdym rozdaniu i każdy zbiera punkty na własne konto.'),
+        PanelNote('„Podgląd” to ściąga z systemu z karty. W dół - dalsza licytacja, w górę - wstecz, w bok - inna odzywka, stuknięcie - szczegóły.'),
       ],
     ),
   );
@@ -102,6 +106,7 @@ class _Actions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final seated = context.select<RealtimeController, bool>((realtime) => realtime.trio != null);
+    final system = context.select<SystemsController, BiddingSystemSummary?>((controller) => controller.chosen);
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -122,7 +127,12 @@ class _Actions extends StatelessWidget {
         Flexible(
           child: SizedBox(
             width: _width,
-            child: AppButton(label: 'Zaproś', icon: AppIcon.userPlus, size: ButtonSize.large, onPressed: () => chooseWhomToInvite(context)),
+            child: AppButton(
+              label: 'Podgląd',
+              icon: AppIcon.branch,
+              size: ButtonSize.large,
+              onPressed: system == null ? null : () => goTo(PreviewPage(systemId: system.id), PreviewPage.routeName),
+            ),
           ),
         ),
       ],

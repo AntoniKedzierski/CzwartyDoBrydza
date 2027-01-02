@@ -28,7 +28,7 @@ mixin MosaicRoute<T> on ModalRoute<T> {
   Widget buildModalBarrier() => Stack(
     fit: StackFit.expand,
     children: [
-      IgnorePointer(child: CustomPaint(painter: _MosaicPainter(_mosaic?.paper == _paper ? _mosaic : null, animation!, _paper))),
+      IgnorePointer(child: CustomPaint(painter: _MosaicPainter(_mosaic?.paper == _paper ? _mosaic : null, animation!))),
       super.buildModalBarrier(),
     ],
   );
@@ -109,13 +109,12 @@ class _Mosaic {
 }
 
 class _MosaicPainter extends CustomPainter {
-  _MosaicPainter(this.mosaic, this.animation, this.paper) : super(repaint: animation);
+  _MosaicPainter(this.mosaic, this.animation) : super(repaint: animation);
 
   final _Mosaic? mosaic;
   final Animation<double> animation;
-  final Color paper;
 
-  /// Tło ciemnieje o połowę, w miarę jak się rozmywa.
+  /// Tło ciemnieje o połowę, w miarę jak się rozmywa - w jasnym motywie też, dlatego czerń, a nie `paper`.
   static const _dim = 0.5;
 
   @override
@@ -128,9 +127,9 @@ class _MosaicPainter extends CustomPainter {
       final image = levels[min(levels.length - 1, (progress * levels.length).floor())];
       canvas.drawImageRect(image, _Mosaic._whole(image), Offset.zero & whole, Paint()..filterQuality = FilterQuality.none);
     }
-    canvas.drawRect(Offset.zero & size, Paint()..color = paper.withValues(alpha: _dim * progress));
+    canvas.drawRect(Offset.zero & size, Paint()..color = AppColors.black.withValues(alpha: _dim * progress));
   }
 
   @override
-  bool shouldRepaint(_MosaicPainter old) => old.mosaic != mosaic || old.paper != paper;
+  bool shouldRepaint(_MosaicPainter old) => old.mosaic != mosaic;
 }

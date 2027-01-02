@@ -15,11 +15,20 @@ abstract final class Motion {
   /// Zmiana kształtu czegoś, co już stoi na ekranie.
   static const shape = Duration(milliseconds: 270);
 
+  /// Spis znaczeń pod przytrzymaną odzywką podglądu: po jakim czasie przytrzymanie działa i ile trwa ruch.
+  static const hold = Duration(milliseconds: 400);
+  static const legend = Duration(milliseconds: 243);
+
   /// Przesunięcie widoku po stuknięciu w zakładkę.
   static const page = Duration(milliseconds: 270);
 
-  /// Pozycja listy do wyboru ([ChoiceTile]): błysk prostokąta, odstęp między kolejnymi i najwięcej, ile może czekać ostatnia.
+  /// Jak szybko rzecz przesuwana palcem dogania swoje miejsce: po tym czasie zostaje jej jedna trzecia drogi.
+  static const follow = Duration(milliseconds: 45);
+
+  /// Pozycja listy do wyboru ([ChoiceTile]): błysk prostokąta, kiedy zaczyna pierwsza, odstęp między kolejnymi i najwięcej, ile może
+  /// czekać ostatnia.
   static const flash = Duration(milliseconds: 256);
+  static const flashStart = Duration(milliseconds: 95);
   static const flashStep = Duration(milliseconds: 90);
   static const flashQueue = Duration(milliseconds: 700);
 

@@ -152,6 +152,28 @@ String shortenName(String name, bool Function(String) fits) {
   return '…';
 }
 
+/// Nazwa w jednym wierszu, a gdy się nie mieści - skrócona przez [shortenName]. Czytnik ekranu czyta całą.
+class ShortName extends StatelessWidget {
+  const ShortName(this.name, {super.key, this.style});
+
+  final String name;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final measured = DefaultTextStyle.of(context).style.merge(style);
+      final scaler = MediaQuery.textScalerOf(context);
+      final short = shortenName(name, (text) => measureText(text, measured, scaler) <= constraints.maxWidth);
+      return Semantics(
+        label: name,
+        excludeSemantics: true,
+        child: SuitedText(short, maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
+      );
+    },
+  );
+}
+
 /// Wysokość, jaką tekst zajmie po złamaniu do podanej szerokości.
 double measureHeight(BuildContext context, InlineSpan text, double width, {int? maxLines}) {
   final painter = TextPainter(
@@ -620,7 +642,8 @@ Future<R?> showPanelSheet<R>(
               if (footer != null) ...[
                 const Divider(),
                 Padding(
-                  padding: const EdgeInsets.all(Space.s3),
+                  // Przyciski stoją nad paskiem gestów telefonu.
+                  padding: const EdgeInsets.all(Space.s3) + EdgeInsets.only(bottom: media.padding.bottom),
                   child: Builder(
                     builder: (footerContext) => Wrap(alignment: WrapAlignment.end, spacing: Space.s2, runSpacing: Space.s2, children: footer(footerContext)),
                   ),

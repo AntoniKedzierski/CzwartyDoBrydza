@@ -13,6 +13,10 @@ import 'package:cdb_client/features/bidding/manage_systems_page.dart';
 import 'package:cdb_client/features/duo/duo_page.dart';
 import 'package:cdb_client/features/home/home_page.dart';
 import 'package:cdb_client/features/practice/practice_page.dart';
+import 'package:cdb_client/features/preview/preview_page.dart';
+import 'package:cdb_client/features/preview/tree_layout.dart';
+import 'package:cdb_client/features/preview/tree_painter.dart';
+import 'package:cdb_client/features/preview/tree_scene.dart';
 import 'package:cdb_client/features/saved_deals/saved_deals_page.dart';
 import 'package:cdb_client/features/saved_deals/shared_deals_page.dart';
 import 'package:cdb_client/features/simulation/logic.dart';
@@ -594,7 +598,7 @@ void main() {
     await _pumpPage(tester, const HomePage());
     await _loadFriends(tester);
     expect(find.text('Graj'), findsOneWidget);
-    expect(find.text('Zaproś'), findsOneWidget);
+    expect(find.text('Podgląd'), findsOneWidget);
     expect(find.text('Dodaj'), findsNothing);
 
     for (final (tab, content) in [('Analiza', 'Zdjęcie stołu'), ('Znajomi', 'Zaproszenia'), ('Systemy', '5 odzywek'), ('Trening', 'Pełna gra')]) {
@@ -643,12 +647,139 @@ void main() {
     expect(find.text('WJ Jassem'), findsOneWidget);
     expect(card('18+ PC'), card('12-14 PC, zrównoważona'));
     expect(card('12-17 PC, 4+ kart').top, greaterThan(card('18+ PC').bottom));
-    await _reveal(tester, find.text('Stayman'), find.byType(Scrollable).last);
+    await _reveal(tester, find.text('Stayman, Transfer'), find.byType(Scrollable).last);
     expect(find.textContaining('Blok', findRichText: true), findsOneWidget);
 
     await tester.tap(find.bySemanticsLabel('Zmień system'));
     await _settle(tester);
     expect(find.text(_summary['name'] as String), findsOneWidget);
+  });
+
+  testWidgets('podgląd: palec chodzi po drzewie, stuknięcie pokazuje szczegóły', (tester) async {
+    await _pumpPage(tester, const HomePage());
+    await tester.tap(find.text('Podgląd'));
+    await _settle(tester);
+    final scene = find.byType(TreeScene);
+    Finder called(String label) => find.bySemanticsLabel('Licytacja: $label');
+    Future<void> swipe(Offset way) async {
+      await tester.timedDrag(scene, way, const Duration(milliseconds: 300));
+      await _settle(tester);
+    }
+
+    expect(find.text('Przesuń w dół, żeby wybrać otwarcie.'), findsOneWidget);
+    await swipe(const Offset(0, 150));
+    expect(called('1♣'), findsOneWidget);
+    expect(find.text('Partner'), findsOneWidget);
+    expect(find.text('14'), findsOneWidget);
+
+    await swipe(const Offset(0, 150));
+    expect(called('1NT'), findsOneWidget);
+    expect(find.text('6-10 PC'), findsOneWidget);
+    await swipe(const Offset(0, -150));
+    expect(called('1NT'), findsNothing);
+
+    await swipe(const Offset(-120, 0));
+    expect(called('1NT'), findsOneWidget);
+    expect(called('1♣'), findsNothing);
+    expect(find.text('Partner · Stayman'), findsOneWidget);
+    // Kto inny otwiera, więc licytacja zaczyna się od początku.
+    await tester.tap(find.text('Otwiera partner'));
+    await _settle(tester);
+    expect(find.text('Otwierasz ty'), findsOneWidget);
+    expect(find.text('Przesuń w dół, żeby wybrać otwarcie.'), findsOneWidget);
+    await swipe(const Offset(0, 150));
+    await swipe(const Offset(-120, 0));
+    expect(find.text('Ty · Stayman'), findsOneWidget);
+
+    // Poza drzewo nie da się wyjść.
+    await swipe(const Offset(-120, 0));
+    await swipe(const Offset(0, 150));
+    expect(called('1NT'), findsOneWidget);
+
+    await tester.tapAt(tester.getCenter(scene) + const Offset(0, 130));
+    await _settle(tester);
+    expect(find.text('Przejdź tutaj'), findsNothing);
+    expect(find.text('15-17 PC'), findsNWidgets(2));
+    await tester.tapAt(const Offset(180, 20));
+    await _settle(tester);
+
+    // Sąsiadka z tego samego poziomu też pokazuje znaczenie.
+    await tester.tapAt(tester.getCenter(scene) + const Offset(-93, 143));
+    await _settle(tester);
+    expect(find.text('12-14 PC, zrównoważona albo 5+ tr'), findsOneWidget);
+    await tester.tap(find.text('Przejdź tutaj'));
+    await _settle(tester);
+    expect(called('1♣'), findsOneWidget);
+
+    // Licytacja cofa od razu o dowolną liczbę odzywek, a cofanie systemu nie wyrzuca z widoku.
+    await swipe(const Offset(0, 150));
+    expect(called('1NT'), findsOneWidget);
+    await tester.tap(called('1♣'));
+    await _settle(tester);
+    expect(called('1NT'), findsNothing);
+
+    // Przytrzymana wybrana odzywka odsłania znaczenia następnych i chowa całą resztę, a puszczona - wraca.
+    double shown(Finder finder) => tester.widget<Opacity>(find.ancestor(of: finder, matching: find.byType(Opacity)).first).opacity;
+    final hold = await tester.startGesture(tester.getCenter(scene) + const Offset(0, 145));
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(tester.state<TreeSceneState>(scene).widget.reveal.isAnimating, isFalse);
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(tester.state<TreeSceneState>(scene).widget.reveal.isAnimating, isTrue);
+    await _settle(tester);
+    for (final hidden in [find.text('Otwierasz ty'), find.text('Partner min.'), called('1♣')]) {
+      expect(shown(hidden), 0);
+    }
+    expect(tester.state<TreeSceneState>(scene).widget.reveal.value, 1);
+    await hold.up();
+    await _settle(tester);
+    expect(shown(find.text('Otwierasz ty')), 1);
+    expect(tester.state<TreeSceneState>(scene).widget.reveal.value, 0);
+    expect(called('1♣'), findsOneWidget);
+
+    // Jeden długi ruch w górę wraca przez całą licytację.
+    await swipe(const Offset(0, 150));
+    expect(called('1NT'), findsOneWidget);
+    await swipe(const Offset(0, -320));
+    expect(called('1♣'), findsNothing);
+
+    // W trakcie wchodzenia w głąb ruch w lewo wybiera wyższą odzywkę, tak jak na jednym poziomie.
+    await swipe(const Offset(-40, 160));
+    expect(called('1NT'), findsOneWidget);
+    await swipe(const Offset(0, -150));
+
+    // Stuknięcie w następną odzywkę od razu do niej przechodzi.
+    final box = tester.getRect(scene);
+    final view = TreeView(box.size);
+    final state = tester.state<TreeSceneState>(scene);
+    final first = state.widget.start.next.first;
+    await tester.tapAt(box.topLeft + view.rectOf(layoutOf(state.widget.start)[first]!).center);
+    await _settle(tester);
+    expect(called('1♣'), findsOneWidget);
+    expect(find.text('Przejdź tutaj'), findsNothing);
+    await tester.binding.handlePopRoute();
+    await _settle(tester);
+    expect(scene, findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Wstecz'));
+    await _settle(tester);
+    expect(find.text('Podgląd'), findsOneWidget);
+  });
+
+  testWidgets('podgląd mieści się na małym telefonie z powiększonym tekstem', (tester) async {
+    await _pumpPage(tester, const PreviewPage(systemId: 's1'));
+    tester.view.physicalSize = const Size(320, 568);
+    tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    await _settle(tester);
+    await tester.timedDrag(find.byType(TreeScene), const Offset(0, 150), const Duration(milliseconds: 300));
+    await _settle(tester);
+    expect(find.bySemanticsLabel('Licytacja: 1♣'), findsOneWidget);
+  });
+
+  testWidgets('wiersz listy: długa nazwa nie urywa się na spacji ani nawiasie', (tester) async {
+    await _pumpPage(tester, const Scaffold(body: ListCard(title: 'Standard American (Yellow Card) z bardzo długim dopiskiem', onTap: null)));
+    final shown = tester.widget<Text>(find.textContaining('Standard')).data!;
+    expect(shown, matches(RegExp(r'[\p{L}\p{N}]…$', unicode: true)));
+    expect('('.allMatches(shown).length, ')'.allMatches(shown).length);
   });
 
   testWidgets('ustawienia: motyw i czcionka zmieniają się na żywo i zostają zapamiętane', (tester) async {
@@ -681,6 +812,7 @@ void main() {
         ManageSystemsPage(),
         SavedDealsPage(),
         AnalyzerPage(dealId: 'd1'),
+        PreviewPage(systemId: 's1'),
       ]) {
         // Szersze pismo i tak sprawdzają pozostałe testy.
         await _pumpPage(tester, page, font: AppFont.inconsolata, light: light);

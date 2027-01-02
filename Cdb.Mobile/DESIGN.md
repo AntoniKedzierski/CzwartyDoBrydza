@@ -29,13 +29,13 @@ Skala w `AppText` (`lib/ui/theme.dart`):
 | rozmiar | do czego |
 |---|---|
 | 24, pogrubione | nazwa systemu na karcie, tytuły |
-| 21, pogrubione | „Graj” i „Zaproś” |
+| 21, pogrubione | „Graj” i „Podgląd” |
 | 18, pogrubione | nagłówki sekcji, pozycje listy do wyboru |
 | 16 | wszystko inne; odzywki i przyciski pogrubione |
 
 - Tekst bez stylu bierze rozmiar z `bodyMedium` w motywie. Zmieniając skalę, trzeba zmienić oba miejsca - dziś pilnuje tego `buildTheme`.
 - **Długie nazwy** ucina się za literą albo cyfrą, nigdy za spacją, nawiasem czy znakiem. Zaczęty nawias znika w całości:
-  „Standard American…”, a nie „Standard American (…”. Robi to `shortenName`.
+  „Standard American…”, a nie „Standard American (…”. Robi to `shortenName`, a w wierszu listy kontrolka `ShortName`.
 
 ## 4. Ramki i stany
 
@@ -66,7 +66,7 @@ Wyjątek: na telefonach z trzema przyciskami systemu zakładki stają nad nimi.
 
 Z lewej użytkownik, z prawej pomoc, historia i ustawienia, same ikony tuż obok siebie.
 
-### „Graj” i „Zaproś”
+### „Graj” i „Podgląd”
 
 Stałe wymiary, nie mnożniki: 152 × 62, pismo 21, ikona 25, margines 17, odstęp ikony od napisu 11, odstęp między przyciskami 18.
 Równej szerokości, wycentrowane. **Dolna krawędź karty przechodzi przez ich środek**, a przyciski nigdy nie zmieniają miejsca.
@@ -100,7 +100,7 @@ sekcje zajmują zawsze całą szerokość.
 
 ## 7. Popupy
 
-- **Tło** pod każdym popupem rozpada się na kafelki 2 → 4 → 8 px i ciemnieje o 50%. Cztery kafelki składają się dokładnie w jeden
+- **Tło** pod każdym popupem rozpada się na kafelki 2 → 4 → 8 px i ciemnieje o 50%, także w jasnym motywie. Cztery kafelki składają się dokładnie w jeden
   następny, a żaden nie wychodzi za ekran. Nowa trasa dostaje to przez `with MosaicRoute` (`lib/ui/mosaic.dart`).
 - **Prosta lista do wyboru** (`showChoice`, `lib/ui/choice.dart`) to okno na środku: czarne, z białą ramką i marginesem 16 px.
   Szerokość do 340 px. Wysokość najwyżej 457 px, czyli połowa Pixela 7, żeby kciuk sięgał do najwyższej pozycji; na niższych
@@ -117,6 +117,7 @@ Wszystkie czasy są w `Motion` (`lib/ui/motion.dart`). Nowa animacja bierze je s
 |---|---|
 | zmiana wysokości karty i szerokości uchwytu | 270 ms |
 | przesunięcie widoku po stuknięciu w zakładkę | 270 ms |
+| spis znaczeń pod przytrzymaną odzywką: przytrzymanie, ruch | 400 ms, 243 ms |
 | popup z tłem: otwarcie / zamknięcie | 170 / 220 ms |
 | błysk pozycji listy, kolejne co | 256 ms, 90 ms |
 | pisanie: litera, całość najwyżej | 15 ms, 600 ms |
@@ -128,7 +129,31 @@ Wszystkie czasy są w `Motion` (`lib/ui/motion.dart`). Nowa animacja bierze je s
 - **Widoki zakładek przesuwają się** w stronę, po której leży zakładka, bez migania pośrednich.
 - Kto wyłączy animacje w telefonie, ten widzi tekst, błysk i kartę od razu w stanie końcowym.
 
-## 9. Sprawdzone i odrzucone
+## 9. Podgląd systemu
+
+Ściąga przy stole: system jako drzewo w perspektywie (`lib/features/preview`). Niczego nie da się w niej zmienić.
+
+- **Wybrana odzywka** stoi nisko, pod kciukiem, w inwersie, a pod nią opis. Jej poziom to jedna równa linia: karty wyraźnie mniejsze,
+  krycie 80%, między nimi linia przerywana. W bok przesuwa się cały pasek, jak obracany walec, tylko bez perspektywy.
+- **W głębi jest jeden poziom:** to, co można powiedzieć teraz. Zawsze jak w bidding boxie, nawet gdy odzywek jest mało: kolor to
+  kolumna, wysokość to rząd. Żadna nie jest wyróżniona. Dalsze rzędy maleją wolniej, niż wynikałoby z perspektywy, żeby dało się je
+  przeczytać i trafić palcem.
+- **Dwie najbliższe sąsiadki mają swoje wachlarze,** ale daleko, mało i blado: krycie 40%, karty mniejsze niż połowa zwykłych, linie przerywane.
+- **Duży wachlarz jest najwyżej jeden.** Przy zmianie odzywki stary najpierw odjeżdża w tło, a dopiero potem podjeżdża nowy (`layoutBetween`).
+  Inwers przeskakuje w połowie ruchu, bez żadnej animacji.
+- **Palec:** w dół - głębiej, do odzywki na wprost (ruch w bok w tym samym geście wskazuje inną: w lewo wyższą, tak samo jak na jednym
+  poziomie). W górę - wstecz: zwykły ruch cofa o jedną, długi o kolejną co 160 px. W bok - ten sam poziom, a szybki ruch toczy pasek dalej.
+- **Stuknięcie** w następną odzywkę od razu do niej przechodzi, a w wybraną i jej poziom pokazuje znaczenie.
+- **Przytrzymanie wybranej odzywki** (400 ms) pokazuje, co znaczą wszystkie następne. Zjeżdżają pod lewą krawędź, najniższa na górze, tracą
+  ramki, a za dwukropkiem pojawia się znaczenie (`BidLegend`). Reszta ekranu, razem z nagłówkiem i panelami, znika całkowicie. Spis stoi nad
+  palcem, a dłuższy przewija się tym samym palcem. Po puszczeniu wszystko wraca tą samą drogą.
+- **Systemowe cofanie gestem jest wyłączone**, bo ruch w bok od krawędzi to chodzenie po drzewie. Wychodzi się strzałką, bez ramki; nazwy
+  systemu w nagłówku nie ma.
+- **Dotychczasowa licytacja** stoi kartami na dole ekranu, nie w nagłówku. Stuknięcie w kartę cofa do niej jednym ruchem.
+- **Zmiana otwierającego** („Otwiera partner” / „Otwierasz ty”) cofa na początek, bo to inna licytacja.
+- **Panele w rogach** mówią, co partner ma najmniej (lewy) i najwięcej (prawy). Kreska - nic nie wiadomo. Zmieniona liczba raz rozbłyska.
+
+## 10. Sprawdzone i odrzucone
 
 | pomysł | dlaczego nie |
 |---|---|
@@ -142,9 +167,13 @@ Wszystkie czasy są w `Motion` (`lib/ui/motion.dart`). Nowa animacja bierze je s
 | gruba ramka przy dotknięciu | wygląda jak wciśnięty przycisk z Windows |
 | rozmiar przycisków z mnożnika | mają być konkretne liczby |
 | rozdzielanie 1♦♥♠ na pojedyncze kolory | powtarza ten sam tekst |
+| w podglądzie: dalsze poziomy wybranej gałęzi w tle | zasłaniają to, czego się szuka |
+| w podglądzie: gruba ramka na odzywce, do której prowadzi ruch | wygląda jak wybór, którego nikt nie dokonał |
+| w podglądzie: przenikanie dwóch wachlarzy przy zmianie odzywki | bałagan |
+| w podglądzie: białe pole stojące w miejscu, pod którym przejeżdżają karty | brzydkie i zbędne |
 | lista bez okna, na samym rozmytym tle | popup ma mieć ramkę i margines |
 
-## 10. Jak pracować nad wyglądem
+## 11. Jak pracować nad wyglądem
 
 - Małe zmiany po jednej, od razu widoczne: `node tool/reload.mjs` przy działającym `flutter run` (`restart`, gdy zmieniają się pola
   klas albo stałe).

@@ -66,7 +66,7 @@ class SystemPicker extends StatelessWidget {
                     Text(note!(system)),
                   ],
                 ),
-          valueWidget: SuitedText(system.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+          valueWidget: ShortName(system.name),
         ),
     ],
     onChanged: onChanged,

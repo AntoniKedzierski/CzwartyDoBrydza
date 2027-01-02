@@ -92,7 +92,7 @@ class _ChoiceRoute<T> extends PopupRoute<T> with MosaicRoute<T> {
                               choice.label,
                               key: choice.current ? _current : null,
                               current: choice.current,
-                              delay: Duration(milliseconds: 95 + index * step),
+                              delay: Motion.flashStart + Duration(milliseconds: index * step),
                               onTap: choice.enabled ? () => Navigator.of(context).pop(choice.value) : null,
                               onLongPress: choice.onLongPress,
                               child: choice.child,
